@@ -557,6 +557,10 @@ def refresh(
                     ),
                     encoding="utf-8",
                 )
+        # The two dashboards link only pages that sit beside them, so the crown map
+        # must be there before they are built.
+        if (published / "crown-map.html").is_file():
+            shutil.copy2(published / "crown-map.html", rendered / "crown-map.html")
         for script, name in zip(("build_external.py", "build_internal.py"), PAGES):
             run(
                 repo,
