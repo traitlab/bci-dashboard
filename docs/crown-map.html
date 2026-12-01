@@ -130,7 +130,7 @@ const hidden=new Set();
 let min=0,only=null,wide=false,pop=null,by='';
 function read(){const q=new URLSearchParams(location.hash.slice(1));min=Math.min(.9,Math.max(0,Math.round(q.get('min')*10)/10))||0;only=q.get('only')||null;wide=q.get('any')==='1';by=q.get('by')==='right'?'right':'';}
 read();
-if(!src){const s=document.querySelector('details.scores');document.getElementById('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>This map needs a data link. The crowns are not published with the site; ask the team for the link. The scores of the classifier need no link:</p></div>';$('empty').append(s);s.open=true;}
+if(!src){document.getElementById('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>This map needs a data link. The crowns are not published with the site; ask the team for the link.</p></div>';}
 else{
 const archive=new pmtiles.PMTiles(src),protocol=new pmtiles.Protocol();protocol.add(archive);if(img)protocol.add(new pmtiles.PMTiles(img));maplibregl.addProtocol('pmtiles',protocol.tile);
 const P=['coalesce',['get','top1_p'],.3],NONE=['==',['id'],-1];
