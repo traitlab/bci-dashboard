@@ -42,18 +42,19 @@ The mosaic link is private, as the data link is.
 | Close the five guesses | Press Escape. |
 | Read a crown without a mouse | Press Tab until the map has the focus. A white cross shows at the centre. Move the map with the arrow keys. Press Enter to read the crown under the cross. |
 | Find more candidates for one species | Show only that species. Then select "Also where it is a lower guess". The map adds the crowns that have the species as guess two to five. |
-| See where one species is | Type its name in **Show only one species**, or click a name in **Most common first guesses**, or click a crown and then **Show only this species**. |
+| See where one species is | Type its name in **Show only one species**, or open its family in **Crowns in view** and click its name, or click a crown and then **Show only this species**. |
 | See all species again | Click **Show all** next to the species box. |
 | Hide the unsure guesses | Move the slider below the chart. The grey bars are the crowns that you hide. |
 | Hide or show a family, order or clade | Click its name in **Crowns in view**. |
+| Make the side panel wider | Drag its left edge, or select the edge with Tab and press the left arrow key. |
 | Send someone the same map | Copy the address. It keeps the view, the confidence level and the species. It also holds the data link, so send it only to the team. |
 
 ## Read the numbers
 
-- The numbers below **Crowns in view** count **every crown in the file**.
+- The numbers in **The whole map in numbers**, under **About this map**, count **every crown in the file**.
 - **Crowns in view** counts only the crowns on screen, after the confidence level and the species that you set. Each crown counts one time. When you are far out, the map does not draw all crowns, so the count is lower than the total in the file. Zoom in for a full count.
 - The chart counts crowns in each 10% step of confidence.
-- **How this map was made** gives the accuracy on test crowns. These are crowns with a label that the classifier did not see in training.
+- **How this map was made** gives the accuracy on test crowns, and **How often is it right, per species?** gives it for each species. These are crowns with a label that the classifier did not see in training.
 
 ## Do not conclude these things
 
