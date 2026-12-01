@@ -1,0 +1,217 @@
+species,guessed_as,crowns
+Ceiba pentandra,Pseudobombax septenatum,5
+Dipteryx oleifera,Dipteryx,5
+Virola surinamensis,Virola,5
+Guazuma ulmifolia,Luehea seemannii,4
+Handroanthus guayacan,Tabebuia,4
+Jacaranda,Jacaranda copaia,4
+Jacaranda copaia,Jacaranda,4
+Luehea seemannii,Fridericia patellifera,4
+Quararibea stenophylla,Quararibea asterolepis,4
+Spondias radlkoferi,Spondias mombin,4
+Dipteryx,Dipteryx oleifera,3
+Ocotea leptobotra,Aspidosperma desmanthum,3
+Protium tenuifolium,Tetragastris panamensis,3
+Virola,Virola surinamensis,3
+Alseis blackiana,Rubiaceae,2
+Apeiba membranacea,Chrysophyllum cainito,2
+Apeiba membranacea,Uncaria tomentosa,2
+Apeiba tibourbou,Apeiba membranacea,2
+Gustavia superba,Gustavia,2
+Jacaranda,Simarouba amara,2
+Pouteria reticulata,Pouteria stipitata,2
+Prioria copaifera,Hura crepitans,2
+Pseudobombax septenatum,Ceiba pentandra,2
+Quararibea asterolepis,Quararibea stenophylla,2
+Quararibea stenophylla,Calophyllum longifolium,2
+Spondias mombin,Gustavia,2
+Tachigali panamensis,Fridericia patellifera,2
+Tetragastris panamensis,Tachigali panamensis,2
+Alseis blackiana,Aspidosperma desmanthum,1
+Alseis blackiana,Astronium graveolens,1
+Alseis blackiana,Calophyllum longifolium,1
+Alseis blackiana,Handroanthus guayacan,1
+Alseis blackiana,Hura crepitans,1
+Alseis blackiana,Protium tenuifolium,1
+Alseis blackiana,Spondias mombin,1
+Anacardium excelsum,Apeiba membranacea,1
+Anacardium excelsum,Fridericia patellifera,1
+Anacardium excelsum,Platypodium elegans,1
+Anacardium excelsum,Spondias mombin,1
+Apeiba membranacea,Aspidosperma desmanthum,1
+Apeiba membranacea,Guazuma ulmifolia,1
+Apeiba membranacea,Hippocratea volubilis,1
+Apeiba tibourbou,Fridericia patellifera,1
+Apeiba tibourbou,Guazuma ulmifolia,1
+Aspidosperma desmanthum,Calophyllum longifolium,1
+Astrocaryum standleyanum,Chrysophyllum cainito,1
+Astrocaryum standleyanum,Oenocarpus mapora,1
+Astronium graveolens,Hura crepitans,1
+Astronium graveolens,Pouteria stipitata,1
+Attalea butyracea,Astrocaryum standleyanum,1
+Beilschmiedia tovarensis,Anacardium excelsum,1
+Beilschmiedia tovarensis,Brosimum alicastrum,1
+Beilschmiedia tovarensis,Hippocratea volubilis,1
+Beilschmiedia tovarensis,Platypodium elegans,1
+Beilschmiedia tovarensis,Poulsenia armata,1
+Beilschmiedia tovarensis,Prioria copaifera,1
+Brosimum alicastrum,Uncaria tomentosa,1
+Callichlamys latifolia,Luehea seemannii,1
+Callichlamys latifolia,Pouteria stipitata,1
+Calophyllum longifolium,Poulsenia armata,1
+Calophyllum longifolium,Tetragastris panamensis,1
+Cavanillesia platanifolia,Sterculia apetala,1
+Cecropia insignis,Senegalia hayesii,1
+Ceiba pentandra,Senegalia hayesii,1
+Ceiba pentandra,Sterculia apetala,1
+Celtis schippii,Apeiba tibourbou,1
+Celtis schippii,Ceiba pentandra,1
+Celtis schippii,Chrysophyllum cainito,1
+Celtis schippii,Dipteryx,1
+Coccoloba manzinellensis,Aspidosperma desmanthum,1
+Coccoloba manzinellensis,Prioria copaifera,1
+Combretum decandrum,Hura crepitans,1
+Combretum decandrum,Jacaranda,1
+Combretum decandrum,Virola surinamensis,1
+Cordia alliodora,Combretum decandrum,1
+Cordia alliodora,Oenocarpus mapora,1
+Cordia alliodora,Tabebuia rosea,1
+Cordia alliodora,Terminalia oblonga,1
+Dendropanax arboreus,Guatteria lucens,1
+Dendropanax arboreus,Simarouba amara,1
+Dendropanax arboreus,Terminalia oblonga,1
+Dipteryx oleifera,Apeiba membranacea,1
+Dipteryx oleifera,Cavanillesia platanifolia,1
+Dipteryx oleifera,Cecropia insignis,1
+Dipteryx oleifera,Ceiba pentandra,1
+Dipteryx oleifera,Hura crepitans,1
+Dipteryx oleifera,Jacaranda,1
+Dipteryx oleifera,Miconia argentea,1
+Dipteryx oleifera,Sterculia apetala,1
+Dipteryx oleifera,Tabebuia,1
+Dipteryx oleifera,Tachigali panamensis,1
+Ficus obtusifolia,Beilschmiedia tovarensis,1
+Ficus obtusifolia,Dipteryx,1
+Ficus obtusifolia,Hieronyma alchorneoides,1
+Fridericia,Fridericia patellifera,1
+Fridericia,Senegalia hayesii,1
+Fridericia patellifera,Brosimum alicastrum,1
+Fridericia patellifera,Gustavia superba,1
+Guapira myrtiflora,Guatteria lucens,1
+Guapira myrtiflora,Hura crepitans,1
+Guapira myrtiflora,Terminalia amazonica,1
+Guazuma ulmifolia,Apeiba membranacea,1
+Guazuma ulmifolia,Pouteria reticulata,1
+Guazuma ulmifolia,Pouteria stipitata,1
+Guazuma ulmifolia,Spondias radlkoferi,1
+Guazuma ulmifolia,Uncaria tomentosa,1
+Gustavia,Gustavia superba,1
+Gustavia,Hura crepitans,1
+Gustavia,Pseudobombax septenatum,1
+Gustavia superba,Ceiba pentandra,1
+Handroanthus guayacan,Tabebuia rosea,1
+Hieronyma alchorneoides,Platypodium elegans,1
+Hieronyma alchorneoides,Prioria copaifera,1
+Hieronyma alchorneoides,Senegalia hayesii,1
+Hieronyma alchorneoides,Simarouba amara,1
+Hieronyma alchorneoides,Spondias mombin,1
+Hieronyma alchorneoides,Virola,1
+Hippocratea volubilis,Dipteryx oleifera,1
+Hippocratea volubilis,Hura crepitans,1
+Hippocratea volubilis,Prioria copaifera,1
+Hippocratea volubilis,Quararibea stenophylla,1
+Hippocratea volubilis,Virola,1
+Inga marginata,Tachigali panamensis,1
+Jacaranda copaia,Senegalia hayesii,1
+Lonchocarpus heptaphyllus,Tabebuia,1
+Lonchocarpus heptaphyllus,Tabebuia rosea,1
+Luehea seemannii,Apeiba membranacea,1
+Luehea seemannii,Gustavia,1
+Luehea seemannii,Prioria copaifera,1
+Luehea seemannii,Tabebuia,1
+Luehea seemannii,Terminalia amazonica,1
+Luehea seemannii,Terminalia oblonga,1
+Luehea seemannii,Trichilia tuberculata,1
+Luehea seemannii,Uncaria tomentosa,1
+Miconia argentea,Cecropia insignis,1
+Miconia argentea,Gustavia superba,1
+Miconia argentea,Hieronyma alchorneoides,1
+Nectandra lineata,Hura crepitans,1
+Nectandra lineata,Terminalia amazonica,1
+Ocotea leptobotra,Brosimum alicastrum,1
+Ocotea leptobotra,Tetragastris panamensis,1
+Ocotea oblonga,Tabebuia rosea,1
+Ocotea oblonga,Virola,1
+Oenocarpus mapora,Attalea butyracea,1
+Oenocarpus mapora,Cecropia insignis,1
+Platypodium elegans,Jacaranda,1
+Platypodium elegans,Spondias mombin,1
+Pouteria reticulata,Tachigali panamensis,1
+Pouteria reticulata,Tetragastris panamensis,1
+Pouteria stipitata,Fridericia patellifera,1
+Pouteria stipitata,Hura crepitans,1
+Prioria copaifera,Apeiba membranacea,1
+Prioria copaifera,Aspidosperma desmanthum,1
+Prioria copaifera,Hippocratea volubilis,1
+Prioria copaifera,Luehea seemannii,1
+Prioria copaifera,Simarouba amara,1
+Prioria copaifera,Uncaria tomentosa,1
+Protium panamense,Fridericia patellifera,1
+Pseudobombax septenatum,Jacaranda copaia,1
+Quararibea asterolepis,Prioria copaifera,1
+Quararibea stenophylla,Combretum decandrum,1
+Quararibea stenophylla,Cordia alliodora,1
+Quararibea stenophylla,Senegalia hayesii,1
+Quararibea stenophylla,Virola surinamensis,1
+Rubiaceae,Brosimum alicastrum,1
+Rubiaceae,Celtis schippii,1
+Rubiaceae,Terminalia amazonica,1
+Senegalia hayesii,Fridericia patellifera,1
+Senegalia hayesii,Quararibea asterolepis,1
+Serjania circumvallata,Ceiba pentandra,1
+Serjania circumvallata,Fridericia patellifera,1
+Serjania circumvallata,Hippocratea volubilis,1
+Serjania circumvallata,Pouteria stipitata,1
+Serjania circumvallata,Senegalia hayesii,1
+Simarouba amara,Brosimum alicastrum,1
+Simarouba amara,Hippocratea volubilis,1
+Simarouba amara,Tetragastris panamensis,1
+Spondias mombin,Cavanillesia platanifolia,1
+Sterculia apetala,Alseis blackiana,1
+Tabebuia,Handroanthus guayacan,1
+Tabebuia,Pouteria stipitata,1
+Tabebuia,Tabebuia rosea,1
+Tabebuia rosea,Combretum decandrum,1
+Tabebuia rosea,Handroanthus guayacan,1
+Tabebuia rosea,Spondias mombin,1
+Tabebuia rosea,Tabebuia,1
+Tabernaemontana,Alseis blackiana,1
+Tabernaemontana,Aspidosperma desmanthum,1
+Tabernaemontana,Trichilia tuberculata,1
+Tachigali panamensis,Apeiba membranacea,1
+Tachigali panamensis,Aspidosperma desmanthum,1
+Tachigali panamensis,Astronium graveolens,1
+Tachigali panamensis,Pouteria stipitata,1
+Terminalia amazonica,Chrysophyllum cainito,1
+Terminalia oblonga,Luehea seemannii,1
+Terminalia oblonga,Spondias radlkoferi,1
+Terminalia oblonga,Tabernaemontana,1
+Terminalia oblonga,Terminalia amazonica,1
+Tetragastris panamensis,Apeiba membranacea,1
+Tetragastris panamensis,Fridericia patellifera,1
+Tetragastris panamensis,Protium panamense,1
+Tetragastris panamensis,Terminalia oblonga,1
+Tetragastris panamensis,Uncaria tomentosa,1
+Trattinnickia aspera,Pouteria stipitata,1
+Trattinnickia aspera,Quararibea asterolepis,1
+Trichilia tuberculata,Apeiba membranacea,1
+Trichilia tuberculata,Guatteria lucens,1
+Trichilia tuberculata,Prioria copaifera,1
+Trichilia tuberculata,Tetragastris panamensis,1
+Uncaria tomentosa,Anacardium excelsum,1
+Uncaria tomentosa,Brosimum alicastrum,1
+Urticaceae,Alseis blackiana,1
+Urticaceae,Gustavia superba,1
+Virola surinamensis,Quararibea stenophylla,1
+Virola surinamensis,Tabebuia rosea,1
+Zanthoxylum ekmanii,Pouteria stipitata,1
