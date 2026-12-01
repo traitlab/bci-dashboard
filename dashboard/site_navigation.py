@@ -72,6 +72,8 @@ def navigation(current, *, available=None):
         if page in ("embedding-atlas.html", "crownfirst-atlas.html"):
             task_id = {"photos": "similarPhotosTask", "locations": "cameraMapTask", "models": "compareModelsTask"}[view]
             attributes += f' data-atlas-view="{view}" data-site-task="{view}" id="{task_id}"'
+        if page == "crown-map.html" and not active:  # shown only to someone Cloudflare Access let in
+            attributes += " data-signed-in hidden"
         links.append(f'<a href="{destination}"{attributes}>{escape(label)}</a>')
     return ('<a class="site-skip" onclick="event.preventDefault();'
             'document.getElementById(\'main-content\').focus()" '
@@ -82,4 +84,7 @@ def navigation(current, *, available=None):
             # Phone: the nav scrolls sideways, so centre the current tab.
             '<script>(function(){var n=document.querySelector(".site-nav"),'
             'a=n&&n.querySelector("[aria-current]");'
-            'if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})()</script>')
+            'if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2;'
+            # Access answers this only on its own host, so GitHub Pages and local copies keep the link hidden.
+            'var g=n&&n.querySelector("[data-signed-in]");'
+            'if(g)fetch("/cdn-cgi/access/get-identity").then(function(r){if(r.ok)g.hidden=false}).catch(function(){})})()</script>')

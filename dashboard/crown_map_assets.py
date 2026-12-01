@@ -91,12 +91,14 @@ let shut=false;try{shut=!!localStorage.shut;}catch{}
 const VERDICTS=__VERDICTS__,STEPS=VERDICTS.slice(0,-1);
 const sure=STEPS.map((_,i)=>Object.keys(SCORES).filter(n=>SCORES[n][8]===i));
 const tested=n=>{const s=SCORES[n];return s?`right ${s[0]} of ${s[1]} times (${s[2]} to ${s[3]}%)`:'';};
-const Q=new URLSearchParams(location.hash.slice(1)),src=Q.get('data'),img=Q.get('img'),$=id=>document.getElementById(id);
+// GitHub Pages is public, so the crowns only open from the signed-in copy of the site; a #data= link still works anywhere
+const SIGNED_IN='https://bci-dashboard.pages.dev/crown-map.html',PUBLIC=location.hostname.endsWith('github.io');
+const Q=new URLSearchParams(location.hash.slice(1)),src=Q.get('data')||(PUBLIC?null:'crowns/crowns.pmtiles'),img=Q.get('img'),$=id=>document.getElementById(id);
 const hidden=new Set();
 let min=0,only=null,wide=false,pop=null,by='';
 function read(){const q=new URLSearchParams(location.hash.slice(1));min=Math.min(.9,Math.max(0,Math.round(q.get('min')*10)/10))||0;only=q.get('only')||null;wide=q.get('any')==='1';by=q.get('by')==='right'?'right':'';}
 read();
-if(!src){document.getElementById('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>This map needs a data link. The crowns are not published with the site; ask the team for the link.</p></div>';}
+if(!src){document.getElementById('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The crowns are not published with this site. Team members <a href="'+SIGNED_IN+'">sign in to open the map</a>.</p></div>';}
 else{
 const archive=new pmtiles.PMTiles(src),protocol=new pmtiles.Protocol();protocol.add(archive);if(img)protocol.add(new pmtiles.PMTiles(img));maplibregl.addProtocol('pmtiles',protocol.tile);
 const P=['coalesce',['get','top1_p'],.3],NONE=['==',['id'],-1];

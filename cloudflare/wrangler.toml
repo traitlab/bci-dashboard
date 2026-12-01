@@ -1,0 +1,8 @@
+# The signed-in copy of the site. Cloudflare Access guards /crown-map* and /crowns/*; the rest matches GitHub Pages.
+name = "bci-dashboard"
+pages_build_output_dir = "../docs"
+compatibility_date = "2025-11-01"
+
+[[r2_buckets]]
+binding = "CROWNS"
+bucket_name = "bci-crowns"

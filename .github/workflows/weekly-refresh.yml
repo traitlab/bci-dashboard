@@ -386,6 +386,14 @@ jobs:
         with:
           path: docs
           retention-days: 1
+      - name: Deploy the signed-in copy to Cloudflare Pages
+        # The same site behind Cloudflare Access, where the crown map opens without a data link. Skipped until the account is set up.
+        if: (github.event_name == 'schedule' || inputs.deploy) && vars.CLOUDFLARE_ACCOUNT_ID != ''
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.163.0 pages deploy --branch main
       - name: Commit the send record and the pinned batches
         # The build records batches sent by hand from the export or the live batch
         # list (input/rounds/) and rewrites the pin file. Both must reach main or the

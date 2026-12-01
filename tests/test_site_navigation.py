@@ -107,3 +107,10 @@ def test_about_is_the_last_nav_link(available, current):
     nav = site.navigation(current, available=available)
     links = re.findall(r'<a href="([^"]+)"[^>]*>([^<]+)</a>', nav[nav.index('<nav class="site-nav"'):])
     assert links[-1] == ("about.html", "About")
+
+
+def test_crown_map_link_stays_hidden_until_access_signs_someone_in():
+    site = load("_site_navigation_crown_map", DASHBOARD / "site_navigation.py")
+    assert '<a href="crown-map.html" data-signed-in hidden>' in site.navigation("index.html")
+    assert '<a href="crown-map.html" aria-current="page">' in site.navigation("crown-map.html")
+    assert 'fetch("/cdn-cgi/access/get-identity")' in site.navigation("index.html")

@@ -7,9 +7,13 @@ A guess is not a label. No botanist checked these crowns. Use a guess as a reaso
 ## What you need
 
 - A browser.
-- The data link. The page holds no crowns. The crowns are in a private file, and the link to that file comes from the team. Do not publish the link.
+- A team account: GitHub, Google, or a university or institute email that the team has added. The public site at `traitlab.github.io` holds no crowns and does not show the Crown map link.
 
 ## Open the map
+
+1. Open <https://bci-dashboard.pages.dev/crown-map.html> and sign in. The map shows the whole island. If the sign-in page says you have no access, ask the team to add you.
+
+Without an account, a data link from the team still works:
 
 1. Open the crown map on the site, or run `python3 -m http.server 8000 -d docs` and open `http://localhost:8000/crown-map.html`.
 2. Add `#data=` and the data link to the end of the address.
@@ -76,6 +80,23 @@ The page is built. Do not edit `docs/crown-map.html` by hand.
 3. Run `.venv/bin/pytest -q tests/test_crown_map.py`.
 
 The build makes no network call. It puts only the taxon tree and its colours in the page. The summary numbers come from the crown file when the page opens.
+
+## Set up sign-in
+
+The signed-in copy is the same site on Cloudflare Pages, with Cloudflare Access in front of `/crown-map*` and `/crowns/*`. Access decides who gets in. The repo holds no list of people.
+
+One time, in the Cloudflare dashboard:
+
+1. **R2**: create the bucket `bci-crowns` and upload the crown file as `crowns.pmtiles` (`npx wrangler r2 object put bci-crowns/crowns.pmtiles --file <file> --remote`).
+2. **Workers & Pages**: create the Pages project `bci-dashboard` with direct upload. If Cloudflare gives it another name, change `name` in `cloudflare/wrangler.toml` and `SIGNED_IN` in `dashboard/crown_map_assets.py`.
+3. **Zero Trust > Settings > Authentication**: add the login methods GitHub, Google and Azure AD (Microsoft Entra, multi-tenant), and keep One-time PIN for anyone whose organisation blocks the app.
+4. **Zero Trust > Access > Access groups**: for example `bci-team` with *Emails ending in* `@mila.quebec`, `@umontreal.ca`, `@si.edu`, and *GitHub organization* `traitlab`. Add single people with *Emails*.
+5. **Zero Trust > Access > Applications**: add a self-hosted application with the paths `bci-dashboard.pages.dev/crown-map*` and `bci-dashboard.pages.dev/crowns/*`, and one Allow policy that includes the group.
+6. **GitHub repo settings**: add the variable `CLOUDFLARE_ACCOUNT_ID` and the secret `CLOUDFLARE_API_TOKEN` (a token with *Cloudflare Pages: Edit*). The weekly refresh then deploys both copies. Until the variable is set, the step is skipped.
+
+To grant or remove someone, change the group. No rebuild is needed.
+
+Check it in a private window: `/crown-map.html` must ask you to sign in, and `curl -I https://bci-dashboard.pages.dev/crowns/crowns.pmtiles` must not return 200.
 
 ## Words
 

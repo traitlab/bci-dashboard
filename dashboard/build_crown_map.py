@@ -1,4 +1,4 @@
-"""Build the crown map page. It embeds only the taxon tree and its colours; crowns load from #data=<link>."""
+"""Build the crown map page. It embeds only the taxon tree and its colours; crowns load from #data=<link> or, signed in, from crowns/."""
 
 import argparse
 import csv
