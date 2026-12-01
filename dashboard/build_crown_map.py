@@ -88,11 +88,35 @@ def by_confidence(path, rows):
     return [[right, crowns, *likely_range(right, crowns)] if crowns else [0, 0, 0, 0] for right, crowns in above]
 
 
+def group_scores(source, rows):
+    """Per family, order and clade, [right, guessed, low, high] on the test crowns: a guess is right when the true name is in the same group."""
+    with open(source / "crown_name_family.csv", newline="") as handle:
+        family = {row["species"]: row["family"] for row in csv.DictReader(handle)}
+    above = {name: (name, order, clade) for clade, orders in taxon_tree() for order, families in orders for name in families}
+
+    def groups(name):
+        if family.get(name) not in above:
+            raise ValueError(f"{name} has no family of the taxon tree in crown_name_family.csv")
+        return above[family[name]]
+    counts = {}
+    for row in rows:
+        for group in groups(row["species"]) if row["guessed"] else ():
+            tally = counts.setdefault(group, [0, 0])
+            tally[0] += row["first_guess_right"]
+            tally[1] += row["guessed"]
+    with open(source / "crown_model_confusions.csv", newline="") as handle:
+        for row in csv.DictReader(handle):
+            for true, guess in zip(groups(row["species"]), groups(row["guessed_as"])):
+                if true == guess:
+                    counts[guess][0] += int(row["crowns"])
+    return {group: [right, guessed, *likely_range(right, guessed)] for group, (right, guessed) in counts.items()}
+
+
 def build(output, source=INPUT):
     rows = scores(source / "crown_model_scores.csv")
     total = sum(row["test_crowns"] for row in rows)
     most = confusions(source / "crown_model_confusions.csv", rows)
-    guesses = {row["species"]: [row["first_guess_right"], row["guessed"], *likely_range(row["first_guess_right"], row["guessed"]), most.get(row["species"], "")]
+    guesses = {row["species"]: [row["first_guess_right"], row["guessed"], *likely_range(row["first_guess_right"], row["guessed"]), most.get(row["species"], ""), row["test_crowns"]]
                for row in rows if row["guessed"]}
     template = runpy.run_path(str(Path(__file__).with_name("crown_map_assets.py")))["HTML"]
     site = runpy.run_path(str(Path(__file__).with_name("site_navigation.py")))
@@ -105,6 +129,7 @@ def build(output, source=INPUT):
             .replace("__SCORE_TOP5__", overall(sum(row["in_top5"] for row in rows), total))
             .replace("__SCORE_ROWS__", "".join(score_row(row) for row in rows))
             .replace("__SCORES__", json.dumps(guesses, separators=(",", ":")))
+            .replace("__GROUPS__", json.dumps(group_scores(source, rows), separators=(",", ":")))
             .replace("__CONFIDENCE__", json.dumps(by_confidence(source / "crown_model_confidence.csv", rows), separators=(",", ":"))))
     destination = Path(output)
     destination.parent.mkdir(parents=True, exist_ok=True)

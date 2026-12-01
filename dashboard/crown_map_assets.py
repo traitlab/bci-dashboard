@@ -8,7 +8,7 @@ HTML = r'''<!doctype html>
 <script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js" integrity="sha384-QfbOCebHNw8pQiPAOd2IFee2v2A5VYZxBk0+JGZ5H+3mfzVIp6zsQNkTsfGJot93" crossorigin="anonymous"></script>
 <style>__SITE_CSS__
 body{display:flex;flex-direction:column;height:100vh}
-#main-content{flex:1;display:grid;grid-template-columns:minmax(0,1fr) var(--panel,360px);min-height:0}
+#main-content{flex:1;display:grid;grid-template-columns:minmax(0,1fr) var(--panel,376px);min-height:0}
 #mapwrap{position:relative;min-height:360px}#grip{position:absolute;top:0;right:0;bottom:0;width:8px;z-index:2;cursor:col-resize;touch-action:none}#grip:hover,#grip:focus-visible{background:var(--green);opacity:.5;outline:0}#map{position:absolute;inset:0}
 #mapwrap:has(canvas:focus-visible)::after{content:'';position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;pointer-events:none;background:linear-gradient(#fff,#fff) 50%/2px 100% no-repeat,linear-gradient(#fff,#fff) 50%/100% 2px no-repeat;filter:drop-shadow(0 0 2px #000)}
 #say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
@@ -27,9 +27,12 @@ aside h1{font-size:20px;margin:0 0 6px}aside p{color:var(--slate);margin:0 0 12p
 .swatch{width:14px;height:14px;border:3px solid;border-radius:3px;flex:none}
 .ts{flex:1;min-width:0;min-height:30px;padding:3px 6px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer;font-size:13px;color:var(--ink)}.ts:hover,.ts[aria-pressed=true]{background:var(--pale)}.ts:focus-visible{outline:2px solid var(--focus);outline-offset:1px}.tt{flex:0 0 64px;position:relative;height:8px;margin:0 4px;border-radius:4px;background:var(--pale);overflow:hidden}
 .tt i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--green)}
+.help{display:block;min-height:0;margin:0 0 12px;border:0;background:none;padding:4px 0;color:var(--green);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.help:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.terse .why,.terse .legend-note,.terse #distnote,.terse #key small{display:none}
 .tt.none{background:none;border:1px dashed var(--line)}
 .tt b{display:none;font-weight:400;font-size:12px;line-height:16px;color:var(--ink);font-variant-numeric:tabular-nums}
-.tn:hover .tt:not(.none),.tn:focus-within .tt:not(.none){height:16px;background:none;text-align:right}.tn:hover .tt i,.tn:focus-within .tt i{display:none}.tn:hover .tt b,.tn:focus-within .tt b{display:block}
+@media(hover:hover){.tn:hover .tt:not(.none),.tn:focus-within .tt:not(.none){height:16px;background:none;text-align:right}.tn:hover .tt i,.tn:focus-within .tt i{display:none}.tn:hover .tt b,.tn:focus-within .tt b{display:block}}
+@media(hover:none){.tt:not(.none){height:22px;border-radius:0;background:linear-gradient(var(--pale),var(--pale)) top/100% 8px no-repeat;text-align:center}.tt i{bottom:auto;height:8px}.tt b{display:block;padding-top:9px;font-size:10px;line-height:13px}}
 .th{justify-content:flex-end;min-height:0;font-size:11px;color:var(--slate)}.th .tt{height:auto;background:none;overflow:visible;white-space:nowrap;text-align:center}.th .tc{font-size:11px}
 .lab{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
 .seg{display:flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
@@ -54,11 +57,11 @@ aside h1{font-size:20px;margin:0 0 6px}aside p{color:var(--slate);margin:0 0 12p
 @media(max-width:760px){#grip{display:none}body{height:auto}#main-content{grid-template-columns:1fr;grid-template-rows:minmax(360px,60vh) auto}aside{overflow:visible;border-left:0;border-top:1px solid var(--line)}}
 </style></head>
 <body>__SITE_NAV__
-<main id="main-content" tabindex="-1"><div id="mapwrap"><div id="map"></div><div id="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side panel" aria-valuemin="260" aria-valuemax="640" aria-valuenow="360"></div><p id="notice" role="status">Loading crowns</p><p id="say" role="status"></p></div>
-<aside><h1>Crown map</h1><p id="lede" class="lede" hidden></p><p>Each shape is one tree crown, coloured by the family of the classifier's first species guess. Fainter means less sure. Click a crown for its five guesses.</p>
+<main id="main-content" tabindex="-1"><div id="mapwrap"><div id="map"></div><div id="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side panel" aria-valuemin="260" aria-valuemax="640" aria-valuenow="376"></div><p id="notice" role="status">Loading crowns</p><p id="say" role="status"></p></div>
+<aside><h1>Crown map</h1><p id="lede" class="lede" hidden></p><p class="why">Each shape is one tree crown, coloured by the family of the classifier's first species guess. Fainter means less sure. Click a crown for its five guesses.</p><button type="button" id="help" class="help" aria-pressed="false">Hide explanations</button>
 <div class="control"><label for="minp">Hide guesses below <output id="minpv" for="minp">0%</output></label><div id="dist" class="dist" hidden></div><input type="range" id="minp" min="0" max="1" step="0.1" value="0"><small id="distnote">Confidence is the classifier's own score for its first guess. Bars: crowns in each 10% step.</small><small id="minacc"></small></div>
 <div class="control"><label for="sp">Show only one species</label><div class="sprow"><input id="sp" list="splist" aria-describedby="spnote" placeholder="Type a name" autocomplete="off" spellcheck="false"><button id="spclear" type="button" hidden>Show all</button></div><datalist id="splist"></datalist><label id="widerow" class="check" hidden><input type="checkbox" id="wide"> Also where it is a lower guess</label><small id="spnote" role="status"></small></div>
-<div class="control"><b class="lab" id="byl">Colour the crowns by</b><div class="seg" role="group" aria-labelledby="byl"><button type="button" data-by="" aria-pressed="true">Family</button><button type="button" data-by="right" aria-pressed="false">How often right</button></div><div id="key" hidden><ul class="key"></ul><small>How often the name was right on the test crowns. It counts the low end of the likely range, so a name with few test crowns ranks low. Grey: the name was not guessed in the test, or the guess comes from the plot photos, which have no score.</small></div></div>
+<div class="control"><b class="lab" id="byl">Colour the crowns by</b><div class="seg" role="group" aria-labelledby="byl"><button type="button" data-by="" aria-pressed="true">Family</button><button type="button" data-by="right" aria-pressed="false">How often right</button></div><div id="key" hidden><ul class="key"></ul><small>How often the name was right on the test crowns. It counts the low end of the likely range, so a name with few test crowns ranks low. Faint grey: the name was not guessed in the test, or the guess comes from the plot photos, which have no score.</small></div></div>
 <div id="legend"></div>
 <section class="about"><h2>About this map</h2>
 <details class="method scores"><summary>How often is it right, per species?</summary>
@@ -83,18 +86,16 @@ aside h1{font-size:20px;margin:0 0 6px}aside p{color:var(--slate);margin:0 0 12p
 </section></aside></main>
 <script>
 'use strict';
-const COLOURS=__COLOURS__,TREE=__TREE__,SCORES=__SCORES__,CONF=__CONFIDENCE__,GREY='#8c8c8c';
+const COLOURS=__COLOURS__,TREE=__TREE__,SCORES=__SCORES__,GROUPS=__GROUPS__,CONF=__CONFIDENCE__,GREY='#8c8c8c';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-// the same 95% Wilson range as likely_range in build_crown_map.py, for the sums of a group
-const range=(r,g)=>{const z=1.96,p=r/g,s=z*z/g,h=z*Math.sqrt(p*(1-p)/g+s/(4*g));return[Math.round(100*Math.max(0,p+s/2-h)/(1+s)),Math.round(100*Math.min(1+s,p+s/2+h)/(1+s))];};
 // colour by the low end of the range, so a name with few test crowns does not look sure
 const STEPS=[[60,'#fcfdbf','At least 60%'],[40,'#fe9f6d','40 to 60%'],[20,'#de4968','20 to 40%'],[0,'#8c2981','Under 20%']];
 const sure=STEPS.map(([from],i)=>Object.keys(SCORES).filter(n=>SCORES[n][2]>=from&&(!i||SCORES[n][2]<STEPS[i-1][0])));
 const tested=n=>{const s=SCORES[n];return s?`right ${s[0]} of ${s[1]} times (${s[2]} to ${s[3]}%)`:'';};
 const Q=new URLSearchParams(location.hash.slice(1)),src=Q.get('data'),img=Q.get('img'),$=id=>document.getElementById(id);
 const hidden=new Set();
-let min=0,only=null,wide=false,pop=null;
-function read(){const q=new URLSearchParams(location.hash.slice(1));min=Math.min(.9,Math.max(0,Math.round(q.get('min')*10)/10))||0;only=q.get('only')||null;wide=q.get('any')==='1';}
+let min=0,only=null,wide=false,pop=null,by='';
+function read(){const q=new URLSearchParams(location.hash.slice(1));min=Math.min(.9,Math.max(0,Math.round(q.get('min')*10)/10))||0;only=q.get('only')||null;wide=q.get('any')==='1';by=q.get('by')==='right'?'right':'';}
 read();
 if(!src){document.getElementById('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>This map needs a data link. The crowns are not published with the site; ask the team for the link.</p></div>';}
 else{
@@ -115,7 +116,7 @@ function base(){const f=['all',['any',['!',['has','top1_p']],['>=',['get','top1_
 const match=p=>!only||(wide?('|'+(p.top5_names||'')+'|').includes('|'+only+'|'):p.top1_name===only);
 function filter(){pop?.remove();if(!only)wide=false;const f=[...base(),['!',['in',['get','top1_family'],['literal',[...hidden]]]]];for(const id of['hit','crowns','names'])map.setFilter(id,f);
  // rebuilt by hand: URLSearchParams would encode the slashes that MapLibre needs in view=
- const parts=location.hash.slice(1).split('&').filter(p=>p&&!/^(min|only|any)=/.test(p));if(min>0)parts.push('min='+min);if(only)parts.push('only='+encodeURIComponent(only));if(only&&wide)parts.push('any=1');history.replaceState(null,'','#'+parts.join('&'));
+ const parts=location.hash.slice(1).split('&').filter(p=>p&&!/^(min|only|any|by)=/.test(p));if(by)parts.push('by='+by);if(min>0)parts.push('min='+min);if(only)parts.push('only='+encodeURIComponent(only));if(only&&wide)parts.push('any=1');history.replaceState(null,'','#'+parts.join('&'));
  $('sp').value=only||'';$('sp').removeAttribute('aria-invalid');$('sp').classList.toggle('on',!!only);$('spclear').hidden=$('widerow').hidden=!only;$('wide').checked=wide;$('spnote').textContent=only&&wide?'The confidence level and the colour still follow the first guess.':'';document.querySelectorAll('.top button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.only===only));}
 function show(name){only=only===name?null:name;filter();}
 $('spclear').onclick=()=>show(only);$('wide').onchange=e=>{wide=e.target.checked;filter();};
@@ -125,13 +126,18 @@ $('sp').onchange=e=>{const v=e.target.value.trim().toLowerCase(),hit=[...species
  if(hit||!v){only=hit||null;filter();}else{if(only)e.target.value=only;else e.target.setAttribute('aria-invalid','true');$('spnote').textContent='No crown seen so far has that first guess. Choose a name from the list.';}};
 $('top').onclick=e=>{const b=e.target.closest('[data-only]');if(b)show(b.dataset.only);};
 function slider(){$('minp').value=min;$('minpv').textContent=Math.round(min*100)+'%';const[r,n,lo,hi]=CONF[Math.round(min*10)];$('minacc').textContent=`Test crowns at ${Math.round(min*100)}% or more: first guess right for ${r} of ${n} (${lo} to ${hi}%).`;}
-slider();addEventListener('hashchange',()=>{read();slider();filter();shade();});
+slider();addEventListener('hashchange',()=>{read();slider();filter();shade();paint();});
 $('minp').oninput=e=>{min=Math.min(+e.target.value,.9);slider();filter();shade();};
 let failed=false;const notice=t=>{$('notice').textContent=t;$('notice').hidden=!t;};
-const right=['case',['==',['get','src'],'mosaic'],['match',['get','top1_name'],...STEPS.flatMap((s,i)=>sure[i].length?[sure[i],s[1]]:[]),GREY],GREY];
-$('key').firstChild.innerHTML=STEPS.map(s=>`<li><i style="--c:${s[1]}"></i>${s[2]}</li>`).join('')+`<li><i style="--c:${GREY}"></i>No score</li>`;
-document.querySelector('.seg').onclick=e=>{const by=e.target.dataset.by;if(by==null)return;for(const b of e.currentTarget.children)b.setAttribute('aria-pressed',b===e.target);$('key').hidden=!by;map.setPaintProperty('hit','fill-color',by?right:lookup);map.setPaintProperty('crowns','line-color',by?right:lookup);};
-map.on('load',filter);map.on('error',e=>{if(e.sourceId==='crowns'&&!failed){failed=true;notice('Some crowns did not load. Load the page again. If that does not help, ask the team for a new data link.');}});map.once('idle',()=>failed||notice(''));
+// faint, not a fifth solid colour: to red-green colour-blind eyes a solid grey looks like the 20 to 40% step
+const FAINT='rgba(140,140,140,.4)';
+const right=['case',['==',['get','src'],'mosaic'],['match',['get','top1_name'],...STEPS.flatMap((s,i)=>sure[i].length?[sure[i],s[1]]:[]),FAINT],FAINT];
+$('key').firstChild.innerHTML=STEPS.map(s=>`<li><i style="--c:${s[1]}"></i>${s[2]}</li>`).join('')+`<li><i style="--c:${FAINT}"></i>No score, faint</li>`;
+function paint(){for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.by===by);$('key').hidden=!by;map.setPaintProperty('hit','fill-color',by?right:lookup);map.setPaintProperty('crowns','line-color',by?right:lookup);}
+document.querySelector('.seg').onclick=e=>{if(e.target.dataset.by==null)return;by=e.target.dataset.by;filter();paint();};
+const help=$('help'),terse=on=>{document.querySelector('aside').classList.toggle('terse',on);help.setAttribute('aria-pressed',on);help.textContent=on?'Show explanations':'Hide explanations';try{localStorage.terse=on?1:'';}catch{}};
+help.onclick=()=>terse(help.getAttribute('aria-pressed')!=='true');try{if(localStorage.terse)terse(true);}catch{}
+map.on('load',()=>{filter();paint();});map.on('error',e=>{if(e.sourceId==='crowns'&&!failed){failed=true;notice('Some crowns did not load. Load the page again. If that does not help, ask the team for a new data link.');}});map.once('idle',()=>failed||notice(''));
 const hasView=Q.has('view');
 const grip=$('grip'),widen=w=>{w=Math.min(640,Math.max(260,w));$('main-content').style.setProperty('--panel',w+'px');grip.setAttribute('aria-valuenow',w);try{localStorage.panel=w;}catch{}};try{if(localStorage.panel)widen(+localStorage.panel);}catch{}
 grip.onpointerdown=e=>{grip.setPointerCapture(e.pointerId);grip.onpointermove=m=>widen(innerWidth-m.clientX);};grip.onpointerup=()=>{grip.onpointermove=null;};
@@ -144,19 +150,19 @@ function legend(){const a=document.activeElement,was=a&&$('legend').contains(a)&
  const total=Object.values(seen).reduce((a,b)=>a+b,0)||1;
  const count=n=>famsOf(n).reduce((a,f)=>a+(seen[f]||0),0);
  const keep=n=>famsOf(n).some(f=>seen[f]||hidden.has(f));
- const test=names=>{let r=0,g=0;for(const s of names)if(SCORES[s]){r+=SCORES[s][0];g+=SCORES[s][1];}
-  if(!g)return'<span class="tt none" role="img" aria-label="Not guessed on the test crowns" title="Not guessed on the test crowns"></span>';
-  const[lo,hi]=range(r,g),say=`On the test crowns: right ${r} of ${g} times (${lo} to ${hi}%)${names.length>1?', for the names in view':''}`;
+ const test=(name,group)=>{const s=(group?GROUPS:SCORES)[name];
+  if(!s)return'<span class="tt none" role="img" aria-label="Not guessed on the test crowns" title="Not guessed on the test crowns"></span>';
+  const[r,g,lo,hi,,n]=s,say=group?`On the test crowns: a ${name} name was guessed ${g} times, and ${r} of those crowns were ${name} (${lo} to ${hi}%)`:`On the test crowns: right ${r} of ${g} times (${lo} to ${hi}%). It found ${r} of the ${n} crowns of this species.`;
   return`<span class="tt" role="img" aria-label="${say}" title="${say}"><i style="left:${Math.min(lo,96)}%;width:${Math.max(hi-lo,4)}%"></i><b>${r}/${g}</b></span>`;};
  function row(n,rank){const name=typeof n==='string'?n:n[0],kids=typeof n==='string'?[]:n[1].filter(keep).sort((a,b)=>count(b)-count(a)),
   spp=typeof n==='string'?Object.entries(sp[n]||{}).sort((a,b)=>b[1]-a[1]):[],more=kids.length||spp.length,
   fams=famsOf(n),on=!fams.every(f=>hidden.has(f)),isOpen=more&&open.has(name),c=count(n);
   let h=`<li><div class="tn rank-${rank}">`+(more?`<button class="tw" data-o="${name}" aria-expanded="${!!isOpen}" aria-label="${isOpen?'Close':'Open'} ${name}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:'<span class="tw"></span>')
    +`<button class="tl" data-h="${name}" aria-pressed="${on}"><span class="swatch" style="border-color:${COLOURS[name]||GREY}"></span>${name}</button>`
-   +test(fams.flatMap(f=>Object.keys(sp[f]||{})))+`<span class="tc" title="${c.toLocaleString()} crowns in view" style="--s:${c/total*100}%;--c:${COLOURS[name]||GREY}">${c.toLocaleString()}</span></div>`;
-  if(isOpen)h+='<ul>'+(kids.length?kids.map(k=>row(k,rank==='clade'?'order':'family')):spp.map(([s,c])=>`<li><div class="tn"><button class="ts" data-only="${esc(s)}" aria-pressed="${s===only}"><em>${esc(s)}</em></button>${test([s])}<span class="tc" title="${c.toLocaleString()} crowns in view">${c.toLocaleString()}</span></div></li>`)).join('')+'</ul>';return h+'</li>';}
+   +test(name,1)+`<span class="tc" title="${c.toLocaleString()} crowns in view" style="--s:${c/total*100}%;--c:${COLOURS[name]||GREY}">${c.toLocaleString()}</span></div>`;
+  if(isOpen)h+='<ul>'+(kids.length?kids.map(k=>row(k,rank==='clade'?'order':'family')):spp.map(([s,c])=>`<li><div class="tn"><button class="ts" data-only="${esc(s)}" aria-pressed="${s===only}"><em>${esc(s)}</em></button>${test(s)}<span class="tc" title="${c.toLocaleString()} crowns in view">${c.toLocaleString()}</span></div></li>`)).join('')+'</ul>';return h+'</li>';}
  const tops=TREE.filter(keep).sort((a,b)=>count(b)-count(a));
- const html=tops.length?`<div class="legend-head"><h2>Crowns in view</h2><span><button id="showall">${hidden.size?'Show all families':'Hide all families'}</button> <button id="openall">${open.size?'Close all':'Open all'}</button></span></div><p class="legend-note">Click a name to hide it on the map. Guess right is how often the name was right on the test crowns, as a likely range from 0 to 100%. A long bar means few test crowns. Point at a row for the counts. A group adds up its names in view.</p><div class="tn th"><span class="tt">Guess right</span><span class="tc">In view</span></div><ul aria-label="Taxa in view">`+tops.map(t=>row(t,'clade')).join('')+'</ul><p class="legend-note">Counts include crowns near the edge of the view. Far out, the map leaves out some crowns.</p>':'<div class="legend-head"><h2>Crowns in view</h2></div><p class="legend-note">'+(only||min?'No crown in view passes the confidence level and species that you set. Zoom out, lower the level or show all species.':'No species guesses here. Zoom out or pan to the coloured outlines.')+'</p>';if(html===legend.last)return;$('legend').innerHTML=legend.last=html;if(was)$('legend').querySelector(was)?.focus();}
+ const html=tops.length?`<div class="legend-head"><h2>Crowns in view</h2><span><button id="showall">${hidden.size?'Show all families':'Hide all families'}</button> <button id="openall">${open.size?'Close all':'Open all'}</button></span></div><p class="legend-note">Click a name to hide it on the map. Guess right is how often the name was right on the test crowns, as a likely range from 0 to 100%. A long bar means few test crowns. Point at a row for the counts. For a family, order or clade, a guess is right when the crown is in that group.</p><div class="tn th"><span class="tt">Guess right</span><span class="tc">In view</span></div><ul aria-label="Taxa in view">`+tops.map(t=>row(t,'clade')).join('')+'</ul><p class="legend-note">Counts include crowns near the edge of the view. Far out, the map leaves out some crowns.</p>':'<div class="legend-head"><h2>Crowns in view</h2></div><p class="legend-note">'+(only||min?'No crown in view passes the confidence level and species that you set. Zoom out, lower the level or show all species.':'No species guesses here. Zoom out or pan to the coloured outlines.')+'</p>';if(html===legend.last)return;$('legend').innerHTML=legend.last=html;if(was)$('legend').querySelector(was)?.focus();}
 document.getElementById('legend').onclick=e=>{if(e.target.id==='showall'){if(hidden.size)hidden.clear();else TREE.flatMap(famsOf).forEach(f=>hidden.add(f));filter();legend();document.getElementById('showall').focus();return;}
  if(e.target.id==='openall'){if(open.size)open.clear();else TREE.forEach(([c,os])=>{open.add(c);os.forEach(([o])=>open.add(o));});legend();document.getElementById('openall').focus();return;}
  const s=e.target.closest('[data-only]');if(s){show(s.dataset.only);return;}
