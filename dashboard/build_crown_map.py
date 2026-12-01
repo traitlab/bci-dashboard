@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import math
 import runpy
 import sys
 from html import escape
@@ -28,9 +29,6 @@ def taxon_tree():
             for clade in (row["clade"] for row in rows("clade_common.csv"))]
 
 
-MIN_TEST_CROWNS = 10  # below this a per-species rate is noise, so only the counts are shown
-
-
 def scores(path=INPUT / "crown_model_scores.csv"):
     """Per name, counts on the mosaic test crowns, most test crowns first. Fails if a count cannot be true."""
     with open(path, newline="") as handle:
@@ -44,8 +42,16 @@ def scores(path=INPUT / "crown_model_scores.csv"):
     return sorted(rows, key=lambda row: (-row["test_crowns"], row["species"]))
 
 
-def share(part, whole, rate=True):
-    return f"{part / whole:.0%} <small>{part}/{whole}</small>" if rate and whole else f"{part}/{whole}"
+def likely_range(part, whole):
+    """The 95% Wilson range of a rate, in whole percent. A few crowns give a wide range."""
+    z = 1.96
+    rate, spread = part / whole, z * z / whole
+    half = z * math.sqrt(rate * (1 - rate) / whole + spread / (4 * whole))
+    return round(100 * max(0, rate + spread / 2 - half) / (1 + spread)), round(100 * min(1 + spread, rate + spread / 2 + half) / (1 + spread))
+
+
+def share(part, whole):
+    return "{}-{}% <small>{}/{}</small>".format(*likely_range(part, whole), part, whole) if whole else "none"
 
 
 def overall(part, whole):
@@ -53,15 +59,41 @@ def overall(part, whole):
 
 
 def score_row(row):
-    rate = row["test_crowns"] >= MIN_TEST_CROWNS
-    cells = (escape(row["species"]), share(row["first_guess_right"], row["test_crowns"], rate),
-             share(row["in_top5"], row["test_crowns"], rate), share(row["first_guess_right"], row["guessed"], rate))
+    cells = (escape(row["species"]), share(row["first_guess_right"], row["test_crowns"]),
+             share(row["in_top5"], row["test_crowns"]), share(row["first_guess_right"], row["guessed"]))
     return "<tr>" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"
 
 
-def build(output, score_path=INPUT / "crown_model_scores.csv"):
-    rows = scores(score_path)
+def confusions(path, rows):
+    """Per guessed name, the true name it most often was when the guess was wrong. Fails if the counts do not add up."""
+    with open(path, newline="") as handle:
+        wrong = [(row["guessed_as"], row["species"], int(row["crowns"])) for row in csv.DictReader(handle)]
+    missed = sum(row["test_crowns"] - row["first_guess_right"] for row in rows)
+    if sum(count for _, _, count in wrong) != missed or any(guess == true or count < 1 for guess, true, count in wrong):
+        raise ValueError(f"{path} does not hold the {missed} wrong first guesses of the scores")
+    most = {}
+    for guess, true, count in sorted(wrong, key=lambda item: (-item[2], item[1])):
+        most.setdefault(guess, true)
+    return most
+
+
+def by_confidence(path, rows):
+    """Per slider step, [right, crowns, low, high] for the test crowns at that confidence or more."""
+    with open(path, newline="") as handle:
+        steps = [(int(row["first_guess_right"]), int(row["test_crowns"])) for row in csv.DictReader(handle)]
+    totals = (sum(row["first_guess_right"] for row in rows), sum(row["test_crowns"] for row in rows))
+    if len(steps) != 10 or tuple(map(sum, zip(*steps))) != totals or any(not 0 <= right <= crowns for right, crowns in steps):
+        raise ValueError(f"{path} does not hold the test crowns of the scores in ten steps")
+    above = [tuple(map(sum, zip(*steps[step:]))) for step in range(10)]
+    return [[right, crowns, *likely_range(right, crowns)] if crowns else [0, 0, 0, 0] for right, crowns in above]
+
+
+def build(output, source=INPUT):
+    rows = scores(source / "crown_model_scores.csv")
     total = sum(row["test_crowns"] for row in rows)
+    most = confusions(source / "crown_model_confusions.csv", rows)
+    guesses = {row["species"]: [row["first_guess_right"], row["guessed"], *likely_range(row["first_guess_right"], row["guessed"]), most.get(row["species"], "")]
+               for row in rows if row["guessed"]}
     template = runpy.run_path(str(Path(__file__).with_name("crown_map_assets.py")))["HTML"]
     site = runpy.run_path(str(Path(__file__).with_name("site_navigation.py")))
     page = (template.replace("__FAVICON__", site["FAVICON"]).replace("__SITE_CSS__", site["CSS"])
@@ -71,7 +103,9 @@ def build(output, score_path=INPUT / "crown_model_scores.csv"):
             .replace("__SCORE_N__", str(total)).replace("__SCORE_NAMES__", str(sum(row["test_crowns"] > 0 for row in rows)))
             .replace("__SCORE_TOP1__", overall(sum(row["first_guess_right"] for row in rows), total))
             .replace("__SCORE_TOP5__", overall(sum(row["in_top5"] for row in rows), total))
-            .replace("__SCORE_MIN__", str(MIN_TEST_CROWNS)).replace("__SCORE_ROWS__", "".join(score_row(row) for row in rows)))
+            .replace("__SCORE_ROWS__", "".join(score_row(row) for row in rows))
+            .replace("__SCORES__", json.dumps(guesses, separators=(",", ":")))
+            .replace("__CONFIDENCE__", json.dumps(by_confidence(source / "crown_model_confidence.csv", rows), separators=(",", ":"))))
     destination = Path(output)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(page)

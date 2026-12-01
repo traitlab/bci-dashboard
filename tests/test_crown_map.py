@@ -27,15 +27,24 @@ def test_every_family_in_the_tree_has_a_colour():
 HEADER = "species,test_crowns,first_guess_right,in_top5,guessed\n"
 
 
-def test_a_name_with_few_test_crowns_gets_counts_but_no_rate(tmp_path):
-    source = tmp_path / "scores.csv"
-    source.write_text(HEADER + "Common one,20,10,15,12\nRare one,3,3,3,3\nNever tested,0,0,0,2\n")
+def sources(folder, wrong="Common one,Rare one,2\nCommon one,Never tested,8\n", low="13,4", high="10,9"):
+    (folder / "crown_model_scores.csv").write_text(HEADER + "Common one,20,10,15,10\nRare one,3,3,3,5\nNever tested,0,0,0,8\n")
+    (folder / "crown_model_confusions.csv").write_text("species,guessed_as,crowns\n" + wrong)
+    steps = [f"0.0,{low}"] + [f"0.{step},0,0" for step in range(1, 9)] + [f"0.9,{high}"]
+    (folder / "crown_model_confidence.csv").write_text("confidence_from,test_crowns,first_guess_right\n" + "\n".join(steps) + "\n")
+    return folder
+
+
+def test_every_score_carries_its_counts_and_a_range_that_widens_with_few_crowns(tmp_path):
     out = tmp_path / "crown-map.html"
-    build_crown_map.build(out, source)
+    build_crown_map.build(out, sources(tmp_path))
     page = out.read_text()
     assert "checked on 23 labelled crowns" in page and "cover 2 names" in page and "<b>57% (13 of 23)</b>" in page
-    assert "50% <small>10/20</small>" in page and "83% <small>10/12</small>" in page
-    assert "<td>3/3</td>" in page and "100% <small>" not in page and "<td>0/2</td>" in page
+    assert "30-70% <small>10/20</small>" in page and "44-100% <small>3/3</small>" in page and "<td>none</td>" in page
+    # per guessed name: right, guessed, range, and the true name it most often was when wrong
+    assert '"Rare one":[3,5,23,88,"Common one"]' in page and '"Common one":[10,10,72,100,""]' in page
+    # the slider: all test crowns at step 0, only the most confident ones at step 9
+    assert "[[13,23,37,74]," in page and ",[9,10,60,98]]" in page
 
 
 def test_impossible_or_missing_scores_stop_the_build(tmp_path):
@@ -44,6 +53,9 @@ def test_impossible_or_missing_scores_stop_the_build(tmp_path):
         source.write_text(HEADER + body)
         with pytest.raises(ValueError):
             build_crown_map.scores(source)
+    for broken in ({"wrong": "Common one,Rare one,2\n"}, {"low": "12,4"}, {"high": "10,11", "low": "13,2"}):
+        with pytest.raises(ValueError):
+            build_crown_map.build(tmp_path / "crown-map.html", sources(tmp_path, **broken))
 
 
 def test_the_published_scores_cover_the_661_mosaic_test_crowns_the_map_states():
