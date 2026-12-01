@@ -1,4 +1,7 @@
 import importlib.util
+import json
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -72,3 +75,43 @@ def test_impossible_or_missing_scores_stop_the_build(tmp_path):
 
 def test_the_published_scores_cover_the_661_mosaic_test_crowns_the_map_states():
     assert sum(row["test_crowns"] for row in build_crown_map.scores()) == 661
+
+
+# the versions logic is plain JS between two markers of the template, run here with node
+NODE = shutil.which("node")
+TEMPLATE = (Path(__file__).parents[1] / "dashboard" / "crown_map_assets.py").read_text()
+VERSIONS_JS = TEMPLATE.split("// versions:begin\n")[1].split("// versions:end")[0]
+
+
+def versions(expression):
+    script = VERSIONS_JS + f"\nconst H='https://site.test/crown-map.html',vs=[{{id:'v2',url:'v2.pmtiles',scores:true}},{{id:'v1',url:'https://cdn.test/v1.pmtiles?sig=a&b=1'}}];console.log(JSON.stringify({expression}));"
+    return json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout)
+
+
+@pytest.mark.skipif(not NODE, reason="node is not installed")
+def test_a_source_is_an_index_by_its_pathname_not_its_query():
+    assert versions("[isIndex('crowns/versions.json',H),isIndex('https://x.test/a/v.json?sig=1',H),isIndex('crowns/crowns.pmtiles',H),isIndex('https://x.test/a.pmtiles?f=v.json',H)]") == [True, True, False, False]
+
+
+@pytest.mark.skipif(not NODE, reason="node is not installed")
+def test_the_first_version_opens_unless_v_names_another():
+    assert versions("[pick(vs).id,pick(vs,null).id,pick(vs,'v1').id,pick(vs,'v9').id]") == ["v2", "v2", "v1", "v2"]
+
+
+@pytest.mark.skipif(not NODE, reason="node is not installed")
+def test_an_entry_url_resolves_against_the_index_url():
+    assert versions("[at(vs[0],'crowns/versions.json',H),at(vs[0],'https://cdn.test/m/versions.json?s=1',H),at(vs[1],'crowns/versions.json',H)]") == [
+        "https://site.test/crowns/v2.pmtiles", "https://cdn.test/m/v2.pmtiles", "https://cdn.test/v1.pmtiles?sig=a&b=1"]
+
+
+@pytest.mark.skipif(not NODE, reason="node is not installed")
+def test_only_a_version_marked_scores_true_shows_the_embedded_scores_and_only_an_older_one_gets_the_notice():
+    assert versions("[owns(vs[0]),owns(vs[1]),owns({scores:'yes'}),older(vs,vs[0]),older(vs,vs[1])]") == [True, False, False, False, True]
+
+
+def test_embedded_scores_are_gated_on_the_model_flag_wherever_they_reach_the_page():
+    out = TEMPLATE
+    for gated in ("if(!own)return;const[r,n,lo,hi]=CONF", "const test=(name,group)=>{if(!own)return'';", "(own&&MISSED?", "p.src==='mosaic'&&own?", "own&&Q.has('scores')",
+                  "by=own&&q.get('by')", "${own?'<span class=\"tv\">Status</span>'", "forEach(e=>e.hidden=true)"):
+        assert gated in out
+    assert out.count(' data-own>') == 3 and 'id="vold" role="status"' in out and '<label for="ver">Version</label>' in out

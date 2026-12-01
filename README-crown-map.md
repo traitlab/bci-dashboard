@@ -58,6 +58,25 @@ The mosaic link is private, as the data link is.
 - The chart counts crowns in each 10% step of confidence.
 - **How this map was made** gives the accuracy on test crowns, and **How often is it right, per species?** gives it for each species. These are crowns with a label that the classifier did not see in training.
 
+## Versions
+
+The data link can point to a small index of model versions instead of a map file. The page reads it when its address ends in `.json`, and shows a **Version** list when the index holds two or more versions. The newest version opens by default. The list adds `v=<id>` to the address and reloads the page. When an older version is open, a line says so and **Back to latest** removes `v=`.
+
+```json
+{"versions":[{"id":"v1.0","label":"v1.0","date":"2026-12-01","url":"v1.0.pmtiles","scores":true,"about":"Plain text, one or two sentences on the model, its score and its limits."}]}
+```
+
+- Newest first. `id`, `label` and `url` are required. `date`, `about` and `scores` are optional.
+- `url` is read relative to the index, so it can be a file name or a full signed link.
+- `scores` is `true` only for the version that the scores in the page were measured on. Any other version shows its `about` text in place of the scores, the status words and the method text.
+- A link ending in `.pmtiles` works as before, with no list.
+
+To publish a new version:
+
+1. Upload the map file next to `versions.json`.
+2. Add an entry at the top of `versions.json`.
+3. Upload `versions.json` the same way. The shared link does not change.
+
 ## Do not conclude these things
 
 - A common first guess does not show that a species is common.

@@ -44,7 +44,7 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 .lede{color:var(--ink)!important;font-size:15px}.scores table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}.scores th,.scores td{padding:5px 0 5px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top;white-space:nowrap}.scores th:first-child,.scores td:first-child{text-align:left;font-style:italic;white-space:normal}.scores th:first-child{font-style:normal}.scores th{white-space:normal}.scores th:first-child,.scores td:first-child{padding-left:0}.scores small{display:block;color:var(--slate)}.method ol{margin:0;padding-left:20px;font-size:13px;color:var(--slate);line-height:1.45}.method li{margin:0 0 10px}.method li b{color:var(--ink)}
 .dist{margin:0}.top h3{font-size:13px;margin:0 0 6px;color:var(--ink)}.bars{display:flex;align-items:flex-end;gap:2px;height:56px}.bars i{flex:1;background:var(--green);border-radius:2px 2px 0 0;min-height:1px}.bars i.off{background:none;border:1px dashed var(--slate);border-bottom:0}.axis{display:flex;justify-content:space-between;font-size:11px;color:var(--slate);font-variant-numeric:tabular-nums;margin-top:3px}
 .top{margin:0 0 16px}.top ol{margin:0;padding-left:20px;font-size:13px;color:var(--slate)}.top button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:3px 6px;border:0;border-radius:var(--radius);background:none;font-size:13px;color:var(--ink);cursor:pointer;text-align:left}.top button:hover{background:var(--pale)}.top button[aria-pressed=true]{background:var(--pale);font-weight:650}.top button span{color:var(--slate);font-variant-numeric:tabular-nums}.top em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top small{display:block;color:var(--slate);font-size:12px;margin:4px 0 0}
-.sprow{display:flex;align-items:center;gap:8px}#sp{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--slate);font-size:14px;color:var(--ink);background:var(--paper)}#sp::placeholder{color:var(--slate)}#sp.on{border-color:var(--green);background:var(--pale);font-style:italic}.sprow button,.pop button{border:0;background:none;padding:4px 6px;color:var(--green);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.sprow{display:flex;align-items:center;gap:8px}#sp{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--slate);font-size:14px;color:var(--ink);background:var(--paper)}#sp::placeholder{color:var(--slate)}#ver{width:100%;padding:6px 8px;border:1px solid var(--slate);font-size:14px;color:var(--ink);background:var(--paper)}#sp.on{border-color:var(--green);background:var(--pale);font-style:italic}.sprow button,.pop button{border:0;background:none;padding:4px 6px;color:var(--green);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .control .check{display:flex;justify-content:flex-start;align-items:center;gap:8px;margin:8px 0 0;font-size:13px;font-weight:400;color:var(--ink);cursor:pointer}.control .check[hidden]{display:none}.check input{width:16px;height:16px;margin:0;accent-color:var(--green)}
 #empty{padding:24px;max-width:560px}
 .maplibregl-popup-content{font:14px/1.4 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink);padding:12px 14px;border-radius:var(--radius);box-shadow:0 4px 16px rgba(33,62,51,.22)}.maplibregl-popup-close-button{width:28px;height:28px;font-size:18px;color:var(--slate)}
@@ -56,18 +56,18 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 </style></head>
 <body>__SITE_NAV__
 <main id="main-content" tabindex="-1"><div id="mapwrap"><div id="map"></div><div id="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side panel" aria-valuemin="260" aria-valuemax="640" aria-valuenow="396"></div><p id="notice" role="status">Loading crowns</p><p id="say" role="status"></p></div>
-<aside><h1>Crown map</h1><p id="lede" class="lede" hidden></p><p class="why">Each shape is one tree crown, coloured by the family of the classifier's first species guess. Fainter means less sure. Click a crown for its five guesses.</p><button type="button" id="help" class="help" aria-pressed="false">Hide explanations</button>
+<aside><h1>Crown map</h1><p id="lede" class="lede" hidden></p><div class="control" id="vers" hidden><label for="ver">Version</label><select id="ver"></select></div><p id="vold" role="status" hidden>You are viewing an older version. <button type="button" id="vlatest" class="help">Back to latest</button></p><p id="vabout" hidden></p><p class="why">Each shape is one tree crown, coloured by the family of the classifier's first species guess. Fainter means less sure. Click a crown for its five guesses.</p><button type="button" id="help" class="help" aria-pressed="false">Hide explanations</button>
 <div class="control"><label for="minp">Hide guesses below <output id="minpv" for="minp">0%</output></label><div id="dist" class="dist" hidden></div><input type="range" id="minp" min="0" max="1" step="0.1" value="0"><small id="distnote">Confidence is the classifier's own score for its first guess. Bars: crowns in each 10% step.</small><small id="minacc"></small></div>
 <div class="control"><label for="sp">Show only one species</label><div class="sprow"><input id="sp" list="splist" aria-describedby="spnote" placeholder="Type a name" autocomplete="off" spellcheck="false"><button id="spclear" type="button" hidden>Show all</button></div><datalist id="splist"></datalist><label id="widerow" class="check" hidden><input type="checkbox" id="wide"> Also where it is a lower guess</label><small id="spnote" role="status"></small></div>
-<div class="control"><b class="lab" id="byl">Colour the crowns by</b><div class="seg" role="group" aria-labelledby="byl"><button type="button" data-by="" aria-pressed="true">Family</button><button type="button" data-by="right" aria-pressed="false">Status</button></div><div id="key" hidden><ul class="key"></ul><small>The status of the name on the test crowns. The score table under About this map says what each status means. Faint grey: too few test crowns, or a guess from the plot photos.</small></div></div>
+<div class="control" data-own><b class="lab" id="byl">Colour the crowns by</b><div class="seg" role="group" aria-labelledby="byl"><button type="button" data-by="" aria-pressed="true">Family</button><button type="button" data-by="right" aria-pressed="false">Status</button></div><div id="key" hidden><ul class="key"></ul><small>The status of the name on the test crowns. The score table under About this map says what each status means. Faint grey: too few test crowns, or a guess from the plot photos.</small></div></div>
 <div id="legend"></div>
 <section class="about"><h2>About this map</h2>
-<details class="method scores"><summary>Scores for every species in the test</summary>
+<details class="method scores" data-own><summary>Scores for every species in the test</summary>
 <p>Checked on __SCORE_N__ labelled crowns from this mosaic that the classifier never trained on, __SCORE_NAMES__ names. Top-1 accuracy, per crown: <b>__SCORE_TOP1__</b>. Top-5 accuracy, per crown: <b>__SCORE_TOP5__</b>. Macro F1: <b>__SCORE_F1__</b>.</p>
 <p><b>Top-1 accuracy (recall)</b>: of the test crowns of a species, how many got its name. <b>Precision</b>: when the classifier gave the name, how often it was true. Each range is where the true rate most likely is.</p><p>The statuses are those of Model health. __STATUS_NOTE__</p>
 <table><thead><tr><th scope="col">Name</th><th scope="col">Top-1 accuracy (recall)</th><th scope="col" title="How many crowns of the species had its name among the five guesses">Top-5 accuracy</th><th scope="col">Precision</th><th scope="col" title="Found and Guess right in one number from 0 to 1, high only when both are high">F1</th></tr></thead><tbody>__SCORE_ROWS__</tbody></table></details>
 <details><summary>The whole map in numbers</summary><div id="stats" class="stats" hidden></div><div id="top" class="top" hidden></div></details>
-<details class="method"><summary>How this map was made</summary><ol>
+<details class="method" data-own><summary>How this map was made</summary><ol>
 <li><b>Outlines.</b> A crown detection model (CanopyRS) traced every crown it could see on the 2025-06-16 drone mosaic of the whole island, at 3.8 cm per pixel. Two touching crowns can be one tree and one large tree can be two outlines; trees under the canopy do not show.</li>
 <li><b>Labels.</b> The classifier learned 77 species from crowns that botanists identified in the forest plots. Test crowns were set aside and never used in training.</li>
 <li id="m-photo"><b>Guesses inside the plots.</b> Where an outline overlaps a crown in the earlier, sharper drone photos of the plots (about 2 cm per pixel) by at least half, it takes that crown's guess.</li>
@@ -91,13 +91,33 @@ let shut=false;try{shut=!!localStorage.shut;}catch{}
 const VERDICTS=__VERDICTS__,STEPS=VERDICTS.slice(0,-1);
 const sure=STEPS.map((_,i)=>Object.keys(SCORES).filter(n=>SCORES[n][8]===i));
 const tested=n=>{const s=SCORES[n];return s?`right ${s[0]} of ${s[1]} times (${s[2]} to ${s[3]}%)`:'';};
-const Q=new URLSearchParams(location.hash.slice(1)),src=Q.get('data'),img=Q.get('img'),$=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.hash.slice(1)),img=Q.get('img'),$=id=>document.getElementById(id);
 const hidden=new Set();
-let min=0,only=null,wide=false,pop=null,by='';
-function read(){const q=new URLSearchParams(location.hash.slice(1));min=Math.min(.9,Math.max(0,Math.round(q.get('min')*10)/10))||0;only=q.get('only')||null;wide=q.get('any')==='1';by=q.get('by')==='right'?'right':'';}
-read();
-if(!src){document.getElementById('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>This map needs a data link. The crowns are not published with the site; ask the team for the link.</p></div>';}
+let min=0,only=null,wide=false,pop=null,by='',own=true;
+function read(){const q=new URLSearchParams(location.hash.slice(1));min=Math.min(.9,Math.max(0,Math.round(q.get('min')*10)/10))||0;only=q.get('only')||null;wide=q.get('any')==='1';by=own&&q.get('by')==='right'?'right':'';}
+// versions:begin
+const isIndex=(u,h=location.href)=>new URL(u,h).pathname.endsWith('.json');// the pathname, as signed links carry a query string
+const pick=(vs,id)=>vs.find(v=>v.id===id)||vs[0];
+const older=(vs,e)=>e!==vs[0],owns=e=>e.scores===true;// the embedded scores are one model's
+const at=(e,index,h=location.href)=>new URL(e.url,new URL(index,h)).href;
+// versions:end
+// the source is a map file or an index of versions, so it is only known after the index is fetched: nothing below reads src or archive before go()
+async function resolve(){let u=Q.get('data'),vs;
+ const load=async u=>{const r=await fetch(u);if(!r.ok)throw 0;const vs=(await r.json()).versions;if(!Array.isArray(vs)||!vs.length||!vs.every(v=>v&&v.id&&v.label&&v.url))throw 0;return vs;};
+ if(!u)return null;
+ if(!isIndex(u))return{src:u,own:true};vs=await load(u);
+ const e=pick(vs,Q.get('v'));return{src:at(e,u),vs,e,own:owns(e)};}
+resolve().then(go,()=>{$('notice').textContent='The data link did not open. It may be out of date: ask the team for a new link.';});
+function go(R){
+if(!R){document.getElementById('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>This map needs a data link. The crowns are not published with the site; ask the team for the link.</p></div>';}
 else{
+const src=R.src;own=R.own;read();
+// the embedded scores are one model's: any other version gets its own text instead
+if(!own)document.querySelectorAll("[data-own]").forEach(e=>e.hidden=true);
+if(R.e?.about){$('vabout').textContent=R.e.about;$('vabout').hidden=false;}
+if(R.vs?.length>1){$('ver').replaceChildren(...R.vs.map(v=>new Option(v.label+(v.date?` (${v.date})`:''),v.id,false,v===R.e)));$('vers').hidden=false;
+ const to=id=>{const parts=location.hash.slice(1).split('&').filter(p=>p&&!/^v=/.test(p));if(id!==R.vs[0].id)parts.push('v='+encodeURIComponent(id));history.replaceState(null,'','#'+parts.join('&'));location.reload();};
+ $('ver').onchange=e=>to(e.target.value);$('vlatest').onclick=()=>to(R.vs[0].id);$('vold').hidden=!older(R.vs,R.e);}
 const archive=new pmtiles.PMTiles(src),protocol=new pmtiles.Protocol();protocol.add(archive);if(img)protocol.add(new pmtiles.PMTiles(img));maplibregl.addProtocol('pmtiles',protocol.tile);
 const P=['coalesce',['get','top1_p'],.3],NONE=['==',['id'],-1];
 const lookup=['coalesce',...['top1_family','top1_order','top1_clade'].map(k=>['get',['to-string',['get',k]],['literal',COLOURS]]),GREY];
@@ -124,8 +144,8 @@ function offer(names){const n=species.size;for(const x of names)if(x)species.add
 $('sp').onchange=e=>{const v=e.target.value.trim().toLowerCase(),hit=[...species].find(x=>x.toLowerCase()===v);
  if(hit||!v){only=hit||null;filter();}else{if(only)e.target.value=only;else e.target.setAttribute('aria-invalid','true');$('spnote').textContent='No crown seen so far has that first guess. Choose a name from the list.';}};
 $('top').onclick=e=>{const b=e.target.closest('[data-only]');if(b)show(b.dataset.only);};
-function slider(){$('minp').value=min;$('minpv').textContent=Math.round(min*100)+'%';const[r,n,lo,hi]=CONF[Math.round(min*10)];$('minacc').textContent=`Test crowns at ${Math.round(min*100)}% or more: first guess right for ${r} of ${n} (${lo} to ${hi}%).`;}
-if(src&&Q.has('scores')){const d=document.querySelector('details.scores');d.open=true;d.scrollIntoView();}
+function slider(){$('minp').value=min;$('minpv').textContent=Math.round(min*100)+'%';if(!own)return;const[r,n,lo,hi]=CONF[Math.round(min*10)];$('minacc').textContent=`Test crowns at ${Math.round(min*100)}% or more: first guess right for ${r} of ${n} (${lo} to ${hi}%).`;}
+if(own&&Q.has('scores')){const d=document.querySelector('details.scores');d.open=true;d.scrollIntoView();}
 slider();addEventListener('hashchange',()=>{read();slider();filter();shade();paint();});
 $('minp').oninput=e=>{min=Math.min(+e.target.value,.9);slider();filter();shade();};
 let failed=false;const notice=t=>{$('notice').textContent=t;$('notice').hidden=!t;};
@@ -154,7 +174,7 @@ function legend(){const a=document.activeElement,was=a&&$('legend').contains(a)&
  const total=Object.values(seen).reduce((a,b)=>a+b,0)||1;
  const count=n=>famsOf(n).reduce((a,f)=>a+(seen[f]||0),0);
  const keep=n=>famsOf(n).some(f=>seen[f]||hidden.has(f));
- const test=(name,group)=>{const s=(group?GROUPS:SCORES)[name];
+ const test=(name,group)=>{if(!own)return'';const s=(group?GROUPS:SCORES)[name];
   if(!s)return'<span class="tv dim" title="Not guessed on the test crowns"><i></i>No score</span>';
   const[r,g,lo,hi,n,flo,fhi,v]=group?s:s.filter((_,i)=>i!==4),[word,colour]=VERDICTS[v],
    say=word+'. '+(group?(n?`Top-1 accuracy (recall): ${r} of the ${n} ${name} test crowns got a ${name} name (${flo} to ${fhi}%). `:'')+`Precision: ${r} of the ${g} ${name} names were on a ${name} crown (${lo} to ${hi}%).`
@@ -169,7 +189,7 @@ function legend(){const a=document.activeElement,was=a&&$('legend').contains(a)&
    +test(name,1)+`<span class="tc" title="${c.toLocaleString()} crowns in view" style="--s:${c/total*100}%;--c:${COLOURS[name]||GREY}">${c.toLocaleString()}</span></div>`;
   if(isOpen)h+='<ul>'+(kids.length?kids.map(k=>row(k,rank==='clade'?'order':'family')):spp.map(([s,c])=>`<li><div class="tn"><button class="ts" data-only="${esc(s)}" aria-pressed="${s===only}"><em>${esc(s)}</em></button>${test(s)}<span class="tc" title="${c.toLocaleString()} crowns in view">${c.toLocaleString()}</span></div></li>`)).join('')+'</ul>';return h+'</li>';}
  const tops=TREE.filter(keep).sort((a,b)=>count(b)-count(a));
- const html=tops.length?`<div class="legend-head"><h2><button type="button" id="fold" class="fold" aria-expanded="${!shut}">Crowns in view</button></h2><span><button id="showall">${hidden.size?'Show all families':'Hide all families'}</button> <button id="openall">${open.size?'Close all':'Open all'}</button></span></div><p class="legend-note">Click a name to hide it on the map. The status after a name is from the test crowns. Point at it for the counts, click it for the score table. For a family, order or clade, the group has to match, not the species.</p><div class="tn th"><span class="tv">Status</span><span class="tc">In view</span></div><ul aria-label="Taxa in view">`+tops.map(t=>row(t,'clade')).join('')+'</ul>'+(MISSED?`<p>${MISSED} species with test crowns were never guessed in the test, so their top-1 accuracy is 0. <button type="button" class="help" id="missed">See the full table</button></p>`:'')+'<p class="legend-note">Counts include crowns near the edge of the view. Far out, the map leaves out some crowns.</p>':'<div class="legend-head"><h2><button type="button" id="fold" class="fold" aria-expanded="${!shut}">Crowns in view</button></h2></div><p class="legend-note">'+(only||min?'No crown in view passes the confidence level and species that you set. Zoom out, lower the level or show all species.':'No species guesses here. Zoom out or pan to the coloured outlines.')+'</p>';if(html===legend.last)return;$('legend').innerHTML=legend.last=html;if(was)$('legend').querySelector(was)?.focus();}
+ const html=tops.length?`<div class="legend-head"><h2><button type="button" id="fold" class="fold" aria-expanded="${!shut}">Crowns in view</button></h2><span><button id="showall">${hidden.size?'Show all families':'Hide all families'}</button> <button id="openall">${open.size?'Close all':'Open all'}</button></span></div><p class="legend-note">Click a name to hide it on the map.${own?' The status after a name is from the test crowns. Point at it for the counts, click it for the score table. For a family, order or clade, the group has to match, not the species.':''}</p><div class="tn th">${own?'<span class="tv">Status</span>':''}<span class="tc">In view</span></div><ul aria-label="Taxa in view">`+tops.map(t=>row(t,'clade')).join('')+'</ul>'+(own&&MISSED?`<p>${MISSED} species with test crowns were never guessed in the test, so their top-1 accuracy is 0. <button type="button" class="help" id="missed">See the full table</button></p>`:'')+'<p class="legend-note">Counts include crowns near the edge of the view. Far out, the map leaves out some crowns.</p>':'<div class="legend-head"><h2><button type="button" id="fold" class="fold" aria-expanded="${!shut}">Crowns in view</button></h2></div><p class="legend-note">'+(only||min?'No crown in view passes the confidence level and species that you set. Zoom out, lower the level or show all species.':'No species guesses here. Zoom out or pan to the coloured outlines.')+'</p>';if(html===legend.last)return;$('legend').innerHTML=legend.last=html;if(was)$('legend').querySelector(was)?.focus();}
 document.getElementById('legend').onclick=e=>{if(e.target.id==='showall'){if(hidden.size)hidden.clear();else TREE.flatMap(famsOf).forEach(f=>hidden.add(f));filter();legend();document.getElementById('showall').focus();return;}
  if(e.target.id==='openall'){if(open.size)open.clear();else TREE.forEach(([c,os])=>{open.add(c);os.forEach(([o])=>open.add(o));});legend();document.getElementById('openall').focus();return;}
  const s=e.target.closest('[data-only]');if(s){show(s.dataset.only);return;}
@@ -197,7 +217,7 @@ function inspect(e){const f=map.queryRenderedFeatures(e.point,{layers:['hit']})[
  const p=f.properties,names=(p.top5_names||'').split('|'),ps=(p.top5_p||'').split(',').map(Number),first=p.top1_name||names[0];
  const about=[p.top1_family,p.area>0&&Math.round(p.area).toLocaleString()+' m²',p.src==='mosaic'?'guess from the whole-island mosaic':p.src&&'guess from the plot photos'].filter(Boolean).map(esc).join(', ');
  map.setFilter('sel',['==',['id'],f.id??-1]);
- const me=pop=new maplibregl.Popup({closeOnClick:false,focusAfterOpen:false,maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(!p.top5_names?'<div class="pop"><p>No species guess for this crown.</p></div>':`<div class="pop"><h2>${esc(first)}</h2><p>${about}</p>${p.src==='mosaic'?`<p>${SCORES[first]?`On the test crowns, this guess was ${tested(first)}.${SCORES[first][4]?` When it was wrong, the crown was most often <i>${esc(SCORES[first][4])}</i>.`:''}`:'The classifier did not make this guess on the test crowns.'}</p>`:''}<table>${names.map((n,i)=>`<tr${n===only?' class="me"':''}><td>${esc(n)}</td><td><i style="width:${Math.round((ps[i]||0)*100)}%"></i></td><td>${Math.round((ps[i]||0)*100)}%</td></tr>`).join('')}</table><button type="button">${only===first?'Show all species':'Show only this species'}</button></div>`).addTo(map);
+ const me=pop=new maplibregl.Popup({closeOnClick:false,focusAfterOpen:false,maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(!p.top5_names?'<div class="pop"><p>No species guess for this crown.</p></div>':`<div class="pop"><h2>${esc(first)}</h2><p>${about}</p>${p.src==='mosaic'&&own?`<p>${SCORES[first]?`On the test crowns, this guess was ${tested(first)}.${SCORES[first][4]?` When it was wrong, the crown was most often <i>${esc(SCORES[first][4])}</i>.`:''}`:'The classifier did not make this guess on the test crowns.'}</p>`:''}<table>${names.map((n,i)=>`<tr${n===only?' class="me"':''}><td>${esc(n)}</td><td><i style="width:${Math.round((ps[i]||0)*100)}%"></i></td><td>${Math.round((ps[i]||0)*100)}%</td></tr>`).join('')}</table><button type="button">${only===first?'Show all species':'Show only this species'}</button></div>`).addTo(map);
  me.on('close',()=>{if(pop===me){pop=null;$('say').textContent='';map.setFilter('sel',NONE);}});
  me.getElement().querySelector('button:not(.maplibregl-popup-close-button)')?.addEventListener('click',()=>show(first));}
 map.on('click',inspect);
@@ -206,6 +226,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')pop?.remove();});
 const tip=new maplibregl.Popup({closeButton:false,closeOnClick:false,focusAfterOpen:false,offset:12,className:'tip'});
 map.on('mousemove','hit',e=>{const p=e.features[0].properties;map.getCanvas().style.cursor='pointer';if(pop||!p.top1_name)return tip.remove();tip.setLngLat(e.lngLat).setText(p.top1_name+(p.top1_p>=0?', '+Math.round(p.top1_p*100)+'%':'')).addTo(map);});
 map.on('mouseleave','hit',()=>{map.getCanvas().style.cursor='';tip.remove();});
+}
 }
 </script></body></html>
 '''
