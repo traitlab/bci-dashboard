@@ -91,7 +91,7 @@ One time, in the Cloudflare dashboard:
 2. **Workers & Pages**: create the Pages project `bci-dashboard` with direct upload. If Cloudflare gives it another name, change `name` in `cloudflare/wrangler.toml` and `SIGNED_IN` in `dashboard/crown_map_assets.py`.
 3. **Zero Trust > Settings > Authentication**: add the login methods GitHub, Google and Azure AD (Microsoft Entra, multi-tenant), and keep One-time PIN for anyone whose organisation blocks the app.
 4. **Zero Trust > Access > Access groups**: for example `bci-team` with *Emails ending in* `@mila.quebec`, `@umontreal.ca`, `@si.edu`, and *GitHub organization* `traitlab`. Add single people with *Emails*.
-5. **Zero Trust > Access > Applications**: add a self-hosted application with the paths `bci-dashboard.pages.dev/crown-map*` and `bci-dashboard.pages.dev/crowns/*`, and one Allow policy that includes the group.
+5. **Zero Trust > Access > Applications**: add a self-hosted application with the paths `bci-dashboard.pages.dev/crown-map*`, `bci-dashboard.pages.dev/crowns/*` and the preview hostname `*.bci-dashboard.pages.dev`, and one Allow policy that includes the group. Put the team domain and the application's AUD tag in `[vars]` in `cloudflare/wrangler.toml`: the function checks the sign-in token against them and refuses everything until they are set.
 6. **GitHub repo settings**: add the variable `CLOUDFLARE_ACCOUNT_ID` and the secret `CLOUDFLARE_API_TOKEN` (a token with *Cloudflare Pages: Edit*). The weekly refresh then deploys both copies. Until the variable is set, the step is skipped.
 
 To grant or remove someone, change the group. No rebuild is needed.

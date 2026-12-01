@@ -6,3 +6,8 @@ compatibility_date = "2025-11-01"
 [[r2_buckets]]
 binding = "CROWNS"
 bucket_name = "bci-crowns"
+
+# Both from Zero Trust: the team domain under Settings > Custom pages, the AUD tag on the Access application's Overview.
+[vars]
+TEAM_DOMAIN = "https://<team>.cloudflareaccess.com"
+ACCESS_AUD = "<application AUD tag>"
