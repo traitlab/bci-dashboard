@@ -65,9 +65,9 @@ aside h1{font-size:20px;margin:0 0 6px}aside p{color:var(--slate);margin:0 0 12p
 <div id="legend"></div>
 <section class="about"><h2>About this map</h2>
 <details class="method scores"><summary>How often is it right, per species?</summary>
-<p>The classifier was checked on __SCORE_N__ labelled crowns it never trained on, cut from this same mosaic. They cover __SCORE_NAMES__ names. Its first guess was right for <b>__SCORE_TOP1__</b>. The right name was among its five guesses for <b>__SCORE_TOP5__</b>.</p>
-<p><b>Found</b>: of the crowns that really are this species, how many it named. <b>In five</b>: how many had the species among its five guesses. <b>Guess right</b>: when it said this species, how often that was true. Each range is where the true rate most likely is. Few test crowns give a wide range. 77/81 means 77 of 81 crowns. The scores are for guesses from the mosaic, not from the plot photos.</p>
-<table><thead><tr><th scope="col">Name</th><th scope="col">Found</th><th scope="col">In five</th><th scope="col">Guess right</th></tr></thead><tbody>__SCORE_ROWS__</tbody></table></details>
+<p>The classifier was checked on __SCORE_N__ labelled crowns it never trained on, cut from this same mosaic. They cover __SCORE_NAMES__ names. Its first guess was right for <b>__SCORE_TOP1__</b>. The right name was among its five guesses for <b>__SCORE_TOP5__</b>. Its macro F1 is <b>__SCORE_F1__</b>: the F1 of each of the __SCORE_NAMES__ names, averaged, so a rare name counts as much as a common one.</p>
+<p><b>Found</b>: of the crowns that really are this species, how many it named. <b>In five</b>: how many had the species among its five guesses. <b>Guess right</b>: when it said this species, how often that was true. <b>F1</b>: Found (recall) and Guess right (precision) in one number from 0 to 1, high only when both are high. Each range is where the true rate most likely is. Few test crowns give a wide range. 77/81 means 77 of 81 crowns. The scores are for guesses from the mosaic, not from the plot photos.</p>
+<table><thead><tr><th scope="col">Name</th><th scope="col">Found</th><th scope="col">In five</th><th scope="col">Guess right</th><th scope="col">F1</th></tr></thead><tbody>__SCORE_ROWS__</tbody></table></details>
 <details><summary>The whole map in numbers</summary><div id="stats" class="stats" hidden></div><div id="top" class="top" hidden></div></details>
 <details class="method"><summary>How this map was made</summary><ol>
 <li><b>Outlines.</b> A crown detection model (CanopyRS) traced every crown it could see on the 2025-06-16 drone mosaic of the whole island, at 3.8 cm per pixel. Two touching crowns can be one tree and one large tree can be two outlines; trees under the canopy do not show.</li>
@@ -154,8 +154,8 @@ function legend(){const a=document.activeElement,was=a&&$('legend').contains(a)&
  const test=(name,group)=>{const s=(group?GROUPS:SCORES)[name];
   if(!s)return'<span class="tt none" role="img" aria-label="Not guessed on the test crowns" title="Not guessed on the test crowns"></span>';
   const[r,g,lo,hi,n,flo,fhi]=group?s:s.filter((_,i)=>i!==4),bar=(a,b)=>`<i style="left:${Math.min(a,96)}%;width:${Math.max(b-a,4)}%"></i>`,
-   say=group?`On the test crowns: a ${name} name was guessed ${g} times, and ${r} of those crowns were ${name} (${lo} to ${hi}%).`+(n?` Of the ${n} ${name} crowns, ${r} got a ${name} name (${flo} to ${fhi}%).`:'')
-    :`On the test crowns: right ${r} of ${g} times (${lo} to ${hi}%).`+(n?` It found ${r} of the ${n} crowns of this species (${flo} to ${fhi}%).`:' No test crown is this species.');
+   say=group?`On the test crowns: a ${name} name was guessed ${g} times, and ${r} of those crowns were ${name} (${lo} to ${hi}%).`+(n?` Of the ${n} ${name} crowns, ${r} got a ${name} name (${flo} to ${fhi}%). F1 ${(2*r/(g+n)).toFixed(2)}.`:'')
+    :`On the test crowns: right ${r} of ${g} times (${lo} to ${hi}%).`+(n?` It found ${r} of the ${n} crowns of this species (${flo} to ${fhi}%). F1 ${(2*r/(g+n)).toFixed(2)}.`:' No test crown is this species.');
   return`<span class="tt" role="img" aria-label="${say}" title="${say}">${bar(lo,hi)}${n?bar(flo,fhi):''}<b>${r}/${g}${n?`<br>${r}/${n}`:''}</b></span>`;};
  function row(n,rank){const name=typeof n==='string'?n:n[0],kids=typeof n==='string'?[]:n[1].filter(keep).sort((a,b)=>count(b)-count(a)),
   spp=typeof n==='string'?Object.entries(sp[n]||{}).sort((a,b)=>b[1]-a[1]):[],more=kids.length||spp.length,

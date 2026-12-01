@@ -63,9 +63,15 @@ def overall(part, whole):
     return f"{part / whole:.0%} ({part} of {whole})"
 
 
+def f1(row):
+    """The harmonic mean of found and guess right. Zero for a name that was never guessed right."""
+    return 2 * row["first_guess_right"] / (row["guessed"] + row["test_crowns"])
+
+
 def score_row(row):
     cells = (escape(row["species"]), share(row["first_guess_right"], row["test_crowns"]),
-             share(row["in_top5"], row["test_crowns"]), share(row["first_guess_right"], row["guessed"]))
+             share(row["in_top5"], row["test_crowns"]), share(row["first_guess_right"], row["guessed"]),
+             f"{f1(row):.2f}" if row["test_crowns"] else "none")
     return "<tr>" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"
 
 
@@ -134,6 +140,7 @@ def build(output, source=INPUT):
             .replace("__SCORE_TOP1__", overall(sum(row["first_guess_right"] for row in rows), total))
             .replace("__SCORE_TOP5__", overall(sum(row["in_top5"] for row in rows), total))
             .replace("__SCORE_ROWS__", "".join(score_row(row) for row in rows))
+            .replace("__SCORE_F1__", f"{sum(f1(row) for row in rows if row['test_crowns']) / sum(row['test_crowns'] > 0 for row in rows):.2f}")
             .replace("__SCORE_MISSED__", str(sum(row["test_crowns"] > 0 and not row["guessed"] for row in rows)))
             .replace("__SCORES__", json.dumps(guesses, separators=(",", ":")))
             .replace("__GROUPS__", json.dumps(group_scores(source, rows), separators=(",", ":")))
