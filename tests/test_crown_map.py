@@ -42,10 +42,10 @@ def test_every_score_carries_its_counts_and_a_range_that_widens_with_few_crowns(
     page = out.read_text()
     assert "checked on 23 labelled crowns" in page and "cover 2 names" in page and "<b>57% (13 of 23)</b>" in page
     assert "30-70% <small>10/20</small>" in page and "44-100% <small>3/3</small>" in page and "<td>none</td>" in page
-    # per guessed name: right, guessed, range, the true name it most often was when wrong, and its test crowns
-    assert '"Rare one":[3,5,23,88,"Common one",3]' in page and '"Common one":[10,10,72,100,"",20]' in page
-    # per family: a wrong species in the right family counts, so Fabaceae is 13 + 2 of 15; a wrong family does not
-    assert '"Fabaceae":[15,15,80,100]' in page and '"Moraceae":[0,8,0,32]' in page
+    # per guessed name: right, guessed, range, the true name it most often was when wrong, its test crowns and the range of the share found
+    assert '"Rare one":[3,5,23,88,"Common one",3,44,100]' in page and '"Common one":[10,10,72,100,"",20,30,70]' in page
+    # per family: a wrong species in the right family counts, so Fabaceae is 13 + 2 of 15 guessed and of 23 test crowns; a wrong family does not
+    assert '"Fabaceae":[15,15,80,100,23,45,81]' in page and '"Moraceae":[0,8,0,32,0]' in page and "MISSED=0," in page
     # the slider: all test crowns at step 0, only the most confident ones at step 9
     assert "[[13,23,37,74]," in page and ",[9,10,60,98]]" in page
 

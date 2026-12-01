@@ -25,15 +25,15 @@ aside h1{font-size:20px;margin:0 0 6px}aside p{color:var(--slate);margin:0 0 12p
 .tl:hover{background:var(--pale)}.tw:focus-visible,.tl:focus-visible,.legend-head button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}.tl[aria-pressed=false]{color:var(--slate);text-decoration:line-through}.tl[aria-pressed=false] .swatch{opacity:.4}
 .rank-clade>.tl{font-weight:650}
 .swatch{width:14px;height:14px;border:3px solid;border-radius:3px;flex:none}
-.ts{flex:1;min-width:0;min-height:30px;padding:3px 6px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer;font-size:13px;color:var(--ink)}.ts:hover,.ts[aria-pressed=true]{background:var(--pale)}.ts:focus-visible{outline:2px solid var(--focus);outline-offset:1px}.tt{flex:0 0 64px;position:relative;height:8px;margin:0 4px;border-radius:4px;background:var(--pale);overflow:hidden}
-.tt i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--green)}
+.ts{flex:1;min-width:0;min-height:30px;padding:3px 6px;border:0;border-radius:6px;background:none;text-align:left;cursor:pointer;font-size:13px;color:var(--ink)}.ts:hover,.ts[aria-pressed=true]{background:var(--pale)}.ts:focus-visible{outline:2px solid var(--focus);outline-offset:1px}.tt{flex:0 0 64px;position:relative;height:12px;margin:0 4px;background:linear-gradient(var(--pale),var(--pale)) 0 0/100% 5px no-repeat,linear-gradient(var(--pale),var(--pale)) 0 7px/100% 5px no-repeat;overflow:hidden}
+.tt i{position:absolute;top:0;height:5px;border-radius:3px;background:var(--green)}.tt i+i{top:7px;background:var(--slate)}
 .help{display:block;min-height:0;margin:0 0 12px;border:0;background:none;padding:4px 0;color:var(--green);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.help:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
 .terse .why,.terse .legend-note,.terse #distnote,.terse #key small{display:none}
 .tt.none{background:none;border:1px dashed var(--line)}
-.tt b{display:none;font-weight:400;font-size:12px;line-height:16px;color:var(--ink);font-variant-numeric:tabular-nums}
-@media(hover:hover){.tn:hover .tt:not(.none),.tn:focus-within .tt:not(.none){height:16px;background:none;text-align:right}.tn:hover .tt i,.tn:focus-within .tt i{display:none}.tn:hover .tt b,.tn:focus-within .tt b{display:block}}
-@media(hover:none){.tt:not(.none){height:22px;border-radius:0;background:linear-gradient(var(--pale),var(--pale)) top/100% 8px no-repeat;text-align:center}.tt i{bottom:auto;height:8px}.tt b{display:block;padding-top:9px;font-size:10px;line-height:13px}}
-.th{justify-content:flex-end;min-height:0;font-size:11px;color:var(--slate)}.th .tt{height:auto;background:none;overflow:visible;white-space:nowrap;text-align:center}.th .tc{font-size:11px}
+.tt b{display:none;font-weight:400;font-size:10px;line-height:11px;color:var(--ink);font-variant-numeric:tabular-nums}
+@media(hover:hover){.tn:hover .tt:not(.none),.tn:focus-within .tt:not(.none){height:auto;background:none;text-align:right}.tn:hover .tt i,.tn:focus-within .tt i{display:none}.tn:hover .tt b,.tn:focus-within .tt b{display:block}}
+@media(hover:none){.tt:not(.none){height:36px;text-align:center}.tt b{display:block;padding-top:13px}}
+.th{justify-content:flex-end;min-height:0;font-size:11px;color:var(--slate)}.th .tt{height:auto;background:none;overflow:visible;white-space:nowrap;text-align:center;line-height:13px}.th .tt::first-line{color:var(--green);font-weight:600}.th .tc{font-size:11px}
 .lab{display:block;font-weight:600;color:var(--ink);margin-bottom:6px}
 .seg{display:flex;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .seg button{flex:1;min-height:32px;padding:4px 8px;border:0;background:none;font-size:13px;color:var(--ink);cursor:pointer}
@@ -86,7 +86,7 @@ aside h1{font-size:20px;margin:0 0 6px}aside p{color:var(--slate);margin:0 0 12p
 </section></aside></main>
 <script>
 'use strict';
-const COLOURS=__COLOURS__,TREE=__TREE__,SCORES=__SCORES__,GROUPS=__GROUPS__,CONF=__CONFIDENCE__,GREY='#8c8c8c';
+const COLOURS=__COLOURS__,TREE=__TREE__,SCORES=__SCORES__,GROUPS=__GROUPS__,MISSED=__SCORE_MISSED__,CONF=__CONFIDENCE__,GREY='#8c8c8c';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 // colour by the low end of the range, so a name with few test crowns does not look sure
 const STEPS=[[60,'#fcfdbf','At least 60%'],[40,'#fe9f6d','40 to 60%'],[20,'#de4968','20 to 40%'],[0,'#8c2981','Under 20%']];
@@ -135,6 +135,7 @@ const right=['case',['==',['get','src'],'mosaic'],['match',['get','top1_name'],.
 $('key').firstChild.innerHTML=STEPS.map(s=>`<li><i style="--c:${s[1]}"></i>${s[2]}</li>`).join('')+`<li><i style="--c:${FAINT}"></i>No score, faint</li>`;
 function paint(){for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.by===by);$('key').hidden=!by;map.setPaintProperty('hit','fill-color',by?right:lookup);map.setPaintProperty('crowns','line-color',by?right:lookup);}
 document.querySelector('.seg').onclick=e=>{if(e.target.dataset.by==null)return;by=e.target.dataset.by;filter();paint();};
+$('legend').addEventListener('click',e=>{if(e.target.id!=='missed')return;const d=document.querySelector('details.scores');d.open=true;d.scrollIntoView();});
 const help=$('help'),terse=on=>{document.querySelector('aside').classList.toggle('terse',on);help.setAttribute('aria-pressed',on);help.textContent=on?'Show explanations':'Hide explanations';try{localStorage.terse=on?1:'';}catch{}};
 help.onclick=()=>terse(help.getAttribute('aria-pressed')!=='true');try{if(localStorage.terse)terse(true);}catch{}
 map.on('load',()=>{filter();paint();});map.on('error',e=>{if(e.sourceId==='crowns'&&!failed){failed=true;notice('Some crowns did not load. Load the page again. If that does not help, ask the team for a new data link.');}});map.once('idle',()=>failed||notice(''));
@@ -152,8 +153,10 @@ function legend(){const a=document.activeElement,was=a&&$('legend').contains(a)&
  const keep=n=>famsOf(n).some(f=>seen[f]||hidden.has(f));
  const test=(name,group)=>{const s=(group?GROUPS:SCORES)[name];
   if(!s)return'<span class="tt none" role="img" aria-label="Not guessed on the test crowns" title="Not guessed on the test crowns"></span>';
-  const[r,g,lo,hi,,n]=s,say=group?`On the test crowns: a ${name} name was guessed ${g} times, and ${r} of those crowns were ${name} (${lo} to ${hi}%)`:`On the test crowns: right ${r} of ${g} times (${lo} to ${hi}%). It found ${r} of the ${n} crowns of this species.`;
-  return`<span class="tt" role="img" aria-label="${say}" title="${say}"><i style="left:${Math.min(lo,96)}%;width:${Math.max(hi-lo,4)}%"></i><b>${r}/${g}</b></span>`;};
+  const[r,g,lo,hi,n,flo,fhi]=group?s:s.filter((_,i)=>i!==4),bar=(a,b)=>`<i style="left:${Math.min(a,96)}%;width:${Math.max(b-a,4)}%"></i>`,
+   say=group?`On the test crowns: a ${name} name was guessed ${g} times, and ${r} of those crowns were ${name} (${lo} to ${hi}%).`+(n?` Of the ${n} ${name} crowns, ${r} got a ${name} name (${flo} to ${fhi}%).`:'')
+    :`On the test crowns: right ${r} of ${g} times (${lo} to ${hi}%).`+(n?` It found ${r} of the ${n} crowns of this species (${flo} to ${fhi}%).`:' No test crown is this species.');
+  return`<span class="tt" role="img" aria-label="${say}" title="${say}">${bar(lo,hi)}${n?bar(flo,fhi):''}<b>${r}/${g}${n?`<br>${r}/${n}`:''}</b></span>`;};
  function row(n,rank){const name=typeof n==='string'?n:n[0],kids=typeof n==='string'?[]:n[1].filter(keep).sort((a,b)=>count(b)-count(a)),
   spp=typeof n==='string'?Object.entries(sp[n]||{}).sort((a,b)=>b[1]-a[1]):[],more=kids.length||spp.length,
   fams=famsOf(n),on=!fams.every(f=>hidden.has(f)),isOpen=more&&open.has(name),c=count(n);
@@ -162,7 +165,7 @@ function legend(){const a=document.activeElement,was=a&&$('legend').contains(a)&
    +test(name,1)+`<span class="tc" title="${c.toLocaleString()} crowns in view" style="--s:${c/total*100}%;--c:${COLOURS[name]||GREY}">${c.toLocaleString()}</span></div>`;
   if(isOpen)h+='<ul>'+(kids.length?kids.map(k=>row(k,rank==='clade'?'order':'family')):spp.map(([s,c])=>`<li><div class="tn"><button class="ts" data-only="${esc(s)}" aria-pressed="${s===only}"><em>${esc(s)}</em></button>${test(s)}<span class="tc" title="${c.toLocaleString()} crowns in view">${c.toLocaleString()}</span></div></li>`)).join('')+'</ul>';return h+'</li>';}
  const tops=TREE.filter(keep).sort((a,b)=>count(b)-count(a));
- const html=tops.length?`<div class="legend-head"><h2>Crowns in view</h2><span><button id="showall">${hidden.size?'Show all families':'Hide all families'}</button> <button id="openall">${open.size?'Close all':'Open all'}</button></span></div><p class="legend-note">Click a name to hide it on the map. Guess right is how often the name was right on the test crowns, as a likely range from 0 to 100%. A long bar means few test crowns. Point at a row for the counts. For a family, order or clade, a guess is right when the crown is in that group.</p><div class="tn th"><span class="tt">Guess right</span><span class="tc">In view</span></div><ul aria-label="Taxa in view">`+tops.map(t=>row(t,'clade')).join('')+'</ul><p class="legend-note">Counts include crowns near the edge of the view. Far out, the map leaves out some crowns.</p>':'<div class="legend-head"><h2>Crowns in view</h2></div><p class="legend-note">'+(only||min?'No crown in view passes the confidence level and species that you set. Zoom out, lower the level or show all species.':'No species guesses here. Zoom out or pan to the coloured outlines.')+'</p>';if(html===legend.last)return;$('legend').innerHTML=legend.last=html;if(was)$('legend').querySelector(was)?.focus();}
+ const html=tops.length?`<div class="legend-head"><h2>Crowns in view</h2><span><button id="showall">${hidden.size?'Show all families':'Hide all families'}</button> <button id="openall">${open.size?'Close all':'Open all'}</button></span></div><p class="legend-note">Click a name to hide it on the map. Top bar, Guess right: how often the name was right on the test crowns. Bottom bar, Found: how many of the test crowns of that species got the name. Each bar is a likely range from 0 to 100%, and a long bar means few test crowns. Point at a row for the counts. For a family, order or clade, the group has to match, not the species.</p><div class="tn th"><span class="tt">Guess right<br>Found</span><span class="tc">In view</span></div><ul aria-label="Taxa in view">`+tops.map(t=>row(t,'clade')).join('')+'</ul>'+(MISSED?`<p>${MISSED} species with test crowns were never guessed in the test, so the classifier found none of them. <button type="button" class="help" id="missed">See the full table</button></p>`:'')+'<p class="legend-note">Counts include crowns near the edge of the view. Far out, the map leaves out some crowns.</p>':'<div class="legend-head"><h2>Crowns in view</h2></div><p class="legend-note">'+(only||min?'No crown in view passes the confidence level and species that you set. Zoom out, lower the level or show all species.':'No species guesses here. Zoom out or pan to the coloured outlines.')+'</p>';if(html===legend.last)return;$('legend').innerHTML=legend.last=html;if(was)$('legend').querySelector(was)?.focus();}
 document.getElementById('legend').onclick=e=>{if(e.target.id==='showall'){if(hidden.size)hidden.clear();else TREE.flatMap(famsOf).forEach(f=>hidden.add(f));filter();legend();document.getElementById('showall').focus();return;}
  if(e.target.id==='openall'){if(open.size)open.clear();else TREE.forEach(([c,os])=>{open.add(c);os.forEach(([o])=>open.add(o));});legend();document.getElementById('openall').focus();return;}
  const s=e.target.closest('[data-only]');if(s){show(s.dataset.only);return;}
