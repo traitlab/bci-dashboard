@@ -46,12 +46,13 @@ The mosaic link is private, as the data link is.
 | See all species again | Click **Show all** next to the species box. |
 | Hide the unsure guesses | Move the slider below the chart. The grey bars are the crowns that you hide. |
 | Hide or show a family, order or clade | Click its name in **Crowns in view**. |
-| Make the side panel wider | Drag its left edge, or select the edge with Tab and press the left arrow key. |
+| Make the side panel wider | Drag its left edge, or select the edge with Tab and press the left arrow key. The page remembers the width in your browser. |
 | Send someone the same map | Copy the address. It keeps the view, the confidence level and the species. It also holds the data link, so send it only to the team. |
 
 ## Read the numbers
 
 - The numbers in **The whole map in numbers**, under **About this map**, count **every crown in the file**.
+- **Crowns in view** has two number columns. **Test right** is how often the name was right on the test crowns, for example 21/26: it does not change with the view for a species. For a family, order or clade it adds up the species names in view, so it changes when other names come into view. **In view** counts crowns on screen.
 - **Crowns in view** counts only the crowns on screen, after the confidence level and the species that you set. Each crown counts one time. When you are far out, the map does not draw all crowns, so the count is lower than the total in the file. Zoom in for a full count.
 - The chart counts crowns in each 10% step of confidence.
 - **How this map was made** gives the accuracy on test crowns, and **How often is it right, per species?** gives it for each species. These are crowns with a label that the classifier did not see in training.
