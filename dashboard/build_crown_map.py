@@ -56,7 +56,7 @@ def found(part, whole):
 
 
 # the word a name or group gets on the page and its map colour; the last one is drawn faint
-VERDICTS = (("Reliable", "#fcfdbf"), ("Misses some", "#fe9f6d"), ("Overused", "#de4968"), ("Unsure", "#8c2981"), ("Too few", ""))
+VERDICTS = (("Reliable", "#fcfdbf"), ("Misses some", "#fe9f6d"), ("Some wrong", "#de4968"), ("Unsure", "#8c2981"), ("Too few", ""))
 ENOUGH, FEW = 60, 5
 
 

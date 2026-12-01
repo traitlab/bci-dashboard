@@ -54,7 +54,7 @@ def test_every_score_carries_its_counts_and_a_range_that_widens_with_few_crowns(
 
 def test_a_word_needs_enough_crowns_and_the_low_end_of_both_ranges():
     word = lambda *counts: build_crown_map.VERDICTS[build_crown_map.verdict(*counts)][0]
-    assert word(77, 79, 81) == "Reliable" and word(54, 58, 200) == "Misses some" and word(18, 29, 18) == "Overused"
+    assert word(77, 79, 81) == "Reliable" and word(54, 58, 200) == "Misses some" and word(18, 29, 18) == "Some wrong"
     assert word(6, 12, 13) == "Unsure" and word(4, 4, 30) == "Too few" and word(4, 30, 4) == "Too few" and word(0, 0, 0) == "Too few"
 
 
