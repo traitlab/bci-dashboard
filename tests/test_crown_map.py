@@ -44,18 +44,19 @@ def test_every_score_carries_its_counts_and_a_range_that_widens_with_few_crowns(
     # macro F1 over the two names with test crowns: 20/30 and 6/8
     assert "Macro F1: <b>0.71</b>" in page and "<td>0.67</td>" in page and "<td>0.75</td>" in page
     assert "30-70% <small>10/20</small>" in page and "44-100% <small>3/3</small>" in page and "<td>none</td>" in page
-    # per guessed name: right, guessed, range, the true name it most often was when wrong, its test crowns, the range of the share found and the word it gets
-    assert '"Rare one":[3,5,23,88,"Common one",3,44,100,4]' in page and '"Common one":[10,10,72,100,"",20,30,70,1]' in page
+    # per guessed name: right, guessed, range, the true name it most often was when wrong, its test crowns, the range of the share found and its status
+    assert '"Rare one":[3,5,23,88,"Common one",3,44,100,4]' in page and '"Common one":[10,10,72,100,"",20,30,70,2]' in page
     # per family: a wrong species in the right family counts, so Fabaceae is 13 + 2 of 15 guessed and of 23 test crowns; a wrong family does not
-    assert '"Fabaceae":[15,15,80,100,23,45,81,1]' in page and '"Moraceae":[0,8,0,32,0,0,0,4]' in page and "MISSED=0," in page
+    assert '"Fabaceae":[15,15,80,100,23,45,81,3]' in page and '"Moraceae":[0,8,0,32,0,0,0,4]' in page and "MISSED=0," in page
     # the slider: all test crowns at step 0, only the most confident ones at step 9
     assert "[[13,23,37,74]," in page and ",[9,10,60,98]]" in page
 
 
-def test_a_word_needs_enough_crowns_and_the_low_end_of_both_ranges():
+def test_a_status_follows_the_model_health_rule_on_test_crowns():
+    # right, in the five, test crowns
     word = lambda *counts: build_crown_map.VERDICTS[build_crown_map.verdict(*counts)][0]
-    assert word(77, 79, 81) == "Reliable" and word(54, 58, 200) == "Misses some" and word(18, 29, 18) == "Some wrong"
-    assert word(6, 12, 13) == "Unsure" and word(4, 4, 30) == "Too few" and word(4, 30, 4) == "Too few" and word(0, 0, 0) == "Too few"
+    assert word(77, 77, 81) == "Usually right" and word(54, 63, 69) == "Mixed" and word(19, 27, 31) == "Right name in the list, not first"
+    assert word(13, 14, 23) == "Often wrong on labelled frames" and word(3, 3, 3) == "Too few labels to judge" and word(0, 0, 0) == "Too few labels to judge"
 
 
 def test_impossible_or_missing_scores_stop_the_build(tmp_path):

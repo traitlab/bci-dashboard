@@ -11,6 +11,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import core
+from status_words import STATUS
 from taxon_colours import INPUT, tree_colours
 
 
@@ -55,17 +57,25 @@ def found(part, whole):
     return [whole, *likely_range(part, whole)] if whole else [0, 0, 0]
 
 
-# the word a name or group gets on the page and its map colour; the last one is drawn faint
-VERDICTS = (("Reliable", "#fcfdbf"), ("Misses some", "#fe9f6d"), ("Some wrong", "#de4968"), ("Unsure", "#8c2981"), ("Too few", ""))
-ENOUGH, FEW = 60, 5
+# the statuses of the model health page that a test crown score can get, each with its map colour; the last one is drawn faint
+STATUSES = (("reliable", "#fcfdbf"), ("adequate", "#fe9f6d"), ("ranking", "#de4968"), ("hard", "#8c2981"), ("unmeasured", ""))
+VERDICTS = tuple((STATUS[key][0], colour) for key, colour in STATUSES)
 
 
-def verdict(right, guessed, crowns):
-    """The index in VERDICTS: both rates are judged on the low end of their likely range, so few crowns never look good."""
-    if guessed < FEW or crowns < FEW:
-        return 4
-    sure, finds = likely_range(right, guessed)[0] >= ENOUGH, likely_range(right, crowns)[0] >= ENOUGH
-    return 0 if sure and finds else 1 if sure else 2 if finds else 3
+def verdict(right, in_five, crowns):
+    """The index in STATUSES, by the rule of the model health page with test crowns in place of labelled frames."""
+    # a name never guessed on the test crowns can still come back on the map, so no name counts as never returned
+    row = {"n_labelled_frames": crowns, "top1_accuracy": right / crowns if crowns else 0, "top5_accuracy": in_five / crowns if crowns else 0,
+           "in_project_checklist": None, "in_corpus_vocabulary": True}
+    return [key for key, _ in STATUSES].index(core.diagnose(row))
+
+
+def status_note():
+    """What each status means here, with the cut-offs the model health page uses."""
+    return (f"<b>{STATUS['reliable'][0]}</b>: {core.WELL_SAMPLED_MIN_N} or more test crowns and top-1 accuracy of {core.RELIABLE_MIN_TOP1:.0%} or more. "
+            f"<b>{STATUS['ranking'][0]}</b>: top-5 accuracy of {core.RANKING_MIN_TOP5:.0%} or more, and {core.RANKING_MIN_GAP * 100:.0f} points or more above top-1. "
+            f"<b>{STATUS['unmeasured'][0]}</b>: under {core.WELL_SAMPLED_MIN_N} test crowns. "
+            f"<b>{STATUS['hard'][0]}</b>: top-1 accuracy under {core.HARD_MAX_TOP1:.0%}. <b>{STATUS['adequate'][0]}</b>: the rest.")
 
 
 def share(part, whole):
@@ -82,8 +92,8 @@ def f1(row):
 
 
 def score_row(row):
-    word, colour = VERDICTS[verdict(row["first_guess_right"], row["guessed"], row["test_crowns"])]
-    cells = (f'{escape(row["species"])}<small><i style="--c:{colour or "transparent"}"></i>{word if row["guessed"] else "Never guessed"}</small>', share(row["first_guess_right"], row["test_crowns"]),
+    word, colour = VERDICTS[verdict(row["first_guess_right"], row["in_top5"], row["test_crowns"])]
+    cells = (f'{escape(row["species"])}<small><i style="--c:{colour or "transparent"}"></i>{word}</small>', share(row["first_guess_right"], row["test_crowns"]),
              share(row["in_top5"], row["test_crowns"]), share(row["first_guess_right"], row["guessed"]),
              f"{f1(row):.2f}" if row["test_crowns"] else "none")
     return "<tr>" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"
@@ -114,7 +124,7 @@ def by_confidence(path, rows):
 
 
 def group_scores(source, rows):
-    """Per family, order and clade, [right, guessed, low, high, test crowns, found low, found high, verdict]: a guess is right when the true name is in the same group."""
+    """Per family, order and clade, [right, guessed, low, high, test crowns, found low, found high, status]: a guess is right when the true name is in the same group."""
     with open(source / "crown_name_family.csv", newline="") as handle:
         family = {row["species"]: row["family"] for row in csv.DictReader(handle)}
     above = {name: (name, order, clade) for clade, orders in taxon_tree() for order, families in orders for name in families}
@@ -135,14 +145,14 @@ def group_scores(source, rows):
             for true, guess in zip(groups(row["species"]), groups(row["guessed_as"])):
                 if true == guess:
                     counts[guess][0] += int(row["crowns"])
-    return {group: [right, guessed, *likely_range(right, guessed), *found(right, crowns), verdict(right, guessed, crowns)] for group, (right, guessed, crowns) in counts.items() if guessed}
+    return {group: [right, guessed, *likely_range(right, guessed), *found(right, crowns), verdict(right, right, crowns)] for group, (right, guessed, crowns) in counts.items() if guessed}
 
 
 def build(output, source=INPUT):
     rows = scores(source / "crown_model_scores.csv")
     total = sum(row["test_crowns"] for row in rows)
     most = confusions(source / "crown_model_confusions.csv", rows)
-    guesses = {row["species"]: [row["first_guess_right"], row["guessed"], *likely_range(row["first_guess_right"], row["guessed"]), most.get(row["species"], ""), *found(row["first_guess_right"], row["test_crowns"]), verdict(row["first_guess_right"], row["guessed"], row["test_crowns"])]
+    guesses = {row["species"]: [row["first_guess_right"], row["guessed"], *likely_range(row["first_guess_right"], row["guessed"]), most.get(row["species"], ""), *found(row["first_guess_right"], row["test_crowns"]), verdict(row["first_guess_right"], row["in_top5"], row["test_crowns"])]
                for row in rows if row["guessed"]}
     template = runpy.run_path(str(Path(__file__).with_name("crown_map_assets.py")))["HTML"]
     site = runpy.run_path(str(Path(__file__).with_name("site_navigation.py")))
@@ -155,6 +165,7 @@ def build(output, source=INPUT):
             .replace("__SCORE_TOP5__", overall(sum(row["in_top5"] for row in rows), total))
             .replace("__SCORE_ROWS__", "".join(score_row(row) for row in rows))
             .replace("__SCORE_F1__", f"{sum(f1(row) for row in rows if row['test_crowns']) / sum(row['test_crowns'] > 0 for row in rows):.2f}")
+            .replace("__STATUS_NOTE__", status_note())
             .replace("__VERDICTS__", json.dumps(VERDICTS, separators=(",", ":")))
             .replace("__SCORE_MISSED__", str(sum(row["test_crowns"] > 0 and not row["guessed"] for row in rows)))
             .replace("__SCORES__", json.dumps(guesses, separators=(",", ":")))
