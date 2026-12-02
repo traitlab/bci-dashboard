@@ -164,7 +164,10 @@ const away=async p=>{const r=await post(ID+'createAuthUri?key='+KEY,{providerId:
 const session=async(code,email,kept,back,sid)=>{if(back){const r=await post(ID+'signInWithIdp?key='+KEY,{requestUri:back,sessionId:sid,returnSecureToken:true});return[r.idToken,r.refreshToken];}
  if(code){const r=await post(ID+'signInWithEmailLink?key='+KEY,{oobCode:code,email});return[r.idToken,r.refreshToken];}
  const r=await call('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:kept})});return[r.id_token,r.refresh_token];};
-const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;return{data:f.data.stringValue,img:f.img?f.img.stringValue:null};};
+// one record per opened map in visits/, stamped with the server's clock; a failed write never blocks the map
+const seen=t=>{try{const db='projects/bci-dashboard-48345/databases/(default)/documents',email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;
+ fetch('https://firestore.googleapis.com/v1/'+db+':commit',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:db+'/visits/'+crypto.randomUUID(),fields:{email:{stringValue:email}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})}).catch(()=>{});}catch{}};
+const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{data:f.data.stringValue,img:f.img?f.img.stringValue:null};};
 // signin:end
 // the links of a signed-in reader, null when nobody is signed in, or the words to show with the sign-in box
 async function member(){const q=new URLSearchParams(location.search),code=q.get('oobCode'),back=q.has('state')?location.href:null;let kept=null,email=null,sid=null;try{kept=localStorage.signin;email=localStorage.signinEmail;sid=localStorage.signinIdp;}catch{}
