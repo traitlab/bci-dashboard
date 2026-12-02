@@ -298,9 +298,9 @@ def scope_byline(build_dir: str, present) -> str:
 
 
 def available_names(build_dir: str) -> set:
-    """Pages the index may link: registry files present, plus index and About."""
+    """Pages the index may link: registry files present, plus index, About and the crown map, which lives in docs/ and is never built."""
     names = {page[0] for page in [*PAGES, *OPTIONAL_PAGES]} | {EXPERIMENT}
-    return {n for n in names if os.path.isfile(os.path.join(build_dir, n))} | {"index.html", "about.html"}
+    return {n for n in names if os.path.isfile(os.path.join(build_dir, n))} | {"index.html", "about.html", "crown-map.html"}
 
 
 def build(build_dir: str, tables: str = "") -> str:
