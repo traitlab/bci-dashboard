@@ -46,7 +46,7 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 .top{margin:0 0 16px}.top ol{margin:0;padding-left:20px;font-size:13px;color:var(--slate)}.top button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:3px 6px;border:0;border-radius:var(--radius);background:none;font-size:13px;color:var(--ink);cursor:pointer;text-align:left}.top button:hover{background:var(--pale)}.top button[aria-pressed=true]{background:var(--pale);font-weight:650}.top button span{color:var(--slate);font-variant-numeric:tabular-nums}.top em{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.top small{display:block;color:var(--slate);font-size:12px;margin:4px 0 0}
 .sprow{display:flex;align-items:center;gap:8px}#sp{flex:1;min-width:0;padding:6px 8px;border:1px solid var(--slate);font-size:14px;color:var(--ink);background:var(--paper)}#sp::placeholder{color:var(--slate)}#ver{width:100%;padding:6px 8px;border:1px solid var(--slate);font-size:14px;color:var(--ink);background:var(--paper)}#sp.on{border-color:var(--green);background:var(--pale);font-style:italic}.sprow button,.pop button{border:0;background:none;padding:4px 6px;color:var(--green);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
 .control .check{display:flex;justify-content:flex-start;align-items:center;gap:8px;margin:8px 0 0;font-size:13px;font-weight:400;color:var(--ink);cursor:pointer}.control .check[hidden]{display:none}.check input{width:16px;height:16px;margin:0;accent-color:var(--green)}
-#empty{padding:24px;max-width:560px}
+#empty{padding:24px;max-width:560px}#signin{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}#signin label{flex-basis:100%;font-weight:600}#signin input{flex:1;min-width:200px;padding:6px 8px;border:1px solid var(--slate);font-size:16px;color:var(--ink);background:var(--paper)}#signin button,#idp button{min-height:44px;padding:6px 12px;font-size:14px;cursor:pointer}#idp{display:flex;flex-wrap:wrap;gap:8px}#empty summary{cursor:pointer;padding:12px 0}
 .maplibregl-popup-content{font:14px/1.4 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink);padding:12px 14px;border-radius:var(--radius);box-shadow:0 4px 16px rgba(33,62,51,.22)}.maplibregl-popup-close-button{width:28px;height:28px;font-size:18px;color:var(--slate)}
 .tip{pointer-events:none}.tip .maplibregl-popup-content{padding:3px 8px;font-size:13px;font-style:italic;box-shadow:0 2px 8px rgba(33,62,51,.22)}
 .pop h2{font-size:15px;margin:0 20px 2px 0;font-style:italic}.pop p{margin:0 0 8px;font-size:12px;color:var(--slate)}.pop table{width:100%;border-collapse:collapse;font-size:13px}.pop td{padding:2px 0}.pop td+td{width:64px;padding-left:8px}.pop td:last-child{width:36px;text-align:right;font-variant-numeric:tabular-nums}.pop td i{display:block;height:6px;border-radius:3px;background:var(--green);min-width:1px}.pop tr+tr td i{background:#9ebca8}.pop tr.me td{font-weight:650}.pop button{margin:8px 0 0 -6px}
@@ -99,7 +99,7 @@ const fill=S=>{const[n,k,t1,t5,f]=S.total,pc=([p,w])=>`${Math.round(100*p/w)}% (
 let shut=false;try{shut=!!localStorage.shut;}catch{}
 const STEPS=VERDICTS.slice(0,-1);
 const tested=n=>{const s=SCORES[n];return s?`right ${s[0]} of ${s[1]} times (${s[2]} to ${s[3]}%)`:'';};
-const Q=new URLSearchParams(location.hash.slice(1)),img=Q.get('img'),$=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.hash.slice(1)),$=id=>document.getElementById(id);let img=Q.get('img');
 const hidden=new Set();
 let min=0,only=null,wide=false,pop=null,by='',own=true;
 function read(){const q=new URLSearchParams(location.hash.slice(1));min=Math.min(.9,Math.max(0,Math.round(q.get('min')*10)/10))||0;only=q.get('only')||null;wide=q.get('any')==='1';by=own&&q.get('by')==='right'?'right':'';}
@@ -119,15 +119,44 @@ const okSet=(text,nv)=>{const bad=/[&<>"'`]/,S=JSON.parse(text,(k,v)=>{if(bad.te
 const scoresFor=async(e,index,own,nv,h=location.href)=>{if(e.scores===true)return own;if(typeof e.scores!=='string')return null;
  try{const r=await fetch(at({url:e.scores},index,h));if(!r.ok)throw 0;return okSet(await r.text(),nv);}catch{return null;}};
 // versions:end
+// signin:begin
+// without a data link in the address, a signed-in reader gets the links from a document that only the addresses on the access list may read: the list is kept in the database, not in this page. The key names the Firebase project and is public by design: the rule on the document is the lock
+const KEY='AIzaSyCtXd3iQVKvbak1YggUMdb3rZ-IKIejGK8',DOC='https://firestore.googleapis.com/v1/projects/bci-dashboard-48345/databases/(default)/documents/private/crown-map',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
+const call=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw r.status;return r.json();},post=(u,b)=>call(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+const mail=(email,back)=>post(ID+'sendOobCode?key='+KEY,{requestType:'EMAIL_SIGNIN',email,continueUrl:back,canHandleCodeInApp:true});
+// Google sends the reader back to this page with the answer in the address; the session id pairs that answer with this request
+const away=async p=>{const r=await post(ID+'createAuthUri?key='+KEY,{providerId:p,continueUri:location.origin+location.pathname});try{localStorage.signinIdp=r.sessionId;}catch{}location.assign(r.authUri);};
+// [token to read with, token to keep]: from the answer of Google, else from the code of an emailed link, else from the kept token
+const session=async(code,email,kept,back,sid)=>{if(back){const r=await post(ID+'signInWithIdp?key='+KEY,{requestUri:back,sessionId:sid,returnSecureToken:true});return[r.idToken,r.refreshToken];}
+ if(code){const r=await post(ID+'signInWithEmailLink?key='+KEY,{oobCode:code,email});return[r.idToken,r.refreshToken];}
+ const r=await call('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:kept})});return[r.id_token,r.refresh_token];};
+// one record per opened map in visits/, stamped with the server's clock; a failed write never blocks the map
+const seen=t=>{try{const db='projects/bci-dashboard-48345/databases/(default)/documents',email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;
+ fetch('https://firestore.googleapis.com/v1/'+db+':commit',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:db+'/visits/'+crypto.randomUUID(),fields:{email:{stringValue:email}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})}).catch(()=>{});}catch{}};
+const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{data:f.data.stringValue,img:f.img?f.img.stringValue:null};};
+// signin:end
+// the links of a signed-in reader, null when nobody is signed in, or the words to show with the sign-in box
+async function member(){const q=new URLSearchParams(location.search),code=q.get('oobCode'),back=q.has('state')?location.href:null;let kept=null,email=null,sid=null;try{kept=localStorage.signin;email=localStorage.signinEmail;sid=localStorage.signinIdp;}catch{}
+ if(!code&&!back&&!kept)return null;
+ if(code||back)history.replaceState(null,'',location.pathname+location.hash);
+ if(code)email=email||prompt('Type your email address again to finish signing in');
+ let t;try{[t,kept]=await session(code,email,kept,back,sid);try{localStorage.signin=kept;}catch{}}
+ catch(e){if(e!==400)return'The sign-in did not go through. Load the page again.';try{delete localStorage.signin;}catch{}return'That sign-in has expired, or its link was already used. Ask for a new link.';}
+ try{return await links(t);}catch(e){return e===403?'This address is not on the access list. Ask the team to add it.':'The map did not open. Load the page again.';}}
 // the source is a map file or an index of versions, so it is only known after the index is fetched: nothing below reads src or archive before go()
 async function resolve(){let u=Q.get('data'),vs;
  const load=async u=>{const r=await fetch(u);if(!r.ok)throw 0;const vs=(await r.json()).versions;if(!Array.isArray(vs)||!vs.length||!vs.every(v=>v&&v.id&&v.label&&v.url))throw 0;return vs;};
- if(!u)return null;
+ if(!u){const m=await member();if(!m||typeof m==='string')return{say:m};u=m.data;img=img||m.img;}
  if(!isIndex(u))return{src:u,set:DEFAULT};vs=await load(u);
  const e=pick(vs,Q.get('v'));return{src:at(e,u),vs,e,set:await scoresFor(e,u,DEFAULT,VERDICTS.length)};}
 resolve().then(go,()=>{$('notice').textContent='The data link did not open. It may be out of date: ask the team for a new link.';});
 function go(R){
-if(!R){document.getElementById('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>This map needs a data link. The crowns are not published with the site; ask the team for the link.</p></div>';}
+if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The crowns are not published with the site. Sign in to see them, or open a data link from the team.</p><p id="idp"><button type="button" data-p="google.com">Sign in with Google</button></p><details><summary>Or get a sign-in link by email</summary><p>Use your institution email, or an address the team has added. @umontreal.ca addresses do not get these emails for now: ask the team to add your Gmail instead, then sign in with Google.</p><form id="signin"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"><button>Email me a sign-in link</button></form></details><p id="said" role="status"></p></div>';
+ const said=$('said'),f=$('signin'),b=f.querySelector('button');said.textContent=R.say||'';
+ document.querySelectorAll('#idp button').forEach(x=>x.onclick=()=>away(x.dataset.p).catch(()=>{said.textContent='That sign-in is not available right now. Use the email link, or ask the team for a data link.';}));
+ f.onsubmit=e=>{e.preventDefault();const a=$('email').value.trim().toLowerCase();
+  try{localStorage.signinEmail=a;}catch{}b.disabled=true;said.textContent='Sending';
+  mail(a,location.origin+location.pathname).then(()=>{said.textContent='Check your inbox, and the junk folder, for a sign-in message. Open its link in this browser.';},()=>{b.disabled=false;said.textContent='The email could not be sent. Try again later, or ask the team for a data link.';});};}
 else{
 const src=R.src,SET=R.set;own=!!SET;read();
 // a version without scores gets its own text instead; the method text describes the embedded model only
