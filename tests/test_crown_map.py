@@ -193,9 +193,10 @@ def signin(expression):
 
 
 @pytestmark_node
-def test_a_reader_signs_in_by_emailed_code_or_kept_token_and_reads_the_links_only_with_a_token():
-    by_code, by_kept, opened, refused, calls = signin(
-        "Promise.all([session('c','a@mila.quebec',null),session(null,null,'keep'),links('in'),links('out').catch(e=>e)]).then(r=>[...r,calls])")
-    assert calls == [["accounts:signInWithEmailLink", '{"oobCode":"c","email":"a@mila.quebec"}'], ["token", "grant_type=refresh_token&refresh_token=keep"], ["crown-map", ""], ["crown-map", ""]]
-    assert by_code == ["in", "keep"] and by_kept == ["in", "keep2"]
+def test_a_reader_signs_in_by_provider_or_emailed_code_or_kept_token_and_reads_the_links_only_with_a_token():
+    by_idp, by_code, by_kept, opened, refused, calls = signin(
+        "Promise.all([session(null,null,'keep','https://x.test/m.html?state=s&code=g','sid'),session('c','a@mila.quebec',null),session(null,null,'keep'),links('in'),links('out').catch(e=>e)]).then(r=>[...r,calls])")
+    assert calls == [["accounts:signInWithIdp", '{"requestUri":"https://x.test/m.html?state=s&code=g","sessionId":"sid","returnSecureToken":true}'],
+                     ["accounts:signInWithEmailLink", '{"oobCode":"c","email":"a@mila.quebec"}'], ["token", "grant_type=refresh_token&refresh_token=keep"], ["crown-map", ""], ["crown-map", ""]]
+    assert by_idp == by_code == ["in", "keep"] and by_kept == ["in", "keep2"]
     assert opened == {"data": "https://b.test/v.json?sig=1", "img": None} and refused == 403
