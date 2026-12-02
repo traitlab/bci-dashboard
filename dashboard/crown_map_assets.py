@@ -120,10 +120,8 @@ const scoresFor=async(e,index,own,nv,h=location.href)=>{if(e.scores===true)retur
  try{const r=await fetch(at({url:e.scores},index,h));if(!r.ok)throw 0;return okSet(await r.text(),nv);}catch{return null;}};
 // versions:end
 // signin:begin
-// without a data link in the address, a signed-in reader gets the links from a document that only the access list may read. The key names the Firebase project and is public by design: the rule on the document is the lock
-const KEY='AIzaSyCtXd3iQVKvbak1YggUMdb3rZ-IKIejGK8',DOC='https://firestore.googleapis.com/v1/projects/bci-dashboard-48345/databases/(default)/documents/private/crown-map',ID='https://identitytoolkit.googleapis.com/v1/accounts:',HOSTS=['mila.quebec','stri.edu','umontreal.ca'];
-// saves a sign-in email on an address the rule would refuse anyway
-const listed=a=>HOSTS.includes(String(a).trim().toLowerCase().split('@')[1]);
+// without a data link in the address, a signed-in reader gets the links from a document that only the addresses on the access list may read: the list is kept in the database, not in this page. The key names the Firebase project and is public by design: the rule on the document is the lock
+const KEY='AIzaSyCtXd3iQVKvbak1YggUMdb3rZ-IKIejGK8',DOC='https://firestore.googleapis.com/v1/projects/bci-dashboard-48345/databases/(default)/documents/private/crown-map',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
 const call=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw r.status;return r.json();},post=(u,b)=>call(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 const mail=(email,back)=>post(ID+'sendOobCode?key='+KEY,{requestType:'EMAIL_SIGNIN',email,continueUrl:back,canHandleCodeInApp:true});
 // [token to read with, token to keep]: from the code of an emailed link, else from the kept token
@@ -146,9 +144,9 @@ async function resolve(){let u=Q.get('data'),vs;
  const e=pick(vs,Q.get('v'));return{src:at(e,u),vs,e,set:await scoresFor(e,u,DEFAULT,VERDICTS.length)};}
 resolve().then(go,()=>{$('notice').textContent='The data link did not open. It may be out of date: ask the team for a new link.';});
 function go(R){
-if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The crowns are not published with the site. Sign in with an address at '+HOSTS.join(', ')+': we email you a link that opens the map in this browser. A data link from the team still works too.</p><form id="signin"><label for="email">Email address</label><input id="email" type="email" required autocomplete="email"><button>Email me a sign-in link</button></form><p id="said" role="status"></p></div>';
+if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The crowns are not published with the site. Sign in with the email address the team has on the access list: we email you a link that opens the map in this browser. A data link from the team still works too.</p><form id="signin"><label for="email">Email address</label><input id="email" type="email" required autocomplete="email"><button>Email me a sign-in link</button></form><p id="said" role="status"></p></div>';
  const said=$('said'),f=$('signin'),b=f.querySelector('button');said.textContent=R.say||'';
- f.onsubmit=e=>{e.preventDefault();const a=$('email').value.trim();if(!listed(a)){said.textContent='Use an address at '+HOSTS.join(', ')+'.';return;}
+ f.onsubmit=e=>{e.preventDefault();const a=$('email').value.trim().toLowerCase();
   try{localStorage.signinEmail=a;}catch{}b.disabled=true;said.textContent='Sending';
   mail(a,location.origin+location.pathname).then(()=>{said.textContent='Check your inbox, and the junk folder, for a sign-in message. Open its link in this browser.';},()=>{b.disabled=false;said.textContent='The email could not be sent. Try again later, or ask the team for a data link.';});};}
 else{
