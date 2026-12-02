@@ -6,7 +6,6 @@ import json
 import math
 import runpy
 import sys
-from html import escape
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -78,25 +77,9 @@ def status_note():
             f"<b>{STATUS['hard'][0]}</b>: top-1 accuracy under {core.HARD_MAX_TOP1:.0%}. <b>{STATUS['adequate'][0]}</b>: the rest.")
 
 
-def share(part, whole):
-    return "{}-{}% <small>{}/{}</small>".format(*likely_range(part, whole), part, whole) if whole else "none"
-
-
-def overall(part, whole):
-    return f"{part / whole:.0%} ({part} of {whole})"
-
-
 def f1(row):
     """The harmonic mean of found and guess right. Zero for a name that was never guessed right."""
     return 2 * row["first_guess_right"] / (row["guessed"] + row["test_crowns"])
-
-
-def score_row(row):
-    word, colour = VERDICTS[verdict(row["first_guess_right"], row["in_top5"], row["test_crowns"])]
-    cells = (f'{escape(row["species"])}<small><i style="--c:{colour or "transparent"}"></i>{word}</small>', share(row["first_guess_right"], row["test_crowns"]),
-             share(row["in_top5"], row["test_crowns"]), share(row["first_guess_right"], row["guessed"]),
-             f"{f1(row):.2f}" if row["test_crowns"] else "none")
-    return "<tr>" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"
 
 
 def confusions(path, rows):
@@ -148,29 +131,33 @@ def group_scores(source, rows):
     return {group: [right, guessed, *likely_range(right, guessed), *found(right, crowns), verdict(right, right, crowns)] for group, (right, guessed, crowns) in counts.items() if guessed}
 
 
-def build(output, source=INPUT):
+def score_set(source, where, src):
+    """The scores of one model as plain JSON, the one shape the page renders, embedded or fetched. src is the tile source they hold for, empty for every crown."""
     rows = scores(source / "crown_model_scores.csv")
     total = sum(row["test_crowns"] for row in rows)
+    named = [row for row in rows if row["test_crowns"]]
     most = confusions(source / "crown_model_confusions.csv", rows)
     guesses = {row["species"]: [row["first_guess_right"], row["guessed"], *likely_range(row["first_guess_right"], row["guessed"]), most.get(row["species"], ""), *found(row["first_guess_right"], row["test_crowns"]), verdict(row["first_guess_right"], row["in_top5"], row["test_crowns"])]
                for row in rows if row["guessed"]}
+    # per name: counts, status, then the likely ranges of found, in top 5 and guess right (zeros where the share is none)
+    table = [[row["species"], row["test_crowns"], row["first_guess_right"], row["in_top5"], row["guessed"], verdict(row["first_guess_right"], row["in_top5"], row["test_crowns"]),
+              *found(row["first_guess_right"], row["test_crowns"])[1:], *found(row["in_top5"], row["test_crowns"])[1:], *found(row["first_guess_right"], row["guessed"])[1:]] for row in rows]
+    return {"where": where, "src": src,
+            "total": [total, len(named), [sum(row["first_guess_right"] for row in rows), total], [sum(row["in_top5"] for row in rows), total], f"{sum(f1(row) for row in named) / len(named):.2f}"],
+            "missed": sum(not row["guessed"] for row in named), "scores": guesses, "groups": group_scores(source, rows),
+            "conf": by_confidence(source / "crown_model_confidence.csv", rows), "rows": table}
+
+
+def build(output, source=INPUT):
     template = runpy.run_path(str(Path(__file__).with_name("crown_map_assets.py")))["HTML"]
     site = runpy.run_path(str(Path(__file__).with_name("site_navigation.py")))
     page = (template.replace("__FAVICON__", site["FAVICON"]).replace("__SITE_CSS__", site["CSS"])
             .replace("__SITE_NAV__", site["navigation"]("crown-map.html"))
             .replace("__COLOURS__", json.dumps(tree_colours(), separators=(",", ":")))
             .replace("__TREE__", json.dumps(taxon_tree(), separators=(",", ":")))
-            .replace("__SCORE_N__", str(total)).replace("__SCORE_NAMES__", str(sum(row["test_crowns"] > 0 for row in rows)))
-            .replace("__SCORE_TOP1__", overall(sum(row["first_guess_right"] for row in rows), total))
-            .replace("__SCORE_TOP5__", overall(sum(row["in_top5"] for row in rows), total))
-            .replace("__SCORE_ROWS__", "".join(score_row(row) for row in rows))
-            .replace("__SCORE_F1__", f"{sum(f1(row) for row in rows if row['test_crowns']) / sum(row['test_crowns'] > 0 for row in rows):.2f}")
             .replace("__STATUS_NOTE__", status_note())
             .replace("__VERDICTS__", json.dumps(VERDICTS, separators=(",", ":")))
-            .replace("__SCORE_MISSED__", str(sum(row["test_crowns"] > 0 and not row["guessed"] for row in rows)))
-            .replace("__SCORES__", json.dumps(guesses, separators=(",", ":")))
-            .replace("__GROUPS__", json.dumps(group_scores(source, rows), separators=(",", ":")))
-            .replace("__CONFIDENCE__", json.dumps(by_confidence(source / "crown_model_confidence.csv", rows), separators=(",", ":"))))
+            .replace("__SCORE_SET__", json.dumps(score_set(source, "from this mosaic", "mosaic"), separators=(",", ":"))))
     destination = Path(output)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(page)
@@ -179,4 +166,14 @@ def build(output, source=INPUT):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="docs/crown-map.html")
-    build(parser.parse_args().output)
+    parser.add_argument("--scores-from", help="folder with the four score files of another model: write only its scores file, no page")
+    parser.add_argument("--scores-out", help="the scores file to write, to upload next to the map file")
+    parser.add_argument("--where", default="", help="words after 'labelled crowns' in the headline sentence")
+    parser.add_argument("--src", default="", help="the crown src value the scores hold for, empty for every crown")
+    args = parser.parse_args()
+    if bool(args.scores_from) != bool(args.scores_out):
+        parser.error("--scores-from and --scores-out go together")
+    if args.scores_from:
+        Path(args.scores_out).write_text(json.dumps(score_set(Path(args.scores_from), args.where, args.src), separators=(",", ":")))
+    else:
+        build(args.output)
