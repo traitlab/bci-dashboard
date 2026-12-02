@@ -56,16 +56,16 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 </style></head>
 <body>__SITE_NAV__
 <main id="main-content" tabindex="-1"><div id="mapwrap"><div id="map"></div><div id="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side panel" aria-valuemin="260" aria-valuemax="640" aria-valuenow="396"></div><p id="notice" role="status">Loading crowns</p><p id="say" role="status"></p></div>
-<aside><h1>Crown map</h1><p id="lede" class="lede" hidden></p><div class="control" id="vers" hidden><label for="ver">Version</label><select id="ver"></select></div><p id="vold" role="status" hidden>You are viewing an older version. <button type="button" id="vlatest" class="help">Back to latest</button></p><p id="vabout" hidden></p><p class="why">Each shape is one tree crown, coloured by the family of the classifier's first species guess. Fainter means less sure. Click a crown for its five guesses.</p><button type="button" id="help" class="help" aria-pressed="false">Hide explanations</button>
+<aside><h1>Crown map</h1><p id="lede" class="lede" hidden></p><div class="control" id="vers" hidden><label for="ver">Version</label><select id="ver"></select></div><p id="vold" role="status" hidden>You are viewing an older version. <button type="button" id="vlatest" class="help">Back to latest</button></p><p id="vabout" hidden></p><p class="why">Each shape is one tree crown, coloured by the family of the classifier's first species guess. Fainter means less sure. Click a crown for its five guesses.</p><button type="button" id="help" class="help" aria-pressed="true">Show explanations</button>
 <div class="control"><label for="minp">Hide guesses below <output id="minpv" for="minp">0%</output></label><div id="dist" class="dist" hidden></div><input type="range" id="minp" min="0" max="1" step="0.1" value="0"><small id="distnote">Confidence is the classifier's own score for its first guess. Bars: crowns in each 10% step.</small><small id="minacc"></small></div>
 <div class="control"><label for="sp">Show only one species</label><div class="sprow"><input id="sp" list="splist" aria-describedby="spnote" placeholder="Type a name" autocomplete="off" spellcheck="false"><button id="spclear" type="button" hidden>Show all</button></div><datalist id="splist"></datalist><label id="widerow" class="check" hidden><input type="checkbox" id="wide"> Also where it is a lower guess</label><small id="spnote" role="status"></small></div>
 <div class="control" data-own><b class="lab" id="byl">Colour the crowns by</b><div class="seg" role="group" aria-labelledby="byl"><button type="button" data-by="" aria-pressed="true">Family</button><button type="button" data-by="right" aria-pressed="false">Status</button></div><div id="key" hidden><ul class="key"></ul><small>The status of the name on the test crowns. The score table under About this map says what each status means. Faint grey: too few test crowns, or a guess from the plot photos.</small></div></div>
 <div id="legend"></div>
 <section class="about"><h2>About this map</h2>
 <details class="method scores" data-own><summary>Scores for every species in the test</summary>
-<p>Checked on __SCORE_N__ labelled crowns from this mosaic that the classifier never trained on, __SCORE_NAMES__ names. Top-1 accuracy, per crown: <b>__SCORE_TOP1__</b>. Top-5 accuracy, per crown: <b>__SCORE_TOP5__</b>. Macro F1: <b>__SCORE_F1__</b>.</p>
+<p id="shead"></p>
 <p><b>Top-1 accuracy (recall)</b>: of the test crowns of a species, how many got its name. <b>Precision</b>: when the classifier gave the name, how often it was true. Each range is where the true rate most likely is.</p><p>The statuses are those of Model health. __STATUS_NOTE__</p>
-<table><thead><tr><th scope="col">Name</th><th scope="col">Top-1 accuracy (recall)</th><th scope="col" title="How many crowns of the species had its name among the five guesses">Top-5 accuracy</th><th scope="col">Precision</th><th scope="col" title="Found and Guess right in one number from 0 to 1, high only when both are high">F1</th></tr></thead><tbody>__SCORE_ROWS__</tbody></table></details>
+<table><thead><tr><th scope="col">Name</th><th scope="col">Top-1 accuracy (recall)</th><th scope="col" title="How many crowns of the species had its name among the five guesses">Top-5 accuracy</th><th scope="col">Precision</th><th scope="col" title="Found and Guess right in one number from 0 to 1, high only when both are high">F1</th></tr></thead><tbody id="srows"></tbody></table></details>
 <details><summary>The whole map in numbers</summary><div id="stats" class="stats" hidden></div><div id="top" class="top" hidden></div></details>
 <details class="method" data-own><summary>How this map was made</summary><ol>
 <li><b>Outlines.</b> A crown detection model (CanopyRS) traced every crown it could see on the 2025-06-16 drone mosaic of the whole island, at 3.8 cm per pixel. Two touching crowns can be one tree and one large tree can be two outlines; trees under the canopy do not show.</li>
@@ -84,12 +84,20 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 </section></aside></main>
 <script>
 'use strict';
-const COLOURS=__COLOURS__,TREE=__TREE__,SCORES=__SCORES__,GROUPS=__GROUPS__,MISSED=__SCORE_MISSED__,CONF=__CONFIDENCE__,GREY='#8c8c8c';
+const COLOURS=__COLOURS__,TREE=__TREE__,DEFAULT=__SCORE_SET__,GREY='#8c8c8c';
+let SCORES={},GROUPS={},MISSED=0,CONF=[];
+// scores:begin
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const VERDICTS=__VERDICTS__;
+// the headline sentence and the table rows of a score set; a row is [name,test crowns,right,top 5,guessed,status,then the ranges of found, top 5 and precision]
+const fill=S=>{const[n,k,t1,t5,f]=S.total,pc=([p,w])=>`${Math.round(100*p/w)}% (${p} of ${w})`;
+ return[`Checked on ${n} labelled crowns${S.where?' '+esc(S.where):''} that the classifier never trained on, ${k} names. Top-1 accuracy, per crown: <b>${pc(t1)}</b>. Top-5 accuracy, per crown: <b>${pc(t5)}</b>. Macro F1: <b>${f}</b>.`,
+  S.rows.map(([s,c,r,t,g,v,...q])=>{const[word,col]=VERDICTS[v],sh=(p,w,i)=>w?`${q[i]}-${q[i+1]}% <small>${p}/${w}</small>`:'none';
+   return'<tr>'+[`${esc(s)}<small><i style="--c:${col||'transparent'}"></i>${word}</small>`,sh(r,c,0),sh(t,c,2),sh(r,g,4),c?(2*r/(g+c)).toFixed(2):'none'].map(x=>`<td>${x}</td>`).join('')+'</tr>';}).join('')];};
+// scores:end
 // colour by the low end of the range, so a name with few test crowns does not look sure
 let shut=false;try{shut=!!localStorage.shut;}catch{}
-const VERDICTS=__VERDICTS__,STEPS=VERDICTS.slice(0,-1);
-const sure=STEPS.map((_,i)=>Object.keys(SCORES).filter(n=>SCORES[n][8]===i));
+const STEPS=VERDICTS.slice(0,-1);
 const tested=n=>{const s=SCORES[n];return s?`right ${s[0]} of ${s[1]} times (${s[2]} to ${s[3]}%)`:'';};
 const Q=new URLSearchParams(location.hash.slice(1)),img=Q.get('img'),$=id=>document.getElementById(id);
 const hidden=new Set();
@@ -98,24 +106,37 @@ function read(){const q=new URLSearchParams(location.hash.slice(1));min=Math.min
 // versions:begin
 const isIndex=(u,h=location.href)=>new URL(u,h).pathname.endsWith('.json');// the pathname, as signed links carry a query string
 const pick=(vs,id)=>vs.find(v=>v.id===id)||vs[0];
-const older=(vs,e)=>e!==vs[0],owns=e=>e.scores===true;// the embedded scores are one model's
+const older=(vs,e)=>e!==vs[0];
 const at=(e,index,h=location.href)=>new URL(e.url,new URL(index,h)).href;
+// a fetched score set is untrusted and reaches innerHTML: every leaf is a finite number or a string without markup characters, and the shape is the one fill() reads
+const okSet=(text,nv)=>{const bad=/[&<>"'`]/,S=JSON.parse(text,(k,v)=>{if(bad.test(k)||(typeof v==='string'?bad.test(v):typeof v==='number'?!isFinite(v):typeof v!=='object'||v===null))throw 0;return v;}),
+ arr=(a,n,s=-1)=>Array.isArray(a)&&a.length===n&&a.every((x,i)=>typeof x===(i===s?'string':'number')),verdict=a=>Number.isInteger(a)&&a>=0&&a<nv,
+ map=(o,n,s,i)=>!!o&&typeof o==='object'&&!Array.isArray(o)&&Object.values(o).every(a=>arr(a,n,s)&&verdict(a[i])),t=S.total;
+ if(!(typeof S.where==='string'&&typeof S.src==='string'&&typeof S.missed==='number'&&Array.isArray(t)&&t.length===5&&typeof t[0]==='number'&&typeof t[1]==='number'&&arr(t[2],2)&&arr(t[3],2)&&typeof t[4]==='string'
+  &&map(S.scores,9,4,8)&&map(S.groups,8,-1,7)&&Array.isArray(S.conf)&&S.conf.length===10&&S.conf.every(c=>arr(c,4))&&Array.isArray(S.rows)&&S.rows.every(r=>arr(r,12,0)&&verdict(r[5]))))throw 0;
+ return S;};
+// true is the embedded set, a string is the link of the version's own scores file next to its map file, a failed fetch or check leaves the map without scores
+const scoresFor=async(e,index,own,nv,h=location.href)=>{if(e.scores===true)return own;if(typeof e.scores!=='string')return null;
+ try{const r=await fetch(at({url:e.scores},index,h));if(!r.ok)throw 0;return okSet(await r.text(),nv);}catch{return null;}};
 // versions:end
 // the source is a map file or an index of versions, so it is only known after the index is fetched: nothing below reads src or archive before go()
 async function resolve(){let u=Q.get('data'),vs;
  const load=async u=>{const r=await fetch(u);if(!r.ok)throw 0;const vs=(await r.json()).versions;if(!Array.isArray(vs)||!vs.length||!vs.every(v=>v&&v.id&&v.label&&v.url))throw 0;return vs;};
  if(!u)return null;
- if(!isIndex(u))return{src:u,own:true};vs=await load(u);
- const e=pick(vs,Q.get('v'));return{src:at(e,u),vs,e,own:owns(e)};}
+ if(!isIndex(u))return{src:u,set:DEFAULT};vs=await load(u);
+ const e=pick(vs,Q.get('v'));return{src:at(e,u),vs,e,set:await scoresFor(e,u,DEFAULT,VERDICTS.length)};}
 resolve().then(go,()=>{$('notice').textContent='The data link did not open. It may be out of date: ask the team for a new link.';});
 function go(R){
 if(!R){document.getElementById('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>This map needs a data link. The crowns are not published with the site; ask the team for the link.</p></div>';}
 else{
-const src=R.src;own=R.own;read();
-// the embedded scores are one model's: any other version gets its own text instead
-if(!own)document.querySelectorAll("[data-own]").forEach(e=>e.hidden=true);
+const src=R.src,SET=R.set;own=!!SET;read();
+// a version without scores gets its own text instead; the method text describes the embedded model only
+document.querySelectorAll("[data-own]").forEach(e=>e.hidden=!own||(SET!==DEFAULT&&e.matches('.method:not(.scores)')));
+if(own){({scores:SCORES,groups:GROUPS,missed:MISSED,conf:CONF}=SET);[$('shead').innerHTML,$('srows').innerHTML]=fill(SET);}
 if(R.e?.about){$('vabout').textContent=R.e.about;$('vabout').hidden=false;}
-if(R.vs?.length>1){$('ver').replaceChildren(...R.vs.map(v=>new Option(v.label+(v.date?` (${v.date})`:''),v.id,false,v===R.e)));$('vers').hidden=false;
+// a link to one map file has no version list: say so in the menu's place
+if(!R.vs){$('ver').add(new Option('This link opens one map only'));$('ver').disabled=true;$('vers').hidden=false;}
+if(R.vs){$('ver').replaceChildren(...R.vs.map(v=>new Option(v.label+(v.date?` (${v.date})`:''),v.id,false,v===R.e)));$('vers').hidden=false;
  const to=id=>{const parts=location.hash.slice(1).split('&').filter(p=>p&&!/^v=/.test(p));if(id!==R.vs[0].id)parts.push('v='+encodeURIComponent(id));history.replaceState(null,'','#'+parts.join('&'));location.reload();};
  $('ver').onchange=e=>to(e.target.value);$('vlatest').onclick=()=>to(R.vs[0].id);$('vold').hidden=!older(R.vs,R.e);}
 const archive=new pmtiles.PMTiles(src),protocol=new pmtiles.Protocol();protocol.add(archive);if(img)protocol.add(new pmtiles.PMTiles(img));maplibregl.addProtocol('pmtiles',protocol.tile);
@@ -151,7 +172,8 @@ $('minp').oninput=e=>{min=Math.min(+e.target.value,.9);slider();filter();shade()
 let failed=false;const notice=t=>{$('notice').textContent=t;$('notice').hidden=!t;};
 // faint, not a fifth solid colour: to red-green colour-blind eyes a solid grey looks like the 20 to 40% step
 const FAINT='rgba(140,140,140,.4)';
-const right=['case',['==',['get','src'],'mosaic'],['match',['get','top1_name'],...STEPS.flatMap((s,i)=>sure[i].length?[sure[i],s[1]]:[]),FAINT],FAINT];
+const sure=STEPS.map((_,i)=>Object.keys(SCORES).filter(n=>SCORES[n][8]===i)),M=['match',['get','top1_name'],...STEPS.flatMap((s,i)=>sure[i].length?[sure[i],s[1]]:[]),FAINT];
+const right=SET?.src?['case',['==',['get','src'],SET.src],M,FAINT]:M;
 $('key').firstChild.innerHTML=STEPS.map(s=>`<li><i style="--c:${s[1]}"></i>${s[0]}</li>`).join('')+`<li><i style="--c:${FAINT}"></i>Too few labels to judge or no score, faint</li>`;
 function paint(){for(const b of document.querySelectorAll('.seg button'))b.setAttribute('aria-pressed',b.dataset.by===by);$('key').hidden=!by;map.setPaintProperty('hit','fill-color',by?right:lookup);map.setPaintProperty('crowns','line-color',by?right:lookup);}
 document.querySelector('.seg').onclick=e=>{if(e.target.dataset.by==null)return;by=e.target.dataset.by;filter();paint();};
@@ -159,8 +181,8 @@ $('legend').classList.toggle('shut',shut);
 $('legend').addEventListener('click',e=>{if(e.target.id!=='fold')return;shut=!shut;try{localStorage.shut=shut?1:'';}catch{}$('legend').classList.toggle('shut',shut);e.target.setAttribute('aria-expanded',!shut);});
 $('legend').addEventListener('click',e=>{const t=e.target.dataset.t;if(e.target.id!=='missed'&&t==null)return;const d=document.querySelector('details.scores');d.open=true;
  const tr=t&&[...d.querySelectorAll('tbody tr')].find(r=>r.cells[0].firstChild.textContent===t);d.querySelector('tr.hit')?.classList.remove('hit');tr?.classList.add('hit');(tr||d).scrollIntoView({block:tr?'center':'start'});});
-const help=$('help'),terse=on=>{document.querySelector('aside').classList.toggle('terse',on);help.setAttribute('aria-pressed',on);help.textContent=on?'Show explanations':'Hide explanations';try{localStorage.terse=on?1:'';}catch{}};
-help.onclick=()=>terse(help.getAttribute('aria-pressed')!=='true');try{if(localStorage.terse)terse(true);}catch{}
+const help=$('help'),terse=on=>{document.querySelector('aside').classList.toggle('terse',on);help.setAttribute('aria-pressed',on);help.textContent=on?'Show explanations':'Hide explanations';try{localStorage.terse=on?1:0;}catch{}};
+help.onclick=()=>terse(help.getAttribute('aria-pressed')!=='true');let wordy=false;try{wordy=localStorage.terse==='0';}catch{}terse(!wordy);
 map.on('load',()=>{filter();paint();});map.on('error',e=>{if(e.sourceId==='crowns'&&!failed){failed=true;notice('Some crowns did not load. Load the page again. If that does not help, ask the team for a new data link.');}});map.once('idle',()=>failed||notice(''));
 const hasView=Q.has('view');
 const grip=$('grip'),widen=w=>{w=Math.min(640,Math.max(260,w));$('main-content').style.setProperty('--panel',w+'px');grip.setAttribute('aria-valuenow',w);try{localStorage.panel=w;}catch{}};try{if(localStorage.panel)widen(+localStorage.panel);}catch{}
@@ -217,7 +239,7 @@ function inspect(e){const f=map.queryRenderedFeatures(e.point,{layers:['hit']})[
  const p=f.properties,names=(p.top5_names||'').split('|'),ps=(p.top5_p||'').split(',').map(Number),first=p.top1_name||names[0];
  const about=[p.top1_family,p.area>0&&Math.round(p.area).toLocaleString()+' m²',p.src==='mosaic'?'guess from the whole-island mosaic':p.src&&'guess from the plot photos'].filter(Boolean).map(esc).join(', ');
  map.setFilter('sel',['==',['id'],f.id??-1]);
- const me=pop=new maplibregl.Popup({closeOnClick:false,focusAfterOpen:false,maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(!p.top5_names?'<div class="pop"><p>No species guess for this crown.</p></div>':`<div class="pop"><h2>${esc(first)}</h2><p>${about}</p>${p.src==='mosaic'&&own?`<p>${SCORES[first]?`On the test crowns, this guess was ${tested(first)}.${SCORES[first][4]?` When it was wrong, the crown was most often <i>${esc(SCORES[first][4])}</i>.`:''}`:'The classifier did not make this guess on the test crowns.'}</p>`:''}<table>${names.map((n,i)=>`<tr${n===only?' class="me"':''}><td>${esc(n)}</td><td><i style="width:${Math.round((ps[i]||0)*100)}%"></i></td><td>${Math.round((ps[i]||0)*100)}%</td></tr>`).join('')}</table><button type="button">${only===first?'Show all species':'Show only this species'}</button></div>`).addTo(map);
+ const me=pop=new maplibregl.Popup({closeOnClick:false,focusAfterOpen:false,maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(!p.top5_names?'<div class="pop"><p>No species guess for this crown.</p></div>':`<div class="pop"><h2>${esc(first)}</h2><p>${about}</p>${own&&(!SET.src||p.src===SET.src)?`<p>${SCORES[first]?`On the test crowns, this guess was ${tested(first)}.${SCORES[first][4]?` When it was wrong, the crown was most often <i>${esc(SCORES[first][4])}</i>.`:''}`:'The classifier did not make this guess on the test crowns.'}</p>`:''}<table>${names.map((n,i)=>`<tr${n===only?' class="me"':''}><td>${esc(n)}</td><td><i style="width:${Math.round((ps[i]||0)*100)}%"></i></td><td>${Math.round((ps[i]||0)*100)}%</td></tr>`).join('')}</table><button type="button">${only===first?'Show all species':'Show only this species'}</button></div>`).addTo(map);
  me.on('close',()=>{if(pop===me){pop=null;$('say').textContent='';map.setFilter('sel',NONE);}});
  me.getElement().querySelector('button:not(.maplibregl-popup-close-button)')?.addEventListener('click',()=>show(first));}
 map.on('click',inspect);

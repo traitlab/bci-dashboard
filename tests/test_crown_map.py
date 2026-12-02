@@ -2,6 +2,7 @@ import importlib.util
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -40,19 +41,26 @@ def sources(folder, wrong="Common one,Rare one,2\nCommon one,Never tested,8\n", 
 
 
 def test_every_score_carries_its_counts_and_a_range_that_widens_with_few_crowns(tmp_path):
+    scored = build_crown_map.score_set(sources(tmp_path), "from this mosaic", "mosaic")
+    # per guessed name: right, guessed, range, the true name it most often was when wrong, its test crowns, the range of the share found and its status
+    assert scored["scores"]["Rare one"] == [3, 5, 23, 88, "Common one", 3, 44, 100, 4] and scored["scores"]["Common one"] == [10, 10, 72, 100, "", 20, 30, 70, 2]
+    # per family: a wrong species in the right family counts, so Fabaceae is 13 + 2 of 15 guessed and of 23 test crowns; a wrong family does not
+    assert scored["groups"]["Fabaceae"] == [15, 15, 80, 100, 23, 45, 81, 3] and scored["groups"]["Moraceae"] == [0, 8, 0, 32, 0, 0, 0, 4] and scored["missed"] == 0
+    # the slider: all test crowns at step 0, only the most confident ones at step 9
+    assert scored["conf"][0] == [13, 23, 37, 74] and scored["conf"][9] == [9, 10, 60, 98]
+    head, rows = fill(scored)
+    assert "Checked on 23 labelled crowns from this mosaic that" in head and ", 2 names." in head and "<b>57% (13 of 23)</b>" in head
+    # macro F1 over the two names with test crowns: 20/30 and 6/8
+    assert "Macro F1: <b>0.71</b>" in head and "<td>0.67</td>" in rows and "<td>0.75</td>" in rows
+    assert "30-70% <small>10/20</small>" in rows and "44-100% <small>3/3</small>" in rows and "<td>none</td>" in rows
+    assert fill({**scored, "where": ""})[0].startswith("Checked on 23 labelled crowns that") and "  " not in fill({**scored, "where": ""})[0]
+
+
+def test_the_page_embeds_the_default_set_only(tmp_path):
     out = tmp_path / "crown-map.html"
     build_crown_map.build(out, sources(tmp_path))
     page = out.read_text()
-    assert "Checked on 23 labelled crowns" in page and ", 2 names." in page and "<b>57% (13 of 23)</b>" in page
-    # macro F1 over the two names with test crowns: 20/30 and 6/8
-    assert "Macro F1: <b>0.71</b>" in page and "<td>0.67</td>" in page and "<td>0.75</td>" in page
-    assert "30-70% <small>10/20</small>" in page and "44-100% <small>3/3</small>" in page and "<td>none</td>" in page
-    # per guessed name: right, guessed, range, the true name it most often was when wrong, its test crowns, the range of the share found and its status
-    assert '"Rare one":[3,5,23,88,"Common one",3,44,100,4]' in page and '"Common one":[10,10,72,100,"",20,30,70,2]' in page
-    # per family: a wrong species in the right family counts, so Fabaceae is 13 + 2 of 15 guessed and of 23 test crowns; a wrong family does not
-    assert '"Fabaceae":[15,15,80,100,23,45,81,3]' in page and '"Moraceae":[0,8,0,32,0,0,0,4]' in page and "MISSED=0," in page
-    # the slider: all test crowns at step 0, only the most confident ones at step 9
-    assert "[[13,23,37,74]," in page and ",[9,10,60,98]]" in page
+    assert "DEFAULT={" in page and '"Rare one":[3,5,23,88,"Common one",3,44,100,4]' in page and '"where":"from this mosaic","src":"mosaic"' in page
 
 
 def test_a_status_follows_the_model_health_rule_on_test_crowns():
@@ -77,41 +85,98 @@ def test_the_published_scores_cover_the_661_mosaic_test_crowns_the_map_states():
     assert sum(row["test_crowns"] for row in build_crown_map.scores()) == 661
 
 
-# the versions logic is plain JS between two markers of the template, run here with node
+# the versions and score rendering logic are plain JS between markers of the template, run here with node
 NODE = shutil.which("node")
 TEMPLATE = (Path(__file__).parents[1] / "dashboard" / "crown_map_assets.py").read_text()
 VERSIONS_JS = TEMPLATE.split("// versions:begin\n")[1].split("// versions:end")[0]
+SCORES_JS = TEMPLATE.split("// scores:begin\n")[1].split("// scores:end")[0].replace("__VERDICTS__", json.dumps(build_crown_map.VERDICTS))
+NV = len(build_crown_map.VERDICTS)
 
 
-def versions(expression):
-    script = VERSIONS_JS + f"\nconst H='https://site.test/crown-map.html',vs=[{{id:'v2',url:'v2.pmtiles',scores:true}},{{id:'v1',url:'https://cdn.test/v1.pmtiles?sig=a&b=1'}}];console.log(JSON.stringify({expression}));"
+def versions(expression, file="{}"):
+    # fetch is a stub: a link with "bad" in it fails, any other returns the file
+    script = (VERSIONS_JS + f"\nconst H='https://site.test/crown-map.html',vs=[{{id:'v2',url:'v2.pmtiles',scores:true}},{{id:'v1',url:'https://cdn.test/v1.pmtiles?sig=a&b=1'}}];"
+              f"const calls=[],fetch=async u=>{{calls.push(String(u));return{{ok:!/bad/.test(u),text:async()=>{json.dumps(file)}}}}};"
+              "const ok=s=>{try{okSet(s,5);return true;}catch{return false;}};"
+              f"(async()=>console.log(JSON.stringify(await {expression})))();")
     return json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout)
 
 
-@pytest.mark.skipif(not NODE, reason="node is not installed")
+def fill(scored):
+    script = SCORES_JS + f"\nconsole.log(JSON.stringify(fill({json.dumps(scored)})));"
+    return json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout)
+
+
+pytestmark_node = pytest.mark.skipif(not NODE, reason="node is not installed")
+
+
+@pytestmark_node
 def test_a_source_is_an_index_by_its_pathname_not_its_query():
     assert versions("[isIndex('crowns/versions.json',H),isIndex('https://x.test/a/v.json?sig=1',H),isIndex('crowns/crowns.pmtiles',H),isIndex('https://x.test/a.pmtiles?f=v.json',H)]") == [True, True, False, False]
 
 
-@pytest.mark.skipif(not NODE, reason="node is not installed")
+@pytestmark_node
 def test_the_first_version_opens_unless_v_names_another():
     assert versions("[pick(vs).id,pick(vs,null).id,pick(vs,'v1').id,pick(vs,'v9').id]") == ["v2", "v2", "v1", "v2"]
 
 
-@pytest.mark.skipif(not NODE, reason="node is not installed")
+@pytestmark_node
 def test_an_entry_url_resolves_against_the_index_url():
     assert versions("[at(vs[0],'crowns/versions.json',H),at(vs[0],'https://cdn.test/m/versions.json?s=1',H),at(vs[1],'crowns/versions.json',H)]") == [
         "https://site.test/crowns/v2.pmtiles", "https://cdn.test/m/v2.pmtiles", "https://cdn.test/v1.pmtiles?sig=a&b=1"]
 
 
-@pytest.mark.skipif(not NODE, reason="node is not installed")
-def test_only_a_version_marked_scores_true_shows_the_embedded_scores_and_only_an_older_one_gets_the_notice():
-    assert versions("[owns(vs[0]),owns(vs[1]),owns({scores:'yes'}),older(vs,vs[0]),older(vs,vs[1])]") == [True, False, False, False, True]
+@pytestmark_node
+def test_only_the_newest_version_is_not_older():
+    assert versions("[older(vs,vs[0]),older(vs,vs[1])]") == [False, True]
+
+
+@pytestmark_node
+def test_a_version_gets_the_embedded_set_its_own_file_or_none(tmp_path):
+    scored = build_crown_map.score_set(sources(tmp_path), "", "")
+    file = json.dumps(scored)
+    own = "{'embedded':1}"
+    got = versions(f"Promise.all([scoresFor({{scores:true}},'v.json',{own},5,H),scoresFor({{}},'v.json',{own},5,H),scoresFor({{scores:false}},'v.json',{own},5,H),"
+                   f"scoresFor({{scores:'s.json?sig=1&x=2'}},'crowns/v.json',{own},5,H),scoresFor({{scores:'https://cdn.test/s.json'}},'v.json',{own},5,H),"
+                   f"scoresFor({{scores:'bad.json'}},'v.json',{own},5,H),calls])", file)
+    assert got[0] == {"embedded": 1} and got[1] is None and got[2] is None and got[3] == scored and got[4] == scored and got[5] is None
+    assert got[6] == ["https://site.test/crowns/s.json?sig=1&x=2", "https://cdn.test/s.json", "https://site.test/bad.json"]
+    assert versions("scoresFor({scores:'s.json'},'v.json',1,5,H)", "not json") is None
+    assert versions("scoresFor({scores:'s.json'},'v.json',1,5,H)", json.dumps({**scored, "conf": []})) is None
+
+
+@pytestmark_node
+def test_a_fetched_set_is_rejected_unless_every_leaf_is_safe_and_the_shape_is_right(tmp_path):
+    good = build_crown_map.score_set(sources(tmp_path), "from a test", "mosaic")
+    bad = lambda **change: json.dumps({**good, **change})
+    renamed = json.loads(json.dumps(good).replace("Rare one", "<img src=x onerror=alert(1)>"))
+    texts = [json.dumps(good), json.dumps(renamed), bad(where="a 'b'"), bad(src='a"b'), bad(missed="3"), bad(total=[23, 2, [13, 23], [20, 23], 0.71]),
+             bad(conf=good["conf"][:9]), bad(scores={**good["scores"], "Rare one": good["scores"]["Rare one"][:8] + [9]}), bad(groups=[]), bad(rows=[["x"] + ["1"] * 11]),
+             bad(rows=[["x", 1, 1, 1, 1, 7] + [0] * 6]), bad(missed=None), bad(missed=True), "{\"missed\":1e999}", json.dumps({**good, "x`": 1})]
+    assert versions(f"{json.dumps(texts)}.map(ok)") == [True] + [False] * 14
+
+
+@pytestmark_node
+def test_a_scores_file_from_the_command_passes_the_pages_validation(tmp_path):
+    out = tmp_path / "scores.json"
+    subprocess.run([sys.executable, str(Path(build_crown_map.__file__)), "--scores-from", str(sources(tmp_path)), "--scores-out", str(out), "--where", "from the test"], check=True, capture_output=True)
+    assert json.loads(out.read_text())["where"] == "from the test" and not (tmp_path / "docs").exists()
+    assert versions(f"ok({json.dumps(out.read_text())})") is True
+
+
+def test_the_scores_flags_go_together(tmp_path):
+    done = subprocess.run([sys.executable, str(Path(build_crown_map.__file__)), "--scores-from", str(tmp_path)], capture_output=True, text=True)
+    assert done.returncode != 0 and "go together" in done.stderr
+
+
+def test_the_published_page_holds_only_the_default_scores():
+    page = (Path(__file__).parents[1] / "docs" / "crown-map.html").read_text()
+    assert "756 labelled" not in page and '"total":[661,' in page
 
 
 def test_embedded_scores_are_gated_on_the_model_flag_wherever_they_reach_the_page():
     out = TEMPLATE
-    for gated in ("if(!own)return;const[r,n,lo,hi]=CONF", "const test=(name,group)=>{if(!own)return'';", "(own&&MISSED?", "p.src==='mosaic'&&own?", "own&&Q.has('scores')",
-                  "by=own&&q.get('by')", "${own?'<span class=\"tv\">Status</span>'", "forEach(e=>e.hidden=true)"):
+    for gated in ("if(!own)return;const[r,n,lo,hi]=CONF", "const test=(name,group)=>{if(!own)return'';", "(own&&MISSED?", "own&&(!SET.src||p.src===SET.src)?", "own&&Q.has('scores')",
+                  "by=own&&q.get('by')", "${own?'<span class=\"tv\">Status</span>'", "e.hidden=!own||(SET!==DEFAULT&&"):
         assert gated in out
     assert out.count(' data-own>') == 3 and 'id="vold" role="status"' in out and '<label for="ver">Version</label>' in out
