@@ -180,3 +180,27 @@ def test_embedded_scores_are_gated_on_the_model_flag_wherever_they_reach_the_pag
                   "by=own&&q.get('by')", "${own?'<span class=\"tv\">Status</span>'", "e.hidden=!own||(SET!==DEFAULT&&"):
         assert gated in out
     assert out.count(' data-own>') == 3 and 'id="vold" role="status"' in out and '<label for="ver">Version</label>' in out
+
+
+def signin(expression):
+    # fetch is a stub: it records the call, refuses a Firestore read without the member token, and answers the rest
+    script = (TEMPLATE.split("// signin:begin\n")[1].split("// signin:end")[0]
+              + "\nconst calls=[],fetch=async(u,o={})=>{calls.push([String(u).split('?')[0].split('/').pop(),String(o.body||'')]);"
+              "const no=u===DOC&&o.headers.Authorization!=='Bearer in';"
+              "return{ok:!no,status:403,json:async()=>({idToken:'in',refreshToken:'keep',id_token:'in',refresh_token:'keep2',fields:{data:{stringValue:'https://b.test/v.json?sig=1'}}})};};"
+              f"(async()=>console.log(JSON.stringify(await {expression})))();")
+    return json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout)
+
+
+@pytestmark_node
+def test_only_an_address_on_the_access_list_is_sent_a_link():
+    assert signin("['A@Mila.Quebec ','b@stri.edu','c@umontreal.ca','d@gmail.com','e@mila.quebec.evil.test','mila.quebec',''].map(listed)") == [True, True, True, False, False, False, False]
+
+
+@pytestmark_node
+def test_a_reader_signs_in_by_emailed_code_or_kept_token_and_reads_the_links_only_with_a_token():
+    by_code, by_kept, opened, refused, calls = signin(
+        "Promise.all([session('c','a@mila.quebec',null),session(null,null,'keep'),links('in'),links('out').catch(e=>e)]).then(r=>[...r,calls])")
+    assert calls == [["accounts:signInWithEmailLink", '{"oobCode":"c","email":"a@mila.quebec"}'], ["token", "grant_type=refresh_token&refresh_token=keep"], ["crown-map", ""], ["crown-map", ""]]
+    assert by_code == ["in", "keep"] and by_kept == ["in", "keep2"]
+    assert opened == {"data": "https://b.test/v.json?sig=1", "img": None} and refused == 403
