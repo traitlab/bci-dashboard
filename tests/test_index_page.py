@@ -165,6 +165,7 @@ def test_experiment_only_build_keeps_research_access_on_about_without_ordinary_m
     about = build_index.build_about(build_index.available_names(str(tmp_path)))
     assert 'href="crownfirst-atlas.html#view=models"' in about
     assert "embedding-atlas.html" not in about
+    assert 'href="crown-map.html"' in out and 'href="crown-map.html"' in about, "the crown map lives in docs/, not the build"
 
 
 def test_refreshed_measurement_keeps_the_older_label_date(build_index, tmp_path):
