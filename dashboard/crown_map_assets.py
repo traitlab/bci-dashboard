@@ -125,14 +125,17 @@ const KEY='AIzaSyCtXd3iQVKvbak1YggUMdb3rZ-IKIejGK8',DOC='https://firestore.googl
 const call=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw r.status;return r.json();},post=(u,b)=>call(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 const mail=(email,back)=>post(ID+'sendOobCode?key='+KEY,{requestType:'EMAIL_SIGNIN',email,continueUrl:back,canHandleCodeInApp:true});
 // Google sends the reader back to this page with the answer in the address; the session id pairs that answer with this request
-const away=async p=>{const r=await post(ID+'createAuthUri?key='+KEY,{providerId:p,continueUri:location.origin+location.pathname});try{localStorage.signinIdp=r.sessionId;}catch{}location.assign(r.authUri);};
+const away=async p=>{const r=await post(ID+'createAuthUri?key='+KEY,{providerId:p,continueUri:location.origin+location.pathname,customParameter:{prompt:'select_account'}});try{localStorage.signinIdp=r.sessionId;}catch{}location.assign(r.authUri);};
 // [token to read with, token to keep]: from the answer of Google, else from the code of an emailed link, else from the kept token
 const session=async(code,email,kept,back,sid)=>{if(back){const r=await post(ID+'signInWithIdp?key='+KEY,{requestUri:back,sessionId:sid,returnSecureToken:true});return[r.idToken,r.refreshToken];}
  if(code){const r=await post(ID+'signInWithEmailLink?key='+KEY,{oobCode:code,email});return[r.idToken,r.refreshToken];}
  const r=await call('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:kept})});return[r.id_token,r.refresh_token];};
-// one record per opened map in visits/, stamped with the server's clock; a failed write never blocks the map
-const seen=t=>{try{const db='projects/bci-dashboard-48345/databases/(default)/documents',email=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;
- fetch('https://firestore.googleapis.com/v1/'+db+':commit',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:db+'/visits/'+crypto.randomUUID(),fields:{email:{stringValue:email}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})}).catch(()=>{});}catch{}};
+const who=t=>JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;
+// a new document stamped with the server's clock: visits/ gets one per opened map, requests/ one per address asking for access
+const add=(t,id)=>{const db='projects/bci-dashboard-48345/databases/(default)/documents';
+ return fetch('https://firestore.googleapis.com/v1/'+db+':commit',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:db+'/'+id,fields:{email:{stringValue:who(t)}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})});};
+// a failed visit write never blocks the map
+const seen=t=>{try{add(t,'visits/'+crypto.randomUUID()).catch(()=>{});}catch{}};
 const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{data:f.data.stringValue,img:f.img?f.img.stringValue:null};};
 // signin:end
 // the links of a signed-in reader, null when nobody is signed in, or the words to show with the sign-in box
@@ -142,17 +145,20 @@ async function member(){const q=new URLSearchParams(location.search),code=q.get(
  if(code)email=email||prompt('Type your email address again to finish signing in');
  let t;try{[t,kept]=await session(code,email,kept,back,sid);try{localStorage.signin=kept;}catch{}}
  catch(e){if(e!==400)return'The sign-in did not go through. Load the page again.';try{delete localStorage.signin;}catch{}return'That sign-in has expired, or its link was already used. Ask for a new link.';}
- try{return await links(t);}catch(e){return e===403?'This address is not on the access list. Ask the team to add it.':'The map did not open. Load the page again.';}}
+ try{return await links(t);}catch(e){if(e!==403)return'The map did not open. Load the page again.';let w='';try{w=who(t);}catch{}return{say:'Signed in as '+w+'. This address is not on the access list.',t};}}
 // the source is a map file or an index of versions, so it is only known after the index is fetched: nothing below reads src or archive before go()
 async function resolve(){let u=Q.get('data'),vs;
  const load=async u=>{const r=await fetch(u);if(!r.ok)throw 0;const vs=(await r.json()).versions;if(!Array.isArray(vs)||!vs.length||!vs.every(v=>v&&v.id&&v.label&&v.url))throw 0;return vs;};
- if(!u){const m=await member();if(!m||typeof m==='string')return{say:m};u=m.data;img=img||m.img;}
+ if(!u){const m=await member();if(!m||!m.data)return typeof m==='string'?{say:m}:m||{};u=m.data;img=img||m.img;}
  if(!isIndex(u))return{src:u,set:DEFAULT};vs=await load(u);
  const e=pick(vs,Q.get('v'));return{src:at(e,u),vs,e,set:await scoresFor(e,u,DEFAULT,VERDICTS.length)};}
 resolve().then(go,()=>{$('notice').textContent='The data link did not open. It may be out of date: ask the team for a new link.';});
 function go(R){
-if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The crowns are not published with the site. Sign in to see them, or open a data link from the team.</p><p id="idp"><button type="button" data-p="google.com">Sign in with Google</button></p><details><summary>Or get a sign-in link by email</summary><p>Use your institution email, or an address the team has added. @umontreal.ca addresses do not get these emails for now: ask the team to add your Gmail instead, then sign in with Google.</p><form id="signin"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"><button>Email me a sign-in link</button></form></details><p id="said" role="status"></p></div>';
+if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The crowns are not published with the site. Sign in to see them, or open a data link from the team.</p><p id="idp"><button type="button" data-p="google.com">Continue with Google</button></p><p>For members of partner institutions and collaborators the team has added. Anyone else can sign in and ask for access.</p><details><summary>Or get a sign-in link by email</summary><p>@umontreal.ca addresses do not receive these emails for now: continue with Google, using a Google account the team has added or a Gmail you then ask access for.</p><form id="signin"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"><button>Email me a sign-in link</button></form></details><p id="said" role="status"></p><p id="denied" hidden><button type="button" id="ask">Ask for access</button> <button type="button" id="other">Use another account</button></p></div>';
  const said=$('said'),f=$('signin'),b=f.querySelector('button');said.textContent=R.say||'';
+ if(R.t){const a=$('ask');$('denied').hidden=false;
+  a.onclick=()=>{a.disabled=true;add(R.t,'requests/'+who(R.t)).then(r=>{said.textContent=r.ok||r.status===409?'Your request is in. The team will add your address, then load this page again.':'The request could not be sent. Ask the team directly.';},()=>{a.disabled=false;said.textContent='The request could not be sent. Try again.';});};
+  $('other').onclick=()=>{try{['signin','signinEmail','signinIdp'].forEach(k=>delete localStorage[k]);}catch{}location.reload();};}
  document.querySelectorAll('#idp button').forEach(x=>x.onclick=()=>away(x.dataset.p).catch(()=>{said.textContent='That sign-in is not available right now. Use the email link, or ask the team for a data link.';}));
  f.onsubmit=e=>{e.preventDefault();const a=$('email').value.trim().toLowerCase();
   try{localStorage.signinEmail=a;}catch{}b.disabled=true;said.textContent='Sending';
