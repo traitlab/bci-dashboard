@@ -1,3 +1,4 @@
+import base64
 import importlib.util
 import json
 import shutil
@@ -200,3 +201,12 @@ def test_a_reader_signs_in_by_provider_or_emailed_code_or_kept_token_and_reads_t
                      ["accounts:signInWithEmailLink", '{"oobCode":"c","email":"a@mila.quebec"}'], ["token", "grant_type=refresh_token&refresh_token=keep"], ["crown-map", ""], ["crown-map", ""]]
     assert by_idp == by_code == ["in", "keep"] and by_kept == ["in", "keep2"]
     assert opened == {"data": "https://b.test/v.json?sig=1", "img": None} and refused == 403
+
+
+@pytestmark_node
+def test_a_refused_reader_asks_for_access_with_a_new_document_named_by_the_signed_in_address():
+    token = "h." + base64.urlsafe_b64encode(b'{"email":"a@x.test"}').decode().rstrip("=") + ".s"
+    ok, calls = signin(f"add('{token}','requests/'+who('{token}')).then(r=>[r.ok,calls])")
+    write = json.loads(calls[0][1])["writes"][0]
+    assert ok and calls[0][0] == "documents:commit" and write["currentDocument"] == {"exists": False}
+    assert write["update"]["name"].endswith("/requests/a@x.test") and write["update"]["fields"] == {"email": {"stringValue": "a@x.test"}}
