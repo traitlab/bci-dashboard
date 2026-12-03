@@ -84,6 +84,7 @@ To publish a new version:
 - The accuracy on test crowns is not the accuracy of the whole map. Test crowns are easier than a typical crown outside the plots.
 - A guess does not show that the tree is one of the species that the classifier knows. The classifier knows 77 names, and the island has many more species. A crown of a different species gets one of the 77 names.
 - A name is not always a species. Nine of the 77 names are a genus or a family, because some labels do not go down to species.
+- Two names can be one species. The current species list of the island (BCNM botanists list, 31 August 2026) links names by species code. By code, Quararibea asterolepis and Quararibea stenophylla are one species, Quararibea stenophylla (QUARAS). Terminalia amazonica is Terminalia amazonia (TERMAM) and Tetragastris panamensis is Protium stevensonii (TET2PA). The map and its scores still use the old names.
 - One outline is not always one tree. Two crowns that touch can be one outline. One large tree can be two outlines. Trees below the canopy do not show.
 
 ## Change the page
