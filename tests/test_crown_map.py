@@ -210,3 +210,16 @@ def test_a_refused_reader_asks_for_access_with_a_new_document_named_by_the_signe
     write = json.loads(calls[0][1])["writes"][0]
     assert ok and calls[0][0] == "documents:commit" and write["currentDocument"] == {"exists": False}
     assert write["update"]["name"].endswith("/requests/a@x.test") and write["update"]["fields"] == {"email": {"stringValue": "a@x.test"}}
+
+
+@pytestmark_node
+def test_google_answers_after_the_hash_and_the_page_signs_in_with_it_then_drops_it_from_the_address():
+    member = TEMPLATE[TEMPLATE.index("async function member()"):TEMPLATE.index("// the source is a map file")]
+    script = (TEMPLATE.split("// signin:begin\n")[1].split("// signin:end")[0] + member
+              + "\nlet replaced;const localStorage={signinIdp:'sid'},history={replaceState:(a,b,u)=>{replaced=u;}},"
+              "location={search:'',pathname:'/m.html',hash:'#id_token=x&state=s',href:'https://x.test/m.html#id_token=x&state=s'},calls=[];"
+              "const fetch=async(u,o={})=>{calls.push(String(o.body||''));return{ok:true,json:async()=>({idToken:'in',refreshToken:'keep',fields:{data:{stringValue:'d'}}})};};"
+              "member().then(m=>console.log(JSON.stringify([m.data,replaced,calls[0]])));")
+    data, replaced, first = json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout)
+    assert data == "d" and replaced == "/m.html"
+    assert json.loads(first) == {"requestUri": "https://x.test/m.html#id_token=x&state=s", "sessionId": "sid", "returnSecureToken": True}

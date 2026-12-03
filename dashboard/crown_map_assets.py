@@ -133,7 +133,7 @@ const scoresFor=async(e,index,own,nv,h=location.href)=>{if(e.scores===true)retur
 const KEY='AIzaSyCtXd3iQVKvbak1YggUMdb3rZ-IKIejGK8',DOC='https://firestore.googleapis.com/v1/projects/bci-dashboard-48345/databases/(default)/documents/private/crown-map',ID='https://identitytoolkit.googleapis.com/v1/accounts:';
 const call=async(u,o)=>{const r=await fetch(u,o);if(!r.ok)throw r.status;return r.json();},post=(u,b)=>call(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
 const mail=(email,back)=>post(ID+'sendOobCode?key='+KEY,{requestType:'EMAIL_SIGNIN',email,continueUrl:back,canHandleCodeInApp:true});
-// Google sends the reader back to this page with the answer in the address; the session id pairs that answer with this request
+// Google sends the reader back to this page with the answer in the address, after the # (an id token); the session id pairs that answer with this request
 const away=async p=>{const r=await post(ID+'createAuthUri?key='+KEY,{providerId:p,continueUri:location.origin+location.pathname,customParameter:{prompt:'select_account'}});try{localStorage.signinIdp=r.sessionId;}catch{}location.assign(r.authUri);};
 // [token to read with, token to keep]: from the answer of Google, else from the code of an emailed link, else from the kept token
 const session=async(code,email,kept,back,sid)=>{if(back){const r=await post(ID+'signInWithIdp?key='+KEY,{requestUri:back,sessionId:sid,returnSecureToken:true});return[r.idToken,r.refreshToken];}
@@ -148,9 +148,9 @@ const seen=t=>{try{add(t,'visits/'+crypto.randomUUID()).catch(()=>{});}catch{}};
 const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{data:f.data.stringValue,img:f.img?f.img.stringValue:null};};
 // signin:end
 // the links of a signed-in reader, null when nobody is signed in, or the words to show with the sign-in box
-async function member(){const q=new URLSearchParams(location.search),code=q.get('oobCode'),back=q.has('state')?location.href:null;let kept=null,email=null,sid=null;try{kept=localStorage.signin;email=localStorage.signinEmail;sid=localStorage.signinIdp;}catch{}
+async function member(){const q=new URLSearchParams(location.search),code=q.get('oobCode'),h=new URLSearchParams(location.hash.slice(1)),back=q.has('state')||h.has('state')?location.href:null;let kept=null,email=null,sid=null;try{kept=localStorage.signin;email=localStorage.signinEmail;sid=localStorage.signinIdp;}catch{}
  if(!code&&!back&&!kept)return null;
- if(code||back)history.replaceState(null,'',location.pathname+location.hash);
+ if(code||back)history.replaceState(null,'',location.pathname+(h.has('state')?'':location.hash));
  if(code)email=email||prompt('Type your email address again to finish signing in');
  let t;try{[t,kept]=await session(code,email,kept,back,sid);try{localStorage.signin=kept;}catch{}}
  catch(e){if(e!==400)return'The sign-in did not go through. Load the page again.';try{delete localStorage.signin;}catch{}return'That sign-in has expired, or its link was already used. Ask for a new link.';}
