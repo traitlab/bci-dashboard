@@ -53,6 +53,8 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 #signin button:hover,#other:hover{background:var(--pale)}
 #denied{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #denied[hidden],#who[hidden],#idp[hidden]{display:none}
+#review{position:fixed;right:16px;bottom:16px;z-index:1000;max-width:min(420px,calc(100vw - 32px));max-height:50vh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--slate);border-radius:var(--radius);padding:12px 16px;box-shadow:0 4px 16px rgba(0,0,0,.15);font-size:14px}
+#review h2{font-size:15px;margin:0 0 8px}#review p{margin:6px 0;overflow-wrap:anywhere}#review button{margin-left:4px;padding:2px 8px;border:1px solid var(--green);border-radius:var(--radius);background:var(--paper);color:var(--green)}
 #other{border:0;background:none;color:var(--green);text-decoration:underline;text-underline-offset:3px}
 #empty button:disabled{opacity:.6;cursor:default}
 #said{margin-top:16px}#said:empty{display:none}#idp{display:flex;flex-wrap:wrap;gap:8px}#empty summary{cursor:pointer;padding:12px 0}
@@ -140,12 +142,17 @@ const session=async(code,email,kept,back,sid)=>{if(back){const r=await post(ID+'
  if(code){const r=await post(ID+'signInWithEmailLink?key='+KEY,{oobCode:code,email});return[r.idToken,r.refreshToken];}
  const r=await call('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:kept})});return[r.id_token,r.refresh_token];};
 const who=t=>JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;
+const DB='projects/bci-dashboard-48345/databases/(default)/documents';
+const commit=(t,writes)=>fetch('https://firestore.googleapis.com/v1/'+DB+':commit',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes})});
+const create=(id,fields)=>({update:{name:DB+'/'+id,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]});
 // a new document stamped with the server's clock: visits/ gets one per opened map, requests/ one per address asking for access
-const add=(t,id)=>{const db='projects/bci-dashboard-48345/databases/(default)/documents';
- return fetch('https://firestore.googleapis.com/v1/'+db+':commit',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:db+'/'+id,fields:{email:{stringValue:who(t)}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})});};
+const add=(t,id)=>commit(t,[create(id,{email:{stringValue:who(t)}})]);
+// only the admin may list requests/ and write members/ (Firestore rules): approving adds the member and closes the request in one commit, and the new member is emailed by the accessGranted function
+const pending=async t=>((await call('https://firestore.googleapis.com/v1/'+DB+'/requests?pageSize=300',{headers:{Authorization:'Bearer '+t}})).documents||[]).map(d=>d.name.split('/').pop());
+const decide=(t,email,yes)=>commit(t,[...(yes?[create('members/'+email,{source:{stringValue:'request'}})]:[]),{delete:DB+'/requests/'+email}]);
 // a failed visit write never blocks the map
 const seen=t=>{try{add(t,'visits/'+crypto.randomUUID()).catch(()=>{});}catch{}};
-const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{data:f.data.stringValue,img:f.img?f.img.stringValue:null};};
+const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{data:f.data.stringValue,img:f.img?f.img.stringValue:null,t};};
 // signin:end
 // the links of a signed-in reader, null when nobody is signed in, or the words to show with the sign-in box
 async function member(){const q=new URLSearchParams(location.search),code=q.get('oobCode'),h=new URLSearchParams(location.hash.slice(1)),back=q.has('state')||h.has('state')?location.href:null;let kept=null,email=null,sid=null;try{kept=localStorage.signin;email=localStorage.signinEmail;sid=localStorage.signinIdp;}catch{}
@@ -155,24 +162,34 @@ async function member(){const q=new URLSearchParams(location.search),code=q.get(
  let t;try{[t,kept]=await session(code,email,kept,back,sid);try{localStorage.signin=kept;}catch{}}
  catch(e){if(e!==400)return'The sign-in did not go through. Load the page again.';try{delete localStorage.signin;}catch{}return'That sign-in has expired, or its link was already used. Ask for a new link.';}
  try{return await links(t);}catch(e){if(e!==403)return'The map did not open. Load the page again.';let w='';try{w=who(t);}catch{}return{say:'Signed in as '+w+'. This address is not on the access list.',t};}}
+let reader=null;
 // the source is a map file or an index of versions, so it is only known after the index is fetched: nothing below reads src or archive before go()
 async function resolve(){let u=Q.get('data'),vs;
  const load=async u=>{const r=await fetch(u);if(!r.ok)throw 0;const vs=(await r.json()).versions;if(!Array.isArray(vs)||!vs.length||!vs.every(v=>v&&v.id&&v.label&&v.url))throw 0;return vs;};
- if(!u){const m=await member();if(!m||!m.data)return typeof m==='string'?{say:m}:m||{};u=m.data;img=img||m.img;}
+ if(!u){const m=await member();if(!m||!m.data)return typeof m==='string'?{say:m}:m||{};u=m.data;img=img||m.img;reader=m.t;}
  if(!isIndex(u))return{src:u,set:DEFAULT};vs=await load(u);
  const e=pick(vs,Q.get('v'));return{src:at(e,u),vs,e,set:await scoresFor(e,u,DEFAULT,VERDICTS.length)};}
+// ?review: the admin's list of pending requests; anyone else gets a 403 on the list and sees nothing
+async function review(t){let list;try{list=await pending(t);}catch{return;}
+ const box=document.createElement('aside');box.id='review';box.innerHTML='<h2>Access requests</h2>';document.body.append(box);
+ if(!list.length){box.append('None pending.');return;}
+ for(const email of list){const row=document.createElement('p'),yes=document.createElement('button'),no=document.createElement('button');
+  row.textContent=email+' ';yes.textContent='Approve';no.textContent='Decline';row.append(yes,' ',no);box.append(row);
+  const act=ok=>{yes.disabled=no.disabled=true;decide(t,email,ok).then(r=>{row.textContent=r.ok?email+(ok?': approved, emailed.':': declined.'):email+': failed ('+r.status+').';});};
+  yes.onclick=()=>act(true);no.onclick=()=>act(false);}}
 resolve().then(go,()=>{$('notice').textContent='The data link did not open. It may be out of date: ask the team for a new link.';});
 function go(R){
-if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The crowns are not published with the site. Sign in to see them, or open a data link from the team.</p><p id="idp"><button type="button" data-p="google.com">Continue with Google</button></p><p id="who">For members of partner institutions and collaborators the team has added. Anyone else can sign in and ask for access.</p><details><summary>Or get a sign-in link by email</summary><p>@umontreal.ca addresses do not receive these emails for now: continue with Google, using a Google account the team has added or a Gmail you then ask access for.</p><form id="signin"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"><button>Email me a sign-in link</button></form></details><p id="said" role="status"></p><p id="denied" hidden><button type="button" id="ask">Ask for access</button> <button type="button" id="other">Use another account</button></p></div>';
+if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The crowns are not published with the site. Sign in to see them, or open a data link from the team.</p><p id="idp"><button type="button" data-p="google.com">Continue with Google</button></p><p id="who">For members of partner institutions and collaborators the team has added. Anyone else can sign in and ask for access.</p><details><summary>Or get a sign-in link by email</summary><p>@umontreal.ca addresses do not receive these emails for now. If you also have a @mila.quebec address, continue with Google using it; otherwise use a Gmail and ask for access.</p><form id="signin"><label for="email">Email</label><input id="email" type="email" required autocomplete="email"><button>Email me a sign-in link</button></form></details><p id="said" role="status"></p><p id="denied" hidden><button type="button" id="ask">Ask for access</button> <button type="button" id="other">Use another account</button></p></div>';
  const said=$('said'),f=$('signin'),b=f.querySelector('button');said.textContent=R.say||'';
  if(R.t){const a=$('ask');$('denied').hidden=false;$('idp').hidden=$('who').hidden=f.closest('details').hidden=true;$('empty').querySelector('p').textContent='The crowns are not published with the site.';
-  a.onclick=()=>{a.disabled=true;add(R.t,'requests/'+who(R.t)).then(r=>{said.textContent=r.ok||r.status===409?'Your request is in. The team will add your address, then load this page again.':'The request could not be sent. Ask the team directly.';},()=>{a.disabled=false;said.textContent='The request could not be sent. Try again.';});};
+  a.onclick=()=>{a.disabled=true;add(R.t,'requests/'+who(R.t)).then(r=>{said.textContent=r.ok||r.status===409?'Your request is in. You will get an email at '+who(R.t)+' once you are added.':'The request could not be sent. Ask the team directly.';},()=>{a.disabled=false;said.textContent='The request could not be sent. Try again.';});};
   $('other').onclick=()=>{try{['signin','signinEmail','signinIdp'].forEach(k=>delete localStorage[k]);}catch{}location.reload();};}
  document.querySelectorAll('#idp button').forEach(x=>x.onclick=()=>away(x.dataset.p).catch(()=>{said.textContent='That sign-in is not available right now. Use the email link, or ask the team for a data link.';}));
  f.onsubmit=e=>{e.preventDefault();const a=$('email').value.trim().toLowerCase();
   try{localStorage.signinEmail=a;}catch{}b.disabled=true;said.textContent='Sending';
   mail(a,location.origin+location.pathname).then(()=>{said.textContent='Check your inbox, and the junk folder, for a sign-in message. Open its link in this browser.';},()=>{b.disabled=false;said.textContent='The email could not be sent. Try again later, or ask the team for a data link.';});};}
 else{
+if(reader&&Q.has('review'))review(reader);
 const src=R.src,SET=R.set;own=!!SET;read();
 // a version without scores gets its own text instead; the method text describes the embedded model only
 document.querySelectorAll("[data-own]").forEach(e=>e.hidden=!own||(SET!==DEFAULT&&e.matches('.method:not(.scores)')));

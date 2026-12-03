@@ -200,7 +200,7 @@ def test_a_reader_signs_in_by_provider_or_emailed_code_or_kept_token_and_reads_t
     assert calls == [["accounts:signInWithIdp", '{"requestUri":"https://x.test/m.html?state=s&code=g","sessionId":"sid","returnSecureToken":true}'],
                      ["accounts:signInWithEmailLink", '{"oobCode":"c","email":"a@mila.quebec"}'], ["token", "grant_type=refresh_token&refresh_token=keep"], ["crown-map", ""], ["crown-map", ""]]
     assert by_idp == by_code == ["in", "keep"] and by_kept == ["in", "keep2"]
-    assert opened == {"data": "https://b.test/v.json?sig=1", "img": None} and refused == 403
+    assert opened == {"data": "https://b.test/v.json?sig=1", "img": None, "t": "in"} and refused == 403
 
 
 @pytestmark_node
@@ -223,3 +223,12 @@ def test_google_answers_after_the_hash_and_the_page_signs_in_with_it_then_drops_
     data, replaced, first = json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout)
     assert data == "d" and replaced == "/m.html"
     assert json.loads(first) == {"requestUri": "https://x.test/m.html#id_token=x&state=s", "sessionId": "sid", "returnSecureToken": True}
+
+
+@pytestmark_node
+def test_approving_a_request_adds_the_member_and_closes_the_request_in_one_commit_and_declining_only_closes_it():
+    approve = json.loads(signin("decide('in','a@x.test',true).then(()=>calls)")[0][1])["writes"]
+    decline = json.loads(signin("decide('in','a@x.test',false).then(()=>calls)")[0][1])["writes"]
+    assert approve[0]["update"]["name"].endswith("/members/a@x.test") and approve[0]["update"]["fields"] == {"source": {"stringValue": "request"}}
+    assert approve[0]["currentDocument"] == {"exists": False} and approve[1]["delete"].endswith("/requests/a@x.test") and len(approve) == 2
+    assert decline == [{"delete": approve[1]["delete"]}]
