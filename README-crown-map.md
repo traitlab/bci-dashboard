@@ -60,13 +60,14 @@ The mosaic link is private, as the data link is.
 
 ## Versions
 
-The data link can point to a small index of model versions instead of a map file. The page reads it when its address ends in `.json`, and shows a **Version** list of its versions. A link to one map file shows "This link opens one map only" in its place. The newest version opens by default. The list adds `v=<id>` to the address and reloads the page. When an older version is open, a line says so and **Back to latest** removes `v=`.
+The data link can point to a small index of model versions instead of a map file. The page reads it when its address ends in `.json`, and shows a **Version** list of its versions. A link to one map file shows the sentence "This link opens one map only" in its place, with no list. The newest version opens by default. The list adds `v=<id>` to the address and reloads the page. When an older version is open, a line says so and **Back to latest** removes `v=`.
 
 ```json
 {"versions":[{"id":"v1.0","label":"v1.0","date":"2026-12-01","url":"v1.0.pmtiles","scores":true,"about":"Plain text, one or two sentences on the model, its score and its limits."}]}
 ```
 
 - Newest first. `id`, `label` and `url` are required. `date`, `about` and `scores` are optional.
+- `label` is the short name in the list, with a status word when there is one: `v1.0-kd (preview)`. `date` is the day the map was built, as `2026-12-01`. The page shows it under the list as "Map built 1 Dec 2026".
 - `url` is read relative to the index, so it can be a file name or a full signed link.
 - `scores` is `true` for the version that the scores built into the page were measured on, or a link to that version's own scores file, read relative to the index like `url`. Without it a version shows only its `about` text in place of the scores, the status words and the method text. Make a scores file from the folder with that model's four score files (`crown_model_scores.csv`, `crown_model_confusions.csv`, `crown_model_confidence.csv`, `crown_name_family.csv`) with `python -m dashboard.build_crown_map --scores-from FOLDER --scores-out scores.json --where "from this mosaic" --src mosaic`, and upload it next to the map file. `--where` is the words after "labelled crowns" in the headline sentence, and `--src` is the `src` of the crowns the scores hold for (leave it out for every crown). A scores file is private like the map file and is not put in the repo. A file that cannot be read or fails the page's checks leaves that version without scores.
 - A link ending in `.pmtiles` works as before, with no list.

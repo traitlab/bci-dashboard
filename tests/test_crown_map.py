@@ -128,6 +128,11 @@ def test_an_entry_url_resolves_against_the_index_url():
 
 
 @pytestmark_node
+def test_a_build_date_is_written_out_and_one_that_does_not_parse_is_kept():
+    assert versions("[built('2026-12-01'),built('late 2026')]") == ["Map built 1 Dec 2026", "Map built late 2026"]
+
+
+@pytestmark_node
 def test_only_the_newest_version_is_not_older():
     assert versions("[older(vs,vs[0]),older(vs,vs[1])]") == [False, True]
 
@@ -181,6 +186,8 @@ def test_embedded_scores_are_gated_on_the_model_flag_wherever_they_reach_the_pag
                   "by=own&&q.get('by')", "${own?'<span class=\"tv\">Status</span>'", "e.hidden=!own||(SET!==DEFAULT&&"):
         assert gated in out
     assert out.count(' data-own>') == 3 and 'id="vold" role="status"' in out and '<label for="ver">Version</label>' in out
+    # one map file gets a sentence, never a disabled menu
+    assert "if(!R.vs)$('vone').hidden=false;" in out and "$('ver').disabled" not in out
 
 
 def signin(expression):
