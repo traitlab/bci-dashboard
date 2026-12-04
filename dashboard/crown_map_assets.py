@@ -16,7 +16,7 @@ body{display:flex;flex-direction:column;height:100vh}
 ::selection{background:var(--pale);color:var(--ink)}
 aside{overflow:auto;padding:20px 16px;border-left:1px solid var(--line);background:var(--paper);font-size:14px}
 aside h1{font-size:20px;margin:0 0 6px}aside p{color:var(--slate);margin:0 0 12px;line-height:1.45}
-.control{margin:16px 0 20px}.control label{display:flex;justify-content:space-between;font-weight:600;color:var(--ink);margin-bottom:6px}.control output{font-variant-numeric:tabular-nums;font-weight:600}.control input[type=range]{display:block;width:calc(100% + 16px);margin:0 0 0 -8px;accent-color:var(--green)}.control input::-webkit-slider-thumb{width:16px;height:16px}.control input::-moz-range-thumb{width:16px;height:16px}.control small{display:block;color:var(--slate);font-size:12px;margin-top:2px}
+.control{margin:16px 0 20px}.control label{display:flex;justify-content:space-between;font-weight:600;color:var(--ink);margin-bottom:6px}.control output{font-variant-numeric:tabular-nums;font-weight:600}.control input[type=range]{display:block;width:calc(100% + 16px);margin:0 0 0 -8px;accent-color:var(--green)}.control input::-webkit-slider-thumb{width:16px;height:16px}.control input::-moz-range-thumb{width:16px;height:16px}.control small{display:block;color:var(--slate);font-size:12px;margin-top:2px}.control small[hidden]{display:none}
 .legend-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px;padding-top:16px;border-top:1px solid var(--line)}.legend-head h2{font-size:15px;margin:0}.legend-head h2,.legend-head span{white-space:nowrap}.legend-head button{border:0;background:none;padding:4px 2px;color:var(--green);font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}.legend-note{font-size:12px;margin:4px 0 8px!important}
 #legend{margin-bottom:20px}#legend ul{list-style:none;margin:0;padding:0}#legend ul ul{padding-left:10px}
 .tn{display:flex;align-items:center;gap:2px;min-height:30px}
@@ -65,7 +65,7 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 </style></head>
 <body>__SITE_NAV__
 <main id="main-content" tabindex="-1"><div id="mapwrap"><div id="map"></div><div id="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side panel" aria-valuemin="260" aria-valuemax="640" aria-valuenow="396"></div><p id="notice" role="status">Loading crowns</p><p id="say" role="status"></p></div>
-<aside><h1>Crown map</h1><p id="lede" class="lede" hidden></p><div class="control" id="vers" hidden><label for="ver">Version</label><select id="ver"></select></div><p id="vold" role="status" hidden>You are viewing an older version. <button type="button" id="vlatest" class="help">Back to latest</button></p><p id="vabout" hidden></p><p class="why">Each shape is one tree crown, coloured by the family of the classifier's first species guess. Fainter means less sure. Click a crown for its five guesses.</p><button type="button" id="help" class="help" aria-pressed="true">Show explanations</button>
+<aside><h1>Crown map</h1><p id="lede" class="lede" hidden></p><div class="control" id="vers" hidden><label for="ver">Version</label><select id="ver"></select><small id="vbuilt" hidden></small></div><p id="vone" hidden>This link opens one map only. There are no other versions to choose from.</p><p id="vold" role="status" hidden>You are viewing an older version. <button type="button" id="vlatest" class="help">Back to latest</button></p><p id="vabout" hidden></p><p class="why">Each shape is one tree crown, coloured by the family of the classifier's first species guess. Fainter means less sure. Click a crown for its five guesses.</p><button type="button" id="help" class="help" aria-pressed="true">Show explanations</button>
 <div class="control"><label for="minp">Hide guesses below <output id="minpv" for="minp">0%</output></label><div id="dist" class="dist" hidden></div><input type="range" id="minp" min="0" max="1" step="0.1" value="0"><small id="distnote">Confidence is the classifier's own score for its first guess. Bars: crowns in each 10% step.</small><small id="minacc"></small></div>
 <div class="control"><label for="sp">Show only one species</label><div class="sprow"><input id="sp" list="splist" aria-describedby="spnote" placeholder="Type a name" autocomplete="off" spellcheck="false"><button id="spclear" type="button" hidden>Show all</button></div><datalist id="splist"></datalist><label id="widerow" class="check" hidden><input type="checkbox" id="wide"> Also where it is a lower guess</label><small id="spnote" role="status"></small></div>
 <div class="control" data-own><b class="lab" id="byl">Colour the crowns by</b><div class="seg" role="group" aria-labelledby="byl"><button type="button" data-by="" aria-pressed="true">Family</button><button type="button" data-by="right" aria-pressed="false">Status</button></div><div id="key" hidden><ul class="key"></ul><small>The status of the name on the test crowns. The score table under About this map says what each status means. Faint grey: too few test crowns, or a guess from the plot photos.</small></div></div>
@@ -116,6 +116,8 @@ function read(){const q=new URLSearchParams(location.hash.slice(1));min=Math.min
 const isIndex=(u,h=location.href)=>new URL(u,h).pathname.endsWith('.json');// the pathname, as signed links carry a query string
 const pick=(vs,id)=>vs.find(v=>v.id===id)||vs[0];
 const older=(vs,e)=>e!==vs[0];
+// only a full ISO day is read as a date, as engines guess at loose text: anything else is shown as written
+const built=s=>{const d=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s)?new Date(s):NaN;return'Map built '+(isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}));};
 const at=(e,index,h=location.href)=>new URL(e.url,new URL(index,h)).href;
 // a fetched score set is untrusted and reaches innerHTML: every leaf is a finite number or a string without markup characters, and the shape is the one fill() reads
 const okSet=(text,nv)=>{const bad=/[&<>"'`]/,S=JSON.parse(text,(k,v)=>{if(bad.test(k)||(typeof v==='string'?bad.test(v):typeof v==='number'?!isFinite(v):typeof v!=='object'||v===null))throw 0;return v;}),
@@ -178,9 +180,10 @@ const src=R.src,SET=R.set;own=!!SET;read();
 document.querySelectorAll("[data-own]").forEach(e=>e.hidden=!own||(SET!==DEFAULT&&e.matches('.method:not(.scores)')));
 if(own){({scores:SCORES,groups:GROUPS,missed:MISSED,conf:CONF}=SET);[$('shead').innerHTML,$('srows').innerHTML]=fill(SET);}
 if(R.e?.about){$('vabout').textContent=R.e.about;$('vabout').hidden=false;}
-// a link to one map file has no version list: say so in the menu's place
-if(!R.vs){$('ver').add(new Option('This link opens one map only'));$('ver').disabled=true;$('vers').hidden=false;}
-if(R.vs){$('ver').replaceChildren(...R.vs.map(v=>new Option(v.label+(v.date?` (${v.date})`:''),v.id,false,v===R.e)));$('vers').hidden=false;
+// a link to one map file has no version list: say so in words, a disabled menu reads as broken
+if(!R.vs)$('vone').hidden=false;
+if(R.vs){$('ver').replaceChildren(...R.vs.map(v=>new Option(v.label,v.id,false,v===R.e)));$('vers').hidden=false;
+ if(R.e.date){$('vbuilt').textContent=built(R.e.date);$('vbuilt').hidden=false;}
  const to=id=>{const parts=location.hash.slice(1).split('&').filter(p=>p&&!/^v=/.test(p));if(id!==R.vs[0].id)parts.push('v='+encodeURIComponent(id));history.replaceState(null,'','#'+parts.join('&'));location.reload();};
  $('ver').onchange=e=>to(e.target.value);$('vlatest').onclick=()=>to(R.vs[0].id);$('vold').hidden=!older(R.vs,R.e);}
 const archive=new pmtiles.PMTiles(src),protocol=new pmtiles.Protocol();protocol.add(archive);if(img)protocol.add(new pmtiles.PMTiles(img));maplibregl.addProtocol('pmtiles',protocol.tile);
@@ -267,7 +270,8 @@ function shade(){document.querySelectorAll('.bars i').forEach((b,i)=>b.classList
 map.on('idle',legend);
 archive.getMetadata().then(m=>{const d=JSON.parse(m.description||'{}'),n=k=>Number(d[k]),fmt=k=>n(k).toLocaleString(),pct=k=>Math.round(n(k)*100)+'%';if(!(n('crowns')>0))return;
  const lede=document.getElementById('lede'),all=n('predicted')===n('crowns'),photo=n('from_photos')||0;
- lede.textContent=`${fmt('crowns')} crowns on Barro Colorado Island, Panama, ${all?'each':`${fmt('predicted')} of them`} with a species guess.`;lede.hidden=false;
+ // crown cover in the sentence: a version that maps part of the island has fewer crowns, and the count alone reads as lost data
+ lede.textContent=`${fmt('crowns')} crowns${n('hectares')>0?`, ${fmt('hectares')} ha of crown cover,`:''} on Barro Colorado Island, Panama, ${all?'each':`${fmt('predicted')} of them`} with a species guess.`;lede.hidden=false;
  const el=document.getElementById('stats');
  el.innerHTML=[...(photo>0?[[photo.toLocaleString(),'guessed from plot photos'],[(n('predicted')-photo).toLocaleString(),'guessed from the mosaic']]:[]),[fmt('hectares')+' ha','of crown cover'],[n('species')+' / '+n('families'),'species / families named'],[pct('median_p'),'median confidence'],[pct('share_p80'),'at 80% or more']].map(([v,k])=>`<div><b>${v}</b><span>${k}</span></div>`).join('');el.hidden=false;
  const h=Array.isArray(d.hist)?d.hist.map(Number):[];if(h.length===10){const mx=Math.max(...h)||1,tot=h.reduce((a,b)=>a+b,0),dl=document.getElementById('dist');
