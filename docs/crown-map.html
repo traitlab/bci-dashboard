@@ -90,7 +90,7 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 #link:hover,#other:hover{background:var(--pale)}
 #denied{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #denied[hidden],#who[hidden],#idp[hidden],#signin[hidden]{display:none}
-#review{position:fixed;right:16px;bottom:16px;z-index:1000;max-width:min(420px,calc(100vw - 32px));max-height:50vh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--slate);border-radius:var(--radius);padding:12px 16px;box-shadow:0 4px 16px rgba(33,62,51,.22);font-size:14px}
+#review{position:absolute;left:10px;top:56px;z-index:1;max-width:min(420px,calc(100% - 70px));max-height:calc(100% - 110px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--slate);border-radius:var(--radius);padding:12px 16px;box-shadow:0 4px 16px rgba(33,62,51,.22);font-size:14px}
 #review h2{font-size:15px;margin:0 0 8px}#review p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;color:var(--ink);overflow-wrap:anywhere}#review button{min-height:44px;padding:4px 14px;border:1px solid var(--green);border-radius:var(--radius);background:var(--paper);color:var(--green);cursor:pointer}#review button:hover{background:var(--pale)}#review button:focus-visible,#acct button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}#review button:disabled{opacity:.6;cursor:default}
 #acct{position:absolute;left:10px;top:10px;z-index:1;display:flex;align-items:center;gap:8px;margin:0;padding:2px 2px 2px 10px;max-width:calc(100% - 70px);background:var(--paper);color:var(--slate);border:1px solid var(--line);border-radius:var(--radius);font-size:13px}#acct[hidden]{display:none}#acct span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#acct button{flex:none;min-height:32px;padding:2px 10px;border:0;border-radius:var(--radius);background:none;color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#acct button:hover{background:var(--pale)}
 #other{border:0;background:none;color:var(--green);text-decoration:underline;text-underline-offset:3px}
@@ -215,7 +215,7 @@ async function resolve(){let u=Q.get('data'),vs;
  const e=pick(vs,Q.get('v'));return{src:at(e,u),vs,e,set:await scoresFor(e,u,DEFAULT,VERDICTS.length)};}
 // ?review: the admin's list of pending requests; anyone else gets a 403 on the list and sees nothing
 async function review(t){let list;try{list=await pending(t);}catch{return;}
- const box=document.createElement('aside');box.id='review';box.innerHTML='<h2>Access requests</h2>';document.body.append(box);
+ const box=document.createElement('aside');box.id='review';box.innerHTML='<h2>Access requests</h2>';$('mapwrap').append(box);
  if(!list.length){box.append('None pending.');return;}
  for(const email of list){const row=document.createElement('p'),yes=document.createElement('button'),no=document.createElement('button');
   row.textContent=email+' ';yes.textContent='Approve';no.textContent='Decline';row.append(yes,no);box.append(row);
