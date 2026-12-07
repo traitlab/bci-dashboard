@@ -1,6 +1,19 @@
 name: Weekly real-data snapshot
 
 on:
+  # Page code landing on main publishes like a dispatch with deploy on, labels off,
+  # hand_out 0: inputs.* is empty on a push, so FETCH_LABELS is not 'true', HAND_OUT
+  # is 0 and the stale-feed step (schedule or deploy input only) stays skipped.
+  # input/ is not listed: the pin commit below must not re-trigger this run.
+  push:
+    branches: [main]
+    paths:
+      - 'dashboard/**'
+      - 'docs/**'
+      - 'labelling/export_*.py'
+      - 'bin/refresh_snapshot.py'
+      - 'bin/publish_pages.sh'
+      - '.github/workflows/weekly-refresh.yml'
   schedule:
     # Tuesday: the Labelbox export lands on Arbutus on Monday evening UTC.
     # Friday as well, so the embedding cache is read well inside GitHub's
@@ -293,7 +306,7 @@ jobs:
           fi
       - name: Keep the refresh manifest for the next run
         # A validation-only run deploys nothing, so it must not become "the last update".
-        if: github.event_name == 'schedule' || inputs.deploy
+        if: github.event_name == 'push' || github.event_name == 'schedule' || inputs.deploy
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: refresh-manifest
@@ -392,7 +405,7 @@ jobs:
         # next run starts from the old record. Only when they changed, and only on a
         # run that deploys, so the pins match the live list. A rejected push must not
         # hold back the site: the next run derives the same rows again.
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.deploy)
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule' || inputs.deploy)
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -413,7 +426,7 @@ jobs:
           rm -rf "$RUNNER_TEMP/bci-private" "$GITHUB_WORKSPACE/data" "$GITHUB_WORKSPACE/build" "$GITHUB_WORKSPACE/snapshots"
 
   deploy:
-    if: github.event_name == 'schedule' || inputs.deploy
+    if: github.event_name == 'push' || github.event_name == 'schedule' || inputs.deploy
     needs: refresh
     runs-on: ubuntu-latest
     permissions:
