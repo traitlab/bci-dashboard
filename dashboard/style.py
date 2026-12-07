@@ -65,8 +65,8 @@ h1{margin-bottom:2px}
 .intro{font-size:0.95rem;color:#424242;margin:10px 0 22px}
 /* Sits under the headline grid, not beside it: the region mismatch applies to
    all four numbers at once. */
-.caveat{font-size:0.85rem;color:#5d4037;background:#fbf3ec;border-left:3px solid #bf6a34;
-  border-radius:0 4px 4px 0;padding:11px 14px;margin:14px 0 0}
+.caveat{font-size:0.85rem;color:#5d4037;background:#fbf3ec;border:1px solid #e3c3a8;
+  border-radius:4px;padding:11px 14px;margin:14px 0 0}
 .caveat strong{color:#3e2723}
 /* Second paragraph needs its own top margin: the reset above zeroes p margins. */
 .caveat p+p{margin-top:8px}
@@ -84,12 +84,12 @@ h1{margin-bottom:2px}
 .hero .metric .l{font-size:0.86rem;font-weight:600;color:#37474f;margin-top:6px}
 /* #6d6d6d, not lighter: this line sits on white and on the tinted first card,
    clearing 4.5:1 on both (5.17 and 4.88), a step quieter than #616161. */
-.hero .metric .n{font-size:0.72rem;color:#6d6d6d;margin-top:4px}
+.hero .metric .n{font-size:0.82rem;color:#6d6d6d;margin-top:4px}
 .hero .metric .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 /* The CSV a card's figure comes off, on the right of the row the flex above
    already reserves. Same blue as the eyebrow, which is the one link colour
    already cleared against white and against the tinted first card. */
-.hero .metric .src{font-size:0.72rem;font-weight:600;color:#1565c0;
+.hero .metric .src{font-size:0.82rem;font-weight:600;color:#1565c0;
   white-space:nowrap;text-align:right}
 /* The landing grid: six cards, three across. */
 .hero.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -136,14 +136,14 @@ th.sortable abbr{display:inline-block}
 th.sortable:focus-visible{outline:2px solid #1565c0;outline-offset:-2px}
 /* The arrow is the only thing telling the reader these headings sort, so it has
    to survive the #f5f5f5 header fill (4.75:1). */
-th.sortable:after{content:" \\2195";color:#6d6d6d;font-size:0.75rem}
+th.sortable:after{content:" \\2195";color:#6d6d6d;font-size:0.82rem}
 th.sortable.asc:after{content:" \\2191";color:#1565c0}
 th.sortable.desc:after{content:" \\2193";color:#1565c0}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .sp{font-style:italic}
 .tag{
   display:inline-block;padding:2px 8px;border-radius:4px;
-  font-size:0.74rem;font-weight:700;white-space:nowrap;
+  font-size:0.82rem;font-weight:700;white-space:nowrap;
 }
 .tag.reliable{background:#e8f5e9;color:#2e7d32}
 .tag.adequate{background:#e3f2fd;color:#1565c0}
@@ -169,7 +169,7 @@ tr.hidden{display:none}
 .prov{font-size:0.8rem;color:#616161}
 .prov li{margin:5px 0 5px 18px}
 .prov code{
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.74rem;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82rem;
   background:#f5f5f5;padding:1px 4px;border-radius:3px;
 }
 section.grp{margin:38px 0 34px}
@@ -194,12 +194,12 @@ h3.sub{font-size:0.95rem;font-weight:700;color:#37474f;margin:22px 0 8px}
 .sheet img{width:100%;height:auto;display:block;border-radius:3px;border:1px solid #e0e0e0}
 /* A command meant to be copied whole, so it wraps rather than running off the
    right edge on a phone. */
-pre.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.76rem;
+pre.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82rem;
   color:#37474f;background:#f5f5f5;padding:10px 12px;border-radius:4px;
-  border-left:3px solid #b0bec5;white-space:pre-wrap;margin:8px 0}
+  border:1px solid #cfd8dc;white-space:pre-wrap;margin:8px 0}
 
 /* A photo key is long and only ever copied, never read as prose. */
-code.key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.72rem;
+code.key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82rem;
   color:#37474f;word-break:break-all}
 
 /* Sideways scroll only: a height cap hid rows below the fold with no cue. */
@@ -210,7 +210,8 @@ code.key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.72r
    starts a new pair carries the rule between pairs. */
 td.pair{vertical-align:top}
 tr.pair>td{border-top:1px solid #cfd8dc}
-.tally{font-size:0.74rem;color:#6d6d6d;white-space:nowrap;margin-left:6px}
+.tally{font-size:0.82rem;color:#6d6d6d;white-space:nowrap;margin-left:6px}
+small{font-size:0.82rem}
 /* A definition block for the reader who wants all of them at once. Closed, so
    the table it sits above starts on the first screen. */
 details.more{margin:2px 0 12px}
