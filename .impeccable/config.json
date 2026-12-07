@@ -1,0 +1,62 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/model_health_dashboard.html"
+        ],
+        "createdAt": "2026-12-07T18:43:25.717Z",
+        "reason": "agent: site-shell is the tab bar, tabs sit on its bottom rule by design (dashboard/site_navigation.py .site-nav a border-bottom)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/index.html"
+        ],
+        "createdAt": "2026-12-07T18:43:25.736Z",
+        "reason": "agent: site-shell is the tab bar, tabs sit on its bottom rule by design (dashboard/site_navigation.py .site-nav a border-bottom)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/crown-map.html"
+        ],
+        "createdAt": "2026-12-07T18:43:25.753Z",
+        "reason": "agent: site-shell is the tab bar, tabs sit on its bottom rule by design (dashboard/site_navigation.py .site-nav a border-bottom)"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/about.html"
+        ],
+        "createdAt": "2026-12-07T18:43:25.771Z",
+        "reason": "agent: site-shell is the tab bar, tabs sit on its bottom rule by design (dashboard/site_navigation.py .site-nav a border-bottom)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "docs/crown-map.html"
+        ],
+        "createdAt": "2026-12-07T18:43:35.737Z",
+        "reason": "agent: full-width page-top band on .site-shell, not a bar on a rounded box"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/label_queue_dashboard.html"
+        ],
+        "createdAt": "2026-12-07T18:43:35.758Z",
+        "reason": "agent: site-shell is the tab bar, tabs sit on its bottom rule by design"
+      }
+    ]
+  }
+}
