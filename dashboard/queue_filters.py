@@ -29,9 +29,37 @@ CSV_JS = """function cell(v){return /[",\\r\\n]/.test(v)?'"'+v.replace(/"/g,'""'
 function toCsv(header,rows){return [header].concat(rows).map(function(r){
   return r.map(cell).join(',')}).join('\\r\\n')+'\\r\\n'}"""
 
-_JS = """(function(){
+# The embedded rows leave out what their own columns already say: an s3_uri ends
+# in its row's global_key and holds its row's mission. _pack writes {key} and
+# {mission} for those and sets "packed"; UNPACK_JS puts them back before
+# anything reads a row.
+UNPACK_JS = """function unpack(d){var H=d.header,R=d.rows;if(!d.packed)return R;
+  var s=H.indexOf('s3_uri'),k=H.indexOf('global_key'),m=H.indexOf('mission');
+  return R.map(function(r){r=r.slice();
+    r[s]=r[s].replace('{key}',function(){return r[k]}).replace('{mission}',function(){return r[m]});
+    return r})}"""
+
+
+def _pack(data):
+    h, rows = data["header"], data["rows"]
+    if "s3_uri" not in h or "global_key" not in h or "mission" not in h or any("{" in r[h.index("s3_uri")] for r in rows):
+        return data
+    s, k, m = h.index("s3_uri"), h.index("global_key"), h.index("mission")
+
+    def short(r):
+        u = r[s]
+        if r[k] and u.endswith("/" + r[k]):
+            u = u[:-len(r[k])] + "{key}"
+        if r[m] and "/" + r[m] + "/" in u:
+            u = u.replace("/" + r[m] + "/", "/{mission}/", 1)
+        return r[:s] + [u] + r[s + 1:]
+    return {**data, "packed": 1, "rows": [short(r) for r in rows]}
+
+
+_JS = UNPACK_JS + """
+(function(){
 var d=JSON.parse(document.getElementById('send-data').textContent);
-var H=d.header,R=d.rows,C=d.conf;
+var H=d.header,R=unpack(d),C=d.conf;
 var F={queue:H.indexOf('queue'),species:H.indexOf('species_group'),
   mission:H.indexOf('mission'),site:H.indexOf('site'),form:H.indexOf('growth_form')};
 var el=function(id){return document.getElementById(id)};
@@ -165,7 +193,7 @@ def send_filters(c):
     h = data["header"]
     # A send file written before a column existed gives no options; the JS skips that filter.
     uniq = lambda col: sorted({r[h.index(col)] for r in data["rows"] if r[h.index(col)]}) if col in h else []
-    blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+    blob = json.dumps(_pack(data), separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     return more(
         "Choose what to send: filter the file and download a subset",
         f'<p class="note">Filter <a href="{SEND_FILE}">{SEND_FILE}</a> and download the '

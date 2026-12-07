@@ -166,3 +166,37 @@ def test_growth_form_is_a_filter_and_the_unfiltered_rows_keep_it(queue_filters, 
     form = re.search(r'id="f-form">(.*?)</select>', html, re.DOTALL).group(1)
     assert [v for v in re.findall(r'value="([^"]*)"', form) if v] == ["liana", "tree", "unknown"]
     assert "growth_form" in embedded(html)["header"]
+
+
+S3 = "s3://b/2026/{m}/flight/{k}"
+PACK_HEADER = ["global_key", "s3_uri", "mission"]
+PACK_ROWS = [
+    ["a$&.JPG", S3.format(m="m1", k="a$&.JPG"), "m1"],      # "$&" must not be read as a replacement pattern
+    ["b.JPG", "s3://b/elsewhere/b.JPG", "m2"],              # mission not in the path
+    ["", "s3://b/m3/x.JPG", "m3"],                          # no key to strip
+    ["d.JPG", "s3://b/m4/d.JPG", ""],                       # no mission to strip
+]
+
+
+def test_pack_shortens_the_uri_and_leaves_other_cells_alone(queue_filters):
+    packed = queue_filters._pack({"header": PACK_HEADER, "rows": PACK_ROWS, "conf": []})
+    assert packed["packed"] == 1
+    assert packed["rows"][0] == ["a$&.JPG", "s3://b/2026/{mission}/flight/{key}", "m1"]
+
+
+def test_pack_is_skipped_when_a_brace_would_not_survive_the_trip(queue_filters):
+    data = {"header": PACK_HEADER, "rows": [["k", "s3://b/{key}/k", "m"]], "conf": []}
+    assert queue_filters._pack(data) is data
+    no_uri = {"header": ["global_key"], "rows": [["k"]], "conf": []}
+    assert queue_filters._pack(no_uri) is no_uri
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+def test_unpack_in_the_page_restores_every_packed_row(queue_filters, tmp_path):
+    packed = queue_filters._pack({"header": PACK_HEADER, "rows": PACK_ROWS, "conf": []})
+    script = tmp_path / "unpack.js"
+    script.write_text(queue_filters.UNPACK_JS + "\n"
+                      f"var d={json.dumps(packed)};\n"
+                      "process.stdout.write(JSON.stringify(unpack(d)));\n", encoding="utf-8")
+    out = subprocess.run(["node", str(script)], capture_output=True, check=True, text=True).stdout
+    assert json.loads(out) == PACK_ROWS
