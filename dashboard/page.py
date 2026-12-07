@@ -22,7 +22,7 @@ import health as hl
 from assets import css_for, esc, section, strip_comments
 from build_index import GLOSSARY, scope_byline
 from style import CSS, EVERY_PAGE_JS, JS, TABLE_ID
-from site_navigation import FAVICON, navigation
+from site_navigation import FAVICON, data_stamp, navigation
 from catalog_panels import p_send as p_catalog_send
 from confirmatory_panels import p_floor
 from crown_ops_panels import p_crown_audit, p_crown_queue
@@ -243,13 +243,13 @@ def scoped_photo_page(template: str, scope_dir: str, available) -> str:
     return head + sep + mark_first_use(rest.replace("__SCOPE__", byline))
 
 
-def document(title: str, body: str, *, current: str = "", available=None) -> str:
+def document(title: str, body: str, *, current: str = "", available=None, merged: str = "") -> str:
     """One self-contained file: every style and script inlined, nothing fetched.
 
     No footer: the subtitle already carries build date, snapshot and model tag.
     """
     available = OPERATIONAL_PAGES if available is None else available
-    body = (navigation(current, available=available)
+    body = (navigation(current, available=available, stamp=data_stamp(merged))
             + '<main id="main-content" tabindex="-1">' + mark_first_use(body) + '</main>')
     return ("<!DOCTYPE html>\n"
             '<html lang="en"><head><meta charset="utf-8">'

@@ -1,6 +1,7 @@
 """Small, self-contained navigation shared by the published dashboards."""
 
-from html import escape
+import re
+from html import escape, unescape
 
 FAVICON = '''<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='8' fill='%23245743'/></svg>">'''
 
@@ -23,6 +24,7 @@ body{font-family:inherit;color:var(--ink);background:var(--surface);margin:0;max
 .site-nav a{display:inline-flex;align-items:center;min-height:48px;padding:10px 12px;color:var(--slate);text-decoration:none;border-radius:4px 4px 0 0;border-bottom:3px solid transparent;white-space:nowrap}
 .site-nav a:hover{background:var(--pale);color:var(--green)}
 .site-nav a[aria-current=page]{background:var(--pale);border-bottom-color:var(--green);color:var(--green);font-weight:650}
+.site-stamp{margin:0;padding:2px 0 10px;font-size:14px;color:var(--slate)}
 .site-skip{position:absolute;top:8px;left:8px;z-index:30;transform:translateY(-180%);background:white;color:var(--green);padding:10px 14px}
 .site-skip:focus{transform:none}
 a{color:var(--green);text-underline-offset:3px}
@@ -56,8 +58,42 @@ body[data-workspace=reports] main{padding:0;max-width:none}}
 """
 
 
-def navigation(current, *, available=None):
-    """Keep the same task labels and expose the current page to assistive tools."""
+DATE = r"\d{4}-\d{2}-\d{2}"
+# The crown map shows data that arrives after sign-in, so no date can be stated for it.
+UNDATED = ("crown-map.html",)
+
+
+def data_stamp(merged):
+    """The one line every page states: the day the labels it shows were merged."""
+    return f"Data as of {merged} (Labelbox labels merged)" if re.fullmatch(DATE, merged or "") else ""
+
+
+def current_stamp():
+    """The stamp for the ground truth in this checkout, read off its merge sidecar."""
+    import core  # not at the top: this module is also run on its own
+    try:
+        on = re.search(rf"\bon ({DATE})", core.gt_provenance())
+    except OSError:  # no ground truth here, so no date to state
+        return ""
+    return data_stamp(on.group(1) if on else "")
+
+
+def recorded_stamp(page):
+    """The stamp an already built page states, or one made from its subtitle's merge date, else ''."""
+    found = re.search(r'<p class="site-stamp">(.*?)</p>', page)
+    if found:
+        return unescape(found.group(1))
+    found = re.search(rf'class="subtitle">[^<]*Labelbox labels merged ({DATE})', page)
+    return data_stamp(found.group(1)) if found else ""
+
+
+def navigation(current, *, available=None, stamp=None):
+    """Keep the same task labels and expose the current page to assistive tools.
+
+    ``stamp`` is the data-date line under the links: None reads it off this
+    checkout's ground truth, '' states no date (a recorded page that has none)."""
+    if stamp is None:
+        stamp = "" if current in UNDATED else current_stamp()
     if current == "embedding-atlas.html":  # a bare page opens on the map
         current += "#view=locations"
     photo_pages = ('' if available is None else ' data-photo-pages="'
@@ -80,4 +116,5 @@ def navigation(current, *, available=None):
             'href="#main-content">Skip to content</a>'
             '<div class="site-shell" role="region" aria-label="Site">'
             '<nav class="site-nav" aria-label="Dashboard pages"' + photo_pages + '>'
-            + "".join(links) + '</nav></div>')
+            + "".join(links) + '</nav>'
+            + (f'<p class="site-stamp">{escape(stamp)}</p>' if stamp else '') + '</div>')
