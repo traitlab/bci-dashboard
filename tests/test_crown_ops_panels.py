@@ -70,7 +70,7 @@ def test_queue_names_the_species_in_words_and_says_a_shared_value_once(cp):
     assert "CECRIN" not in html and "<td>570dea26</td>" in html and "6ef7" not in html
     assert ("For every crown shown, 4 of 5 model runs disagree on the name and "
             "the chance the prediction is wrong is 94%.") in html
-    assert "Model runs that disagree</th>" not in html and ">5%</td>" in html
+    assert "Runs that disagree</th>" not in html and ">5%</td>" in html
 
 
 def test_audit_bands_read_in_words_from_agree_to_disagree(cp):

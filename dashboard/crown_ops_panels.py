@@ -76,8 +76,8 @@ def p_crown_queue(c):
                         "ranks the island's crowns by how likely the model's prediction is wrong.",
                         "the queue file from bci-crown-ops", "crowns-to-label-next")
     n = len(rows)
-    headers = [("Rank", True), ("Predicted species", False), ("Model runs that disagree", True),
-               ("Chance the prediction is wrong", True), ("Model confidence", True), ("Tree ID", False)]
+    headers = [("Rank", True), ("Predicted species", False), ("Runs that disagree", True),
+               ("Chance wrong", True), ("Confidence", True), ("Tree ID", False)]
     out = []
     for r in sorted(rows, key=lambda r: int(r["rank"]))[:SHOWN]:
         k = round(float(r["disagreement"]) * int(r["n_runs"]))
@@ -92,9 +92,9 @@ def p_crown_queue(c):
     out = [[cell for i, cell in enumerate(row) if i not in same] for row in out]
     note = (f'<p class="note">The queue holds {n:,} crowns; the first {min(n, SHOWN)} are shown, '
             "the prediction most likely wrong first. "
-            "The chance a prediction is wrong is how often already labelled crowns, with the same "
+            "Chance wrong is how often already labelled crowns, with the same "
             "number of model runs and the same disagreement between them, had a wrong prediction. "
-            "Model confidence is how sure the model is of the name it gave. Tree ID is the first "
+            "Confidence is how sure the model is of the name it gave. Tree ID is the first "
             "8 characters of the crown's ID in the queue file.</p>")
     return panel("Crowns to label next",
                  f"<b>Which crowns to label next.</b> Work down the list from the top.{once}",
