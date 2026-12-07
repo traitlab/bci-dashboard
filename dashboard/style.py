@@ -226,6 +226,10 @@ th abbr{text-decoration:underline dotted;text-underline-offset:3px}
 /* Every panel carries an id, so it must be findable once scrolled to. */
 details.panel:target>summary{background:#e3f2fd}
 
+/* A phone shows six short columns without a sideways scroll only with tighter cells. */
+@media(max-width:480px){.tscroll th,.tscroll td{padding-left:2px;padding-right:2px;font-size:0.78rem}
+  .tscroll td:last-child,.tscroll th:last-child{padding-left:6px}}
+
 /* Paper does not scroll, so a scroll box prints as a clipped table. */
 @media print{
   .tscroll{overflow:visible}

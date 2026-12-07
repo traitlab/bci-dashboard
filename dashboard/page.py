@@ -25,7 +25,7 @@ from style import CSS, EVERY_PAGE_JS, JS, TABLE_ID
 from site_navigation import FAVICON, navigation
 from catalog_panels import p_send as p_catalog_send
 from confirmatory_panels import p_floor
-from crown_ops_panels import p_crown_audit, p_crown_queue
+from crown_ops_panels import p_crown_audit, p_crown_changes, p_crown_queue
 from history_panels import p_changes, p_confused
 from growth_form import p_growth_form
 from mission_scope import p_sites
@@ -81,9 +81,12 @@ PANELS = {
     "send": ("label-first", p_send),
     # The same place on the page when the tables hold the catalog batches.
     "catalog-send": ("label-first", p_catalog_send),
-    # Outputs of the sibling tool bci-crown-ops; each is absent without its file.
+    # Outputs of the sibling tool bci-crown-ops; each keeps its title and says
+    # what it waits for without its file.
     "crown-queue": ("label-first", p_crown_queue),
     "crown-audit": ("model-health", p_crown_audit),
+    # Beside the queue: a labeller checks here what the last round did to it.
+    "crown-changes": ("label-first", p_crown_changes),
     "look": ("queue-why", p_look),
     "evidence": ("queue-why", p_evidence),
     "species": ("model-health", p_species),
@@ -115,7 +118,7 @@ PANELS = {
 # Internal is the labelling team's tool and stays thin, its deliverable being
 # send_batches.csv. External leaves the lab, carrying the confident
 # disagreements so they can be worked in Labelbox.
-INTERNAL_PANELS = ("send", "crown-queue", "todo", "look", "evidence")
+INTERNAL_PANELS = ("send", "crown-queue", "crown-changes", "todo", "look", "evidence")
 # The queue page over the catalog batches: no order by look, so no "look".
 CATALOG_PANELS = ("catalog-send", "todo", "evidence")
 # Order inside a section is the order these ids are listed in; the sections
