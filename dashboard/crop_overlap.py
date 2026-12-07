@@ -15,9 +15,17 @@ constant; contradicting boxes go to `suspect_frames` rather than scored wrong.
 
 import collections
 import csv
+import importlib
 import os
+import sys
 
 from core import REPO, strip_collection_codes
+
+# labelling/ is a script directory, not a package: the reader that names a label
+# by its species code lives there, and a box has to be named the way a label is.
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "labelling"))
+species_name = importlib.import_module("gt_from_export").species_name
 
 # Must match CROP_SIZE in predict/photo.py and predict/ingest_photos.py, the
 # second of which filled the cache. tests/test_crop_geometry.py compares all three.
@@ -63,7 +71,7 @@ def _read_boxes(path):
             frames[r["base_image"]].append((
                 int(r["x_min"]), int(r["y_min"]),
                 int(r["x_max"]), int(r["y_max"]),
-                strip_collection_codes(r["lb_label"]),
+                strip_collection_codes(species_name(r["lb_label"])),
             ))
     return frames
 
@@ -74,7 +82,9 @@ def load_boxes(path=BOXES_CSV, export_path=EXPORT_BOXES_CSV):
     Export geometry wins whole per frame, not merged box by box, which would
     reintroduce crowns the revision removed. Frames absent from the export keep
     their old boxes; ``export_path=None`` reads the old file alone, for
-    regression tests. lb_label's trailing BCI collection codes are stripped here,
+    regression tests. A box is named by its species code, as the labels are, so
+    a crown labelled under an old name is the same species as its photo's label.
+    lb_label's trailing BCI collection codes are stripped here,
     being upper case and indistinguishable from a hyphenated epithet once
     normalize() lowers the string.
     """

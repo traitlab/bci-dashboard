@@ -14,6 +14,8 @@ def test_publication_keeps_explorers_discoverable_without_raw_exports(tmp_path, 
     (tmp_path / "bin").mkdir()
     # build_index marks glossary first uses with page.py, so it needs the package.
     shutil.copytree(ROOT / "dashboard", tmp_path / "dashboard", ignore=shutil.ignore_patterns("__pycache__"))
+    # crop_overlap.py names a crown box with the label reader in labelling/.
+    shutil.copytree(ROOT / "labelling", tmp_path / "labelling", ignore=shutil.ignore_patterns("__pycache__"))
     build = tmp_path / "build"
     build.mkdir()
     docs = tmp_path / "docs"

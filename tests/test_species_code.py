@@ -50,3 +50,14 @@ def test_a_name_stored_without_its_code_gets_the_code_back(tmp_path):
 def test_without_the_list_a_label_keeps_its_own_name(tmp_path):
     assert gfe.species_list(tmp_path / "absent.csv") == ({}, {})
     assert gfe.species_name("Quararibea asterolepis-QUARAS-QUA1", ({}, {})) == "Quararibea asterolepis"
+
+
+def test_a_crown_box_is_named_by_its_code_like_the_label(tmp_path, crop_overlap, monkeypatch):
+    listed = codes(tmp_path)
+    monkeypatch.setattr(crop_overlap, "species_name", lambda label: gfe.species_name(label, listed))
+    boxes = tmp_path / "boxes.csv"
+    boxes.write_text("base_image,x_min,y_min,x_max,y_max,lb_label\n"
+                     "a,0,0,10,10,Quararibea asterolepis-QUARAS-QUA1\n"
+                     "a,0,0,10,10,Unlisted tree-UNLIST-UNLI\n")
+    assert [b[4] for b in crop_overlap.load_boxes(boxes, None)["a"]] == [
+        "quararibea stenophylla", "unlisted tree"]
