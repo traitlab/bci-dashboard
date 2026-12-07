@@ -66,7 +66,7 @@ h1{margin-bottom:2px}
 /* Sits under the headline grid, not beside it: the region mismatch applies to
    all four numbers at once. */
 .caveat{font-size:0.85rem;color:#5d4037;background:#fbf3ec;border:1px solid #e3c3a8;
-  border-radius:4px;padding:11px 14px;margin:14px 0 0}
+  border-radius:6px;padding:12px 16px;margin:14px 0 0}
 .caveat strong{color:#3e2723}
 /* Second paragraph needs its own top margin: the reset above zeroes p margins. */
 .caveat p+p{margin-top:8px}
@@ -103,13 +103,15 @@ h1{margin-bottom:2px}
 .ask b{color:#1a1a1a}
 .warn{
   background:#fff8e1;border:1px solid #ffe082;border-radius:6px;
-  padding:12px 16px;font-size:0.83rem;color:#5d4037;margin:12px 0;
+  padding:12px 16px;font-size:0.85rem;color:#5d4037;margin:12px 0;
 }
 .rec{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:6px;
-  padding:10px 14px;font-size:0.85rem;color:#1b5e20;margin-top:10px}
+  padding:12px 16px;font-size:0.85rem;color:#1b5e20;margin-top:10px}
 .rec h2{font-size:1.15rem;margin:0 0 6px}
 .rec button.primary,.controls button{font:inherit;font-weight:600;cursor:pointer;
-  padding:8px 14px;border:0;border-radius:6px;background:#1565c0;color:#fff}
+  padding:8px 14px;border:0;border-radius:6px;background:#245743;color:#fff}
+.rec button.primary:hover,.controls button:hover{background:#1b4333}
+.rec p+p{margin-top:10px}
 details.panel{
   background:#fff;border:1px solid #e0e0e0;border-radius:8px;
   margin:0 0 14px;padding:4px 20px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.04);
@@ -122,7 +124,7 @@ details.panel[open]>summary{border-bottom:1px solid #f0f0f0;margin-bottom:4px}
   font:inherit;font-size:0.85rem;padding:6px 10px;
   border:1px solid #cfd8dc;border-radius:6px;background:#fff;
 }
-.controls .count{font-size:0.8rem;color:#757575}
+.controls .count{font-size:0.82rem;color:#52665e}
 .controls .showall{font-size:0.85rem;color:#37474f;display:flex;align-items:center;gap:6px}
 /* The headings wrap, so the table fits the page. Ten columns of headings on one
    line each made the widest thing on the page a row of words, and pushed the
@@ -212,6 +214,7 @@ td.pair{vertical-align:top}
 tr.pair>td{border-top:1px solid #cfd8dc}
 .tally{font-size:0.82rem;color:#6d6d6d;white-space:nowrap;margin-left:6px}
 small{font-size:0.82rem}
+td a{padding:7px 0}
 /* A definition block for the reader who wants all of them at once. Closed, so
    the table it sits above starts on the first screen. */
 details.more{margin:2px 0 12px}
