@@ -120,7 +120,7 @@ PANELS = {
 # disagreements so they can be worked in Labelbox.
 INTERNAL_PANELS = ("send", "crown-queue", "crown-changes", "todo", "look", "evidence")
 # The queue page over the catalog batches: no order by look, so no "look".
-CATALOG_PANELS = ("catalog-send", "todo", "evidence")
+CATALOG_PANELS = ("catalog-send", "crown-queue", "crown-changes", "todo", "evidence")
 # Order inside a section is the order these ids are listed in; the sections
 # themselves order the page. The species table leads; definitions close.
 EXTERNAL_PANELS = ("species", "review", "crown-audit", "confused", "sites", "growth", "changes",
