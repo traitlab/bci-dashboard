@@ -1,4 +1,4 @@
-"""The two bci-crown-ops panels: absent without their file, and what they say with it."""
+"""The three bci-crown-ops panels: a waiting state without their file, and what they say with it."""
 
 from __future__ import annotations
 
@@ -30,12 +30,17 @@ QUEUE = ("rank,pred_id,tree_id,pred_sp6,confidence,disagreement,n_runs,expected_
 HEAD = "group,crowns,queued,n,errors,rate,lo,hi\n"
 
 
-def test_panels_are_registered_and_absent_without_their_file(cp):
-    assert "crown-queue" in cp.page.INTERNAL_PANELS and "crown-audit" in cp.page.EXTERNAL_PANELS
-    assert cp.p_crown_queue(None) == "" and cp.p_crown_audit(None) == ""
+def test_panels_are_registered_and_wait_without_their_file(cp):
+    assert "crown-queue" in cp.page.INTERNAL_PANELS and "crown-changes" in cp.page.INTERNAL_PANELS
+    assert "crown-audit" in cp.page.EXTERNAL_PANELS
+    for build, title, waits in ((cp.p_crown_queue, "Crowns to label next", "the queue file from bci-crown-ops"),
+                                (cp.p_crown_audit, "named wrong", "the lab to label a randomly drawn batch"),
+                                (cp.p_crown_changes, "What labelling changed for crowns", "labelbox_labels.csv")):
+        html = build(None)
+        assert title in html and waits in html and "<table" not in html and "<td" not in html
     write(cp, "label_queue.csv", "rank,tree_id\n1,T1\n")  # an older queue, no expected_error
-    assert cp.p_crown_queue(None) == ""
-    assert cp.page.render(None, ("crown-queue",)).count("<details") == 0
+    assert "the queue file from bci-crown-ops" in cp.p_crown_queue(None)
+    assert cp.page.render(None, ("crown-queue",)).count("<details") == 1
 
 
 def test_queue_rows_come_in_rank_order_with_k_of_n(cp):
@@ -93,3 +98,57 @@ def test_audit_without_rates_says_when_the_estimate_appears(cp):
     assert "The batch of 200 crowns is drawn and 3 are labelled so far" in html
     assert "appears when every band has a labelled crown" in html
     assert not re.search(r"\bnan\b", html.lower()) and ">-</td>" in html
+
+
+LABELS = "pred_id,name,sp6,date\n"
+CHANGES_QUEUE = ("rank,pred_id,tree_id,top1_name,pred_sp6\n"
+                 "1,a,TREE0001-xxxx,Cecropia insignis,CECRIN\n"
+                 "2,b,TREE0002-xxxx,Rubiaceae,\n"
+                 "3,c,TREE0003-xxxx,Hybanthus prunifolius,HYBAPR\n"
+                 "4,d,TREE0004-xxxx,Ficus insipida,FICUIN\n")
+
+
+def test_changes_counts_agreeing_and_differing_labels(cp):
+    write(cp, "label_queue.csv", CHANGES_QUEUE)
+    write(cp, "labelbox_labels.csv", LABELS + "a,Cecropia insignis,CECRIN,2025-01-01\n"
+          "b,Rubiaceae,,2025-01-01\nc,Ficus insipida,FICUIN,2025-01-02\n"
+          "d,Cecropia insignis,CECRIN,2025-01-02\nz,Inga sp,INGASP,2025-01-02\n")
+    html = cp.p_crown_changes(None)
+    assert "2 of the 4 queue crowns the lab has labelled got a different species" in html
+    assert "2 agree" in html and "Counted over the 4 crowns of the label queue" in html
+    assert "<td>TREE0003</td>" in html and "<td>TREE0004</td>" in html and "TREE0001" not in html
+    assert html.index("TREE0003") < html.index("TREE0004") and "xxxx" not in html
+    assert '<span class="sp">Hybanthus prunifolius</span>' in html
+
+
+def test_changes_with_no_difference_lists_nothing(cp):
+    write(cp, "label_queue.csv", CHANGES_QUEUE)
+    write(cp, "labelbox_labels.csv", LABELS + "a,Cecropia insignis,CECRIN,2025-01-01\n")
+    html = cp.p_crown_changes(None)
+    assert "0 of the 1 queue crowns" in html and "No label differs" in html and "<table" not in html
+
+
+def test_changes_caps_the_list_and_states_the_total(cp):
+    head = "rank,pred_id,tree_id,top1_name,pred_sp6\n"
+    write(cp, "label_queue.csv", head + "".join(f"{i},p{i},T{i:04d}xxxx,A a,AAAAAA\n" for i in range(1, 61)))
+    write(cp, "labelbox_labels.csv", LABELS + "".join(f"p{i},B b,BBBBBB,2025-01-01\n" for i in range(1, 61)))
+    html = cp.p_crown_changes(None)
+    assert "The 60 that differ are listed, the first 50 shown" in html and html.count("<td>T00") == 50
+
+
+def test_changes_wait_on_an_empty_file_a_missing_species_or_no_queue(cp):
+    write(cp, "labelbox_labels.csv", LABELS)
+    assert "waiting for labels for queue crowns" in cp.p_crown_changes(None)
+    write(cp, "label_queue.csv", CHANGES_QUEUE)
+    write(cp, "labelbox_labels.csv", LABELS + "a,,,2025-01-01\nq,Inga sp,,2025-01-01\n")
+    html = cp.p_crown_changes(None)
+    assert "waiting for labels for queue crowns" in html and "<table" not in html
+
+
+def test_the_three_files_ride_the_bundle_but_are_never_public_files():
+    import fnmatch
+
+    from test_refresh_snapshot import refresh
+    for name in ("label_queue.csv", "audit_estimate.csv", "labelbox_labels.csv"):
+        assert any(fnmatch.fnmatch(f"crown_ops/{name}", g) for g in refresh.BUNDLE_EXTRA_GLOBS)
+        assert name not in refresh.PUBLIC_FILES
