@@ -26,6 +26,8 @@ body{font-family:inherit;color:var(--ink);background:var(--surface);margin:0;max
 .site-skip{position:absolute;top:8px;left:8px;z-index:30;transform:translateY(-180%);background:white;color:var(--green);padding:10px 14px}
 .site-skip:focus{transform:none}
 a{color:var(--green);text-underline-offset:3px}
+/* Inline padding grows a link's tap area to 32px without moving the line. */
+.subtitle a,.scope a{padding:7px 0}
 :focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 main{min-width:0}
 body>header{max-width:1600px;margin:auto;background:transparent;color:var(--ink);border:0;padding:24px 24px 0}
@@ -47,7 +49,7 @@ body[data-workspace=reports] .hero .metric .e,body[data-workspace=reports] .hero
 body[data-workspace=reports] .hero .metric .e{text-transform:none;letter-spacing:0;font-size:.82rem}
 body[data-workspace=reports] details.panel>summary{color:var(--green)}
 body[data-workspace=reports] .hero .metric,body[data-workspace=reports] details.panel{box-shadow:none;border-color:var(--line);border-radius:var(--radius)}
-@media(max-width:640px){.site-shell{padding:12px 12px 0}.site-nav{gap:0 2px;flex-wrap:nowrap;overflow-x:auto}.site-nav a:focus-visible{outline-offset:-3px}.site-nav a{font-size:12px;padding:8px;min-height:44px}body>header{padding:20px 14px 0}body h1,body[data-workspace]>header h1{font-size:23px}body[data-workspace=reports] main{padding:22px 14px 40px}}
+@media(max-width:640px){.site-shell{padding:12px 12px 0}.site-nav{gap:0 2px}.site-nav a:focus-visible{outline-offset:-3px}.site-nav a{font-size:12px;padding:8px;min-height:44px}body>header{padding:20px 14px 0}body h1,body[data-workspace]>header h1{font-size:23px}body[data-workspace=reports] main{padding:22px 14px 40px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{body{background:#fff;color:#000}.site-shell,.site-skip{display:none}
 body[data-workspace=reports] main{padding:0;max-width:none}}
@@ -78,8 +80,4 @@ def navigation(current, *, available=None):
             'href="#main-content">Skip to content</a>'
             '<div class="site-shell" role="region" aria-label="Site">'
             '<nav class="site-nav" aria-label="Dashboard pages"' + photo_pages + '>'
-            + "".join(links) + '</nav></div>'
-            # Phone: the nav scrolls sideways, so centre the current tab.
-            '<script>(function(){var n=document.querySelector(".site-nav"),'
-            'a=n&&n.querySelector("[aria-current]");'
-            'if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})()</script>')
+            + "".join(links) + '</nav></div>')

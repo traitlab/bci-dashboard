@@ -140,7 +140,8 @@ def next_batch_block(c):
         f'{queues.BATCH_SIZE}. {short}'
         + (batch_rule(cat) + ' ' if cat else
            f'About {queues.CONTROL_FRACTION:.0%} of every batch is random control. ') +
-        f'<button type="button" class="primary" id="f-next" data-batch="{first}">'
+        '</p>'
+        f'<p><button type="button" class="primary" id="f-next" data-batch="{first}">'
         f'Download batch {first} as CSV</button></p>'
         '<p class="note">Then check the batch in Labelbox and run this first. '
         '<code>--dry-run</code> writes nothing and calls no API; drop it to send. '
