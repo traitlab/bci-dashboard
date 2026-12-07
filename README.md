@@ -122,6 +122,8 @@ bin/refresh.sh path/to/export.ndjson                  # a named export instead o
   <img alt="The weekly refresh: Sunday export, merge, embed, assess, rank, measure, build, publish" src="diagrams/weekly-refresh.svg">
 </picture>
 
+A push to `main` that changes page code (`dashboard/`, `docs/`, the page exporters or the build script) also publishes the site. It rebuilds from the cached inputs with no label fetch and no batches handed out, like a manual run with `refresh_labels` and `hand_out` off.
+
 A dated `snapshots/` folder records a day the labels moved. No build reads one back.
 
 ## Where things live
