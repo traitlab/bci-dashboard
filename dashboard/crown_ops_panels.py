@@ -15,7 +15,7 @@ from assets import cap, esc, panel, table
 DIR = os.path.join(hc.BASE, "crown_ops")
 SHOWN = 50
 # The population every number in the second panel is counted over.
-POPULATION = "unlabelled crowns of the whole-island map that a model run has guessed"
+POPULATION = "unlabelled crowns of the whole-island map that a model run has predicted"
 
 
 def _read(name):
@@ -48,7 +48,7 @@ BANDS = {"audit, under 0.4 of runs disagree": "Runs mostly agree (under 40% diff
 
 
 def _species(r) -> str:
-    """The guessed name in words, in italics unless it is a family."""
+    """The predicted name in words, in italics unless it is a family."""
     name = esc(r.get("top1_name") or r["pred_sp6"])
     return name if name.endswith("aceae") else f'<span class="sp">{name}</span>'
 
@@ -65,8 +65,8 @@ def p_crown_queue(c):
     if not rows or "expected_error" not in rows[0]:
         return ""
     n = len(rows)
-    headers = [("Rank", True), ("Guessed species", False), ("Model runs that disagree", True),
-               ("Chance the guess is wrong", True), ("Model confidence", True), ("Tree ID", False)]
+    headers = [("Rank", True), ("Predicted species", False), ("Model runs that disagree", True),
+               ("Chance the prediction is wrong", True), ("Model confidence", True), ("Tree ID", False)]
     out = []
     for r in sorted(rows, key=lambda r: int(r["rank"]))[:SHOWN]:
         k = round(float(r["disagreement"]) * int(r["n_runs"]))
@@ -74,15 +74,15 @@ def p_crown_queue(c):
                     _pct(float(r["confidence"])), esc(r["tree_id"][:8])])
     # a column that says the same on every row is said once, above the table
     same = [i for i in (2, 3) if len(out) > 1 and len({row[i] for row in out}) == 1]
-    said = {2: "{} model runs disagree on the name", 3: "the chance the guess is wrong is {}"}
+    said = {2: "{} model runs disagree on the name", 3: "the chance the prediction is wrong is {}"}
     once = (" For every crown shown, " + " and ".join(said[i].format(out[0][i]) for i in same) + "."
             if same else "")
     headers = [h for i, h in enumerate(headers) if i not in same]
     out = [[cell for i, cell in enumerate(row) if i not in same] for row in out]
     note = (f'<p class="note">The queue holds {n:,} crowns; the first {min(n, SHOWN)} are shown, '
-            "the guess most likely wrong first. "
-            "The chance a guess is wrong is how often already labelled crowns, with the same "
-            "number of model runs and the same disagreement between them, had a wrong guess. "
+            "the prediction most likely wrong first. "
+            "The chance a prediction is wrong is how often already labelled crowns, with the same "
+            "number of model runs and the same disagreement between them, had a wrong prediction. "
             "Model confidence is how sure the model is of the name it gave. Tree ID is the first "
             "8 characters of the crown's ID in the queue file.</p>")
     return panel("Crowns to label next",
@@ -119,7 +119,7 @@ def p_crown_audit(c):
             "name is left out, which assumes such crowns are wrong as often as the others in "
             "their band.</p>")
     return panel("Share of the island's crowns named wrong",
-                 f"<b>How often a model guess is wrong.</b> {lead}",
+                 f"<b>How often a model prediction is wrong.</b> {lead}",
                  note + table([("How much the model runs differ", False),
                                ("Crowns on the island", True), ("Drawn for the audit", True),
                                ("Labelled so far", True), ("Named wrong", True),

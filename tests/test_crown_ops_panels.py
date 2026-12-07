@@ -64,7 +64,7 @@ def test_queue_names_the_species_in_words_and_says_a_shared_value_once(cp):
     assert '<span class="sp">Cecropia insignis</span>' in html and "<td>Rubiaceae</td>" in html
     assert "CECRIN" not in html and "<td>570dea26</td>" in html and "6ef7" not in html
     assert ("For every crown shown, 4 of 5 model runs disagree on the name and "
-            "the chance the guess is wrong is 94%.") in html
+            "the chance the prediction is wrong is 94%.") in html
     assert "Model runs that disagree</th>" not in html and ">5%</td>" in html
 
 
