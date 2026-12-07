@@ -307,7 +307,7 @@ def test_svg_hbar_of_no_rows_is_empty(assets):
 def test_svg_hbar_renders_one_rect_pair_per_row(assets):
     out = assets.svg_hbar([("Big", 0.9, "90%", "#111"), ("Small", 0.1, "10%", "#222")])
     assert out.count("<rect") == 4  # a track rect and a fill rect per row
-    assert "<svg" in out and out.strip().endswith("</svg>")
+    assert "<svg" in out and out.strip().endswith("</svg></div>")
 
 
 def test_svg_hbar_bar_width_is_a_function_of_frac(assets):
@@ -343,7 +343,7 @@ def test_svg_curve_draws_one_path_per_series(assets):
     out = assets.svg_curve([("up", [(0, 0), (1, 1)], "#111"),
                             ("flat", [(0, 1), (1, 1)], "#222")])
     assert out.count("<path") == 2
-    assert "<svg" in out and out.strip().endswith("</svg>")
+    assert "<svg" in out and out.strip().endswith("</svg></div>")
 
 
 def test_svg_curve_puts_a_bigger_y_higher_up_the_page(assets):
@@ -513,3 +513,10 @@ def test_every_table_on_the_public_page_names_the_file_behind_it(external_page):
                for b in blocks
                if "<table" in b and "This table as data" not in b]
     assert not missing, f"tables with no file named under them: {missing}"
+
+
+def test_charts_scroll_in_their_own_box_at_their_drawn_width(assets):
+    for out in (assets.svg_hbar([("a", 0.5, "50%", "#111")]),
+                assets.svg_curve([("s", [(0, 0), (1, 1)], "#111")])):
+        assert out.startswith('<div class="tscroll" tabindex="0" role="region"')
+        assert 'style="min-width:' in out

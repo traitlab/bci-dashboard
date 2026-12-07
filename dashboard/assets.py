@@ -363,6 +363,12 @@ def _axis_num(value: float) -> str:
     return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
+def _chart_box(svg, name):
+    """Charts keep their drawn width on a phone and scroll inside the box, so their text stays legible."""
+    return ('<div class="tscroll" tabindex="0" role="region" '
+            f'aria-label="Chart: {esc(name)}">{svg}</div>')
+
+
 def svg_hbar(rows, *, title=""):
     """Horizontal bars. ``rows`` = [(label, frac, right_text, color)].
     ``right_w`` grows to fit the longest value label rather than truncating
@@ -376,7 +382,7 @@ def svg_hbar(rows, *, title=""):
     width = label_w + bar_w + right_w
     height = top + len(rows) * row_h + 26
     out = [f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
-           f'role="img" aria-label="{esc(title or "bar chart")}">']
+           f'style="min-width:{width}px" role="img" aria-label="{esc(title or "bar chart")}">']
     if title:
         out.append(f'<text x="{label_w}" y="16" font-size="12" fill="#616161">'
                    f'{esc(title)}</text>')
@@ -404,7 +410,7 @@ def svg_hbar(rows, *, title=""):
                    f'<text x="{x:.1f}" y="{axis_y + 17}" font-size="11" fill="#6d6d6d" '
                    f'text-anchor="middle">{t}%</text>')
     out.append("</svg>")
-    return "\n".join(out)
+    return _chart_box("\n".join(out), title or "bar chart")
 
 
 def svg_curve(series, *, title="", x_title="", y_title="", rules=(), marks=()):
@@ -443,7 +449,7 @@ def svg_curve(series, *, title="", x_title="", y_title="", rules=(), marks=()):
         return pad_t + plot_h * (1.0 - float(y) / y_max)
 
     o = [f'<svg width="{width}" height="{height}" viewBox="0 0 {width} {height}" '
-         f'role="img" aria-label="{esc(title or "line chart")}">']
+         f'style="min-width:{width}px" role="img" aria-label="{esc(title or "line chart")}">']
     if title:
         o.append(f'<text x="{pad_l}" y="16" font-size="12" fill="#616161">'
                  f'{esc(title)}</text>')
@@ -499,4 +505,4 @@ def svg_curve(series, *, title="", x_title="", y_title="", rules=(), marks=()):
                  f'text-anchor="middle" transform="rotate(-90 12 '
                  f'{pad_t + plot_h / 2:.0f})">{esc(y_title)}</text>')
     o.append("</svg>")
-    return "\n".join(o)
+    return _chart_box("\n".join(o), title or "line chart")

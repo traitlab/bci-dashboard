@@ -234,6 +234,8 @@ details.panel:target>summary{background:#e3f2fd}
 /* No room for two columns on a phone; the vendored 640px query stays as it is. */
 @media(max-width:640px){
   .hero,.hero.wide{grid-template-columns:1fr}
+  .controls .showall{min-height:44px}
+  a.src{display:inline-block;padding:11px 0}
 }
 """
 

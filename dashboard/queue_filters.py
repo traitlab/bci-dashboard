@@ -16,7 +16,7 @@ import os
 from collections import Counter
 
 import queues
-from assets import esc, more
+from assets import esc, more, scroll_region
 from catalog_queue import batch_rule
 
 SEND_FILE = "send_batches.csv"
@@ -210,7 +210,7 @@ def send_filters(c):
           'value="1" style="width:5em"></label>'
         + '<span class="count" id="f-count" aria-live="polite"></span>'
         + '<button type="button" id="f-download">Download filtered CSV</button></div>'
-        + '<table><thead><tr><th>mission</th><th class="num">photos chosen</th></tr></thead>'
-          '<tbody id="f-missions"></tbody></table>'
+        + scroll_region('<table><thead><tr><th>mission</th><th class="num">photos chosen</th></tr></thead>'
+                        '<tbody id="f-missions"></tbody></table>', [("mission", False), ("photos chosen", True)])
         + f'<script type="application/json" id="send-data">{blob}</script>'
         + f'<script>{CSV_JS}\n{_JS}</script>')
