@@ -10,8 +10,12 @@ newly labelled in the export are added.
 
 Dominant taxon per photo is by summed box area, the rule that script used.
 Taxon option names carry trailing ALL-CAPS code tokens
-(``Mascagnia divaricata-MAS2DI`` / ``-MASCDI``); one or two are stripped so
-name variants of one species collapse to the same string.
+(``Mascagnia divaricata-MAS2DI`` / ``-MASCDI``). The code names the species,
+not the text before it: with the verified species list on disk
+(``data/bcnm_species_list.csv``, or ``BCI_SPECIES_LIST``) a label takes the
+list's name for its six-letter code, else for its four-letter code. A label
+without a listed code, and every label when the list is absent, keeps its own
+name with the codes stripped.
 
 Rows outside the photo corpus (``splits.csv``) are dropped: the 2026-04-02
 mission's tele photos have no cached prediction and would only pad the
@@ -42,7 +46,9 @@ from __future__ import annotations
 
 import argparse
 import csv
+import functools
 import json
+import os
 import re
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -54,7 +60,40 @@ SPLITS = REPO / "data" / "splits.csv"
 BOXES = REPO / "data" / "export_boxes.csv"
 GT_KEY_PREFIX = "comb_"
 
+SPECIES_LIST = Path(os.environ.get("BCI_SPECIES_LIST") or REPO / "data" / "bcnm_species_list.csv")
+# Names an earlier run stored after stripping the code, and the code the lab's label list gave them.
+RETIRED = {"Quararibea asterolepis": "QUARAS", "Platymiscium pinnatum": "PLA1PI"}
+
 _CODE = re.compile(r"^[A-Z0-9]{2,}$")
+
+
+@functools.lru_cache
+def species_list(path: Path = SPECIES_LIST):
+    """Code -> current name from the verified species list, six-letter codes
+    and four-letter codes apart. Both empty when the list is not on disk."""
+    by6, by4 = {}, {}
+    if path.exists():
+        with open(path, newline="", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r["code_6"]:
+                    by6[r["code_6"]] = r["current_name"]
+                    if r["code_4"]:
+                        by4[r["code_4"]] = r["current_name"]
+    return by6, by4
+
+
+def species_name(label: str, codes=None) -> str:
+    """The species a label names, linked by its code and never by its text.
+
+    ``Quararibea asterolepis-QUARAS-QUA1`` is ``Quararibea stenophylla`` because
+    that is what the list calls QUARAS. The six-letter code decides; the
+    four-letter code is the fallback for a six-letter code the list has retired.
+    """
+    by6, by4 = codes or species_list()
+    bare = strip_codes(label)
+    tokens = str(label).split("-") + [RETIRED.get(bare, "")]
+    return next((by6[t] for t in tokens if t in by6),
+                next((by4[t] for t in tokens if t in by4), bare))
 
 
 def strip_codes(name: str) -> str:
@@ -116,7 +155,7 @@ def export_dominants(ndjson_path: Path):
                         dates[stem] = made
                     for obj in label.get("annotations", {}).get("objects", []):
                         sp = next(
-                            (strip_codes(c["radio_answer"]["name"])
+                            (species_name(c["radio_answer"]["name"])
                              for c in obj.get("classifications", [])
                              if "radio_answer" in c),
                             None,
@@ -347,7 +386,15 @@ def main() -> None:
         corpus = {r["global_key"] for r in csv.DictReader(f)}
 
     with open(args.gt, newline="", encoding="utf-8") as f:
-        base_gt = {r["global_key"]: r["wcvp_canonical_name"] for r in csv.DictReader(f)}
+        kept = {r["global_key"]: r["wcvp_canonical_name"] for r in csv.DictReader(f)}
+    # Rows from earlier runs are read through the list as well: an old name
+    # stays wrong for ever on a photo no later export covers.
+    base_gt = {k: species_name(sp) for k, sp in kept.items()}
+    renamed = Counter((kept[k], sp) for k, sp in base_gt.items() if sp != strip_codes(kept[k]))
+    if not any(species_list()):
+        print(f"NOTE: no species list at {SPECIES_LIST}, labels keep the names they were typed with")
+    for (old, now), n in renamed.most_common():
+        print(f"renamed by species code: {n:4d}  {old} -> {now}")
 
     july, boxes, row_ids, dates = union_exports(args.export)
     write_boxes(boxes, args.boxes_out)
