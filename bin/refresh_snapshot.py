@@ -45,7 +45,9 @@ CATALOG_POOL = "predictions_catalog_2026"
 # The atlas exporter checks encoder provenance against each per-photo cache.
 BUNDLE_EXTRA_GLOBS = ("predictions/cache/*.json", "embeddings_labelled/cache/*.json",
                       "embeddings_queue/cache/*.json", "crownfirst/*.json",
-                      f"{CATALOG_POOL}/input.csv", f"{CATALOG_POOL}/cache/*.json")
+                      f"{CATALOG_POOL}/input.csv", f"{CATALOG_POOL}/cache/*.json",
+                      # optional: with it, gt_from_export.py names labels by species code
+                      "bcnm_species_list.csv")
 CROWNFIRST_EMBEDDINGS = "crownfirst/plantclef2024_tile2x2_max.json"
 PAGES = ("model_health_dashboard.html", "label_queue_dashboard.html")
 # Explicit public artifact membership. Adding a public file requires review here.
