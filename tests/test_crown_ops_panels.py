@@ -31,7 +31,9 @@ HEAD = "group,crowns,queued,n,errors,rate,lo,hi\n"
 
 
 def test_panels_are_registered_and_wait_without_their_file(cp):
-    assert "crown-queue" in cp.page.INTERNAL_PANELS and "crown-changes" in cp.page.INTERNAL_PANELS
+    # the published queue page is the catalog one, so it has to carry them too
+    for panels in (cp.page.INTERNAL_PANELS, cp.page.CATALOG_PANELS):
+        assert "crown-queue" in panels and "crown-changes" in panels
     assert "crown-audit" in cp.page.EXTERNAL_PANELS
     for build, title, waits in ((cp.p_crown_queue, "Crowns to label next", "the queue file from bci-crown-ops"),
                                 (cp.p_crown_audit, "named wrong", "the lab to label a randomly drawn batch"),
