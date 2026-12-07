@@ -28,6 +28,7 @@ PHOTO_PAGES = {
     "embedding-atlas.html": ("atlas-data", ATLAS_HTML, "__ATLAS_DATA__"),
     "crownfirst-atlas.html": ("atlas-data", ATLAS_HTML, "__ATLAS_DATA__"),
 }
+UNREFRESHED_PAGES = ("crown-map.html",)
 REPORT_PAGES = ("model_health_dashboard.html", "label_queue_dashboard.html")
 
 
@@ -102,7 +103,9 @@ def refresh_site(source: Path, output: Path) -> None:
     if missing:
         raise ValueError("Missing recorded reports: " + ", ".join(missing))
     names = [*REPORT_PAGES, *(name for name in PHOTO_PAGES if (source / name).is_file())]
-    available = set(names) | {"index.html", "about.html"}
+    # The crown map is built elsewhere and only copied, so it joins the nav when the site holds it.
+    available = set(names) | {"index.html", "about.html"} | {
+        name for name in UNREFRESHED_PAGES if (source / name).is_file()}
     catalogue = None
     catalogue_source = None
     if "explorer.html" in names:
