@@ -28,6 +28,7 @@ from types import SimpleNamespace
 import labelbox as lb
 import rounds
 import settings
+from gt_from_export import species_name
 
 REPO = Path(__file__).resolve().parents[1]
 GT_CSV = REPO / "data" / "gt_dominant_taxon.csv"
@@ -85,9 +86,9 @@ def extract_dominant_species(label_data: dict) -> str | None:
             if clf.get("name") != TAXON_RADIO_NAME:
                 continue
             answer = clf.get("radio_answer", {})
-            species_name = answer.get("name", "").strip()
-            if species_name:
-                species_counts[species_name] += 1
+            name = answer.get("name", "").strip()
+            if name:
+                species_counts[species_name(name)] += 1
 
     if not species_counts:
         return None
