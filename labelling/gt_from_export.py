@@ -62,7 +62,8 @@ GT_KEY_PREFIX = "comb_"
 
 SPECIES_LIST = Path(os.environ.get("BCI_SPECIES_LIST") or REPO / "data" / "bcnm_species_list.csv")
 # Names an earlier run stored after stripping the code, and the code the lab's label list gave them.
-RETIRED = {"Quararibea asterolepis": "QUARAS", "Platymiscium pinnatum": "PLA1PI"}
+RETIRED = {"Quararibea asterolepis": "QUARAS", "Platymiscium pinnatum": "PLA1PI",
+           "Virola nobilis": "VIROSU", "Pochota quinata": "POCHQU"}
 
 _CODE = re.compile(r"^[A-Z0-9]{2,}$")
 
