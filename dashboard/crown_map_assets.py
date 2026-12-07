@@ -48,12 +48,15 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 .control .check{display:flex;justify-content:flex-start;align-items:center;gap:8px;margin:8px 0 0;font-size:13px;font-weight:400;color:var(--ink);cursor:pointer}.control .check[hidden]{display:none}.check input{width:16px;height:16px;margin:0;accent-color:var(--green)}
 #empty{padding:24px;max-width:560px}#signin{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}#signin label{flex-basis:100%;font-weight:600}#signin input{flex:1 1 100%;min-width:200px;padding:6px 8px;border:1px solid var(--slate);font-size:16px;color:var(--ink);background:var(--paper)}#signin button,#denied button{min-height:44px;padding:6px 14px;font-size:14px;cursor:pointer;border-radius:var(--radius);text-decoration:none;flex:none}
 #ask{border:1px solid var(--green);background:var(--green);color:#fff;font-weight:600}
-#idp{display:inline-flex;align-items:center;gap:10px;border:1px solid #747775;background:#fff;color:#1f1f1f;font-weight:500}
+#idp{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #747775;background:#fff;color:#1f1f1f;font-weight:500}
 #link{border:1px solid var(--green);background:var(--paper);color:var(--green)}
 #ask:hover{filter:brightness(1.12)}#idp:hover{background:#f2f2f2}
 #link:hover,#other:hover{background:var(--pale)}
 #denied{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #denied[hidden],#who[hidden],#idp[hidden],#signin[hidden]{display:none}
+#review{position:absolute;left:10px;top:56px;z-index:1;max-width:min(420px,calc(100% - 70px));max-height:calc(100% - 110px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--slate);border-radius:var(--radius);padding:12px 16px;box-shadow:0 4px 16px rgba(33,62,51,.22);font-size:14px}
+#review h2{font-size:15px;margin:0 0 8px}#review p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;color:var(--ink);overflow-wrap:anywhere}#review button{min-height:44px;padding:4px 14px;border:1px solid var(--green);border-radius:var(--radius);background:var(--paper);color:var(--green);cursor:pointer}#review button:hover{background:var(--pale)}#review button:focus-visible,#acct button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}#review button:disabled{opacity:.6;cursor:default}
+#acct{position:absolute;left:10px;top:10px;z-index:1;display:flex;align-items:center;gap:8px;margin:0;padding:2px 2px 2px 10px;max-width:calc(100% - 70px);background:var(--paper);color:var(--slate);border:1px solid var(--line);border-radius:var(--radius);font-size:13px}#acct[hidden]{display:none}#acct span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#acct button{flex:none;min-height:32px;padding:2px 10px;border:0;border-radius:var(--radius);background:none;color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#acct button:hover{background:var(--pale)}
 #other{border:0;background:none;color:var(--green);text-decoration:underline;text-underline-offset:3px}
 #empty button:disabled{opacity:.6;cursor:default}
 #said{margin-top:16px}#said:empty,#hint:empty{display:none}
@@ -61,11 +64,11 @@ button.tv{min-height:0;cursor:pointer}button.tv:hover{text-decoration:underline;
 .tip{pointer-events:none}.tip .maplibregl-popup-content{padding:3px 8px;font-size:13px;font-style:italic;box-shadow:0 2px 8px rgba(33,62,51,.22)}
 .pop h2{font-size:15px;margin:0 20px 2px 0;font-style:italic}.pop p{margin:0 0 8px;font-size:12px;color:var(--slate)}.pop table{width:100%;border-collapse:collapse;font-size:13px}.pop td{padding:2px 0}.pop td+td{width:64px;padding-left:8px}.pop td:last-child{width:36px;text-align:right;font-variant-numeric:tabular-nums}.pop td i{display:block;height:6px;border-radius:3px;background:var(--green);min-width:1px}.pop tr+tr td i{background:#9ebca8}.pop tr.me td{font-weight:650}.pop button{margin:8px 0 0 -6px}
 @media(prefers-reduced-motion:reduce){.tw svg{transition:none}}
-@media(pointer:coarse){.tw{flex-basis:44px;height:44px}.tl,.top button,.sprow button,.pop button,.legend-head button{min-height:44px}.maplibregl-popup-close-button{width:44px;height:44px}}
-@media(max-width:760px){#grip{display:none}body{height:auto}#main-content{grid-template-columns:1fr;grid-template-rows:minmax(360px,60vh) auto}aside{overflow:visible;border-left:0;border-top:1px solid var(--line)}}
+@media(pointer:coarse){#acct button{min-height:44px}.tw{flex-basis:44px;height:44px}.tl,.top button,.sprow button,.pop button,.legend-head button{min-height:44px}.maplibregl-popup-close-button{width:44px;height:44px}}
+@media(max-width:760px){#grip{display:none}#signin button{flex:1 1 100%}body{height:auto}#main-content{grid-template-columns:1fr;grid-template-rows:minmax(360px,60vh) auto}aside{overflow:visible;border-left:0;border-top:1px solid var(--line)}}
 </style></head>
 <body>__SITE_NAV__
-<main id="main-content" tabindex="-1"><div id="mapwrap"><div id="map"></div><div id="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side panel" aria-valuemin="260" aria-valuemax="640" aria-valuenow="396"></div><p id="notice" role="status">Loading crowns</p><p id="say" role="status"></p></div>
+<main id="main-content" tabindex="-1"><div id="mapwrap"><div id="map"></div><div id="grip" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the side panel" aria-valuemin="260" aria-valuemax="640" aria-valuenow="396"></div><p id="notice" role="status">Loading crowns</p><p id="acct" hidden><span></span><button type="button">Sign out</button></p><p id="say" role="status"></p></div>
 <aside><h1>Crown map</h1><p id="lede" class="lede" hidden></p><div class="control" id="vers" hidden><label for="ver">Version</label><select id="ver"></select><small id="vbuilt" hidden></small></div><p id="vone" hidden>This link opens one map only. There are no other versions to choose from.</p><p id="vold" role="status" hidden>You are viewing an older version. <button type="button" id="vlatest" class="help">Back to latest</button></p><p id="vabout" hidden></p><p class="why">Each shape is one tree crown, coloured by the family of the classifier's first species prediction. Fainter means less sure. Click a crown for its five predictions.</p><button type="button" id="help" class="help" aria-pressed="true">Show explanations</button>
 <div class="control"><label for="minp">Hide predictions below <output id="minpv" for="minp">0%</output></label><div id="dist" class="dist" hidden></div><input type="range" id="minp" min="0" max="1" step="0.1" value="0"><small id="distnote">Confidence is the classifier's own score for its top prediction. Bars: crowns in each 10% step.</small><small id="minacc"></small></div>
 <div class="control"><label for="sp">Show only one species</label><div class="sprow"><input id="sp" list="splist" aria-describedby="spnote" placeholder="Type a name" autocomplete="off" spellcheck="false"><button id="spclear" type="button" hidden>Show all</button></div><datalist id="splist"></datalist><label id="widerow" class="check" hidden><input type="checkbox" id="wide"> Also where it is a lower-ranked prediction</label><small id="spnote" role="status"></small></div>
@@ -144,12 +147,19 @@ const session=async(code,email,kept,back,sid)=>{if(back){const r=await post(ID+'
  if(code){const r=await post(ID+'signInWithEmailLink?key='+KEY,{oobCode:code,email});return[r.idToken,r.refreshToken];}
  const r=await call('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:kept})});return[r.id_token,r.refresh_token];};
 const who=t=>JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;
+const DB='projects/bci-dashboard-48345/databases/(default)/documents';
+const commit=(t,writes)=>fetch('https://firestore.googleapis.com/v1/'+DB+':commit',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes})});
 // a new document stamped with the server's clock: visits/ gets one per opened map, requests/ one per address asking for access
-const add=(t,id)=>{const db='projects/bci-dashboard-48345/databases/(default)/documents';
- return fetch('https://firestore.googleapis.com/v1/'+db+':commit',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes:[{update:{name:db+'/'+id,fields:{email:{stringValue:who(t)}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]})});};
+const create=(id,fields)=>({update:{name:DB+'/'+id,fields},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]});
+const add=(t,id)=>commit(t,[create(id,{email:{stringValue:who(t)}})]);
+// only the admin may list requests/ and write members/ (Firestore rules): approving adds the member and closes the request in one commit, and the new member is emailed by the accessGranted function
+const pending=async t=>((await call('https://firestore.googleapis.com/v1/'+DB+'/requests?pageSize=300',{headers:{Authorization:'Bearer '+t}})).documents||[]).map(d=>d.name.split('/').pop());
+const decide=(t,email,yes)=>commit(t,[...(yes?[create('members/'+email,{source:{stringValue:'request'}})]:[]),{delete:DB+'/requests/'+email}]);
+// signing out drops the kept session and leaves the typed address, so the form is filled in again
+const leave=()=>{try{delete localStorage.signin;}catch{}};
 // a failed visit write never blocks the map
 const seen=t=>{try{add(t,'visits/'+crypto.randomUUID()).catch(()=>{});}catch{}};
-const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{data:f.data.stringValue,img:f.img?f.img.stringValue:null};};
+const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{data:f.data.stringValue,img:f.img?f.img.stringValue:null,t};};
 // signin:end
 // the links of a signed-in reader, null when nobody is signed in, or the words to show with the sign-in box
 async function member(){const q=new URLSearchParams(location.search),code=q.get('oobCode'),h=new URLSearchParams(location.hash.slice(1)),back=q.has('state')||h.has('state')?location.href:null;let kept=null,email=null,sid=null;try{kept=localStorage.signin;email=localStorage.signinEmail;sid=localStorage.signinIdp;}catch{}
@@ -160,12 +170,21 @@ async function member(){const q=new URLSearchParams(location.search),code=q.get(
  let t;try{[t,kept]=await session(code,email,kept,back,sid);try{localStorage.signin=kept;}catch{}}
  catch(e){if(e!==400)return'The sign-in did not go through. Load the page again.';try{delete localStorage.signin;}catch{}return'That sign-in has expired, or its link was already used. Ask for a new link.';}
  try{return await links(t);}catch(e){if(e!==403)return'The map did not open. Load the page again.';let w='';try{w=who(t);}catch{}return{say:'Signed in as '+w+'. This address is not on the access list.',t};}}
+let reader=null;
 // the source is a map file or an index of versions, so it is only known after the index is fetched: nothing below reads src or archive before go()
 async function resolve(){let u=Q.get('data'),vs;
  const load=async u=>{const r=await fetch(u);if(!r.ok)throw 0;const vs=(await r.json()).versions;if(!Array.isArray(vs)||!vs.length||!vs.every(v=>v&&v.id&&v.label&&v.url))throw 0;return vs;};
- if(!u){const m=await member();if(!m||!m.data)return typeof m==='string'?{say:m}:m||{};u=m.data;img=img||m.img;}
+ if(!u){const m=await member();if(!m||!m.data)return typeof m==='string'?{say:m}:m||{};u=m.data;img=img||m.img;reader=m.t;}
  if(!isIndex(u))return{src:u,set:DEFAULT};vs=await load(u);
  const e=pick(vs,Q.get('v'));return{src:at(e,u),vs,e,set:await scoresFor(e,u,DEFAULT,VERDICTS.length)};}
+// ?review: the admin's list of pending requests; anyone else gets a 403 on the list and sees nothing
+async function review(t){let list;try{list=await pending(t);}catch{return;}
+ const box=document.createElement('aside');box.id='review';box.innerHTML='<h2>Access requests</h2>';$('mapwrap').append(box);
+ if(!list.length){box.append('None pending.');return;}
+ for(const email of list){const row=document.createElement('p'),yes=document.createElement('button'),no=document.createElement('button');
+  row.textContent=email+' ';yes.textContent='Approve';no.textContent='Decline';row.append(yes,no);box.append(row);
+  const act=ok=>{yes.disabled=no.disabled=true;decide(t,email,ok).then(r=>{row.textContent=r.ok?email+(ok?': approved, emailed.':': declined.'):email+': failed ('+r.status+').';});};
+  yes.onclick=()=>act(true);no.onclick=()=>act(false);}}
 resolve().then(go,()=>{$('notice').textContent='The data link did not open. It may be out of date: ask the team for a new link.';});
 function go(R){
 if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The crowns are not published with the site. Sign in to see them, or open a data link from the team.</p><form id="signin"><label for="email">Your email</label><input id="email" type="email" required autocomplete="email" aria-describedby="hint"><button id="idp" formnovalidate><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>Continue with Google</button><button type="button" id="link">Email me a sign-in link</button></form><p id="hint"></p><p id="who">For members of partner institutions and collaborators the team has added. Anyone else can sign in and ask for access. If the Google page shows an error, come back here and use the email link.</p><p id="said" role="status"></p><p id="denied" hidden><button type="button" id="ask">Ask for access</button> <button type="button" id="other">Use another account</button></p></div>';
@@ -174,7 +193,7 @@ if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The
  try{m.value=localStorage.signinEmail||'';}catch{}
  const hint=()=>{$('hint').textContent=addr().endsWith('@umontreal.ca')?'@umontreal.ca addresses do not receive the sign-in email for now. Continue with Google using a @mila.quebec address if you have one, or a Gmail, then ask for access.':'';};m.oninput=hint;hint();
  if(R.t){const a=$('ask');$('denied').hidden=false;f.hidden=$('who').hidden=true;$('hint').textContent='';$('empty').querySelector('p').textContent='The crowns are not published with the site.';
-  a.onclick=()=>{a.disabled=true;add(R.t,'requests/'+who(R.t)).then(r=>{said.textContent=r.ok||r.status===409?'Your request is in. The team will add your address, then load this page again.':'The request could not be sent. Ask the team directly.';},()=>{a.disabled=false;said.textContent='The request could not be sent. Try again.';});};
+  a.onclick=()=>{a.disabled=true;add(R.t,'requests/'+who(R.t)).then(r=>{said.textContent=r.ok||r.status===409?'Your request is in. You will get an email at '+who(R.t)+' once you are added.':'The request could not be sent. Ask the team directly.';},()=>{a.disabled=false;said.textContent='The request could not be sent. Try again.';});};
   $('other').onclick=()=>{try{['signin','signinEmail','signinIdp'].forEach(k=>delete localStorage[k]);}catch{}location.reload();};}
  // an emailed link opened where the address was not kept: the same field finishes the sign-in, then the page loads again signed in
  if(R.code){$('empty').querySelector('p').textContent='Type your email address again to finish signing in.';$('idp').hidden=$('who').hidden=true;b.textContent='Finish signing in';}
@@ -185,6 +204,7 @@ if(!R.src){$('main-content').innerHTML='<div id="empty"><h1>Crown map</h1><p>The
   said.textContent='Sending';
   mail(a,location.origin+location.pathname).then(()=>{b.disabled=false;b.textContent='Send again';said.textContent='Check the inbox of '+a+', and its junk folder, for a sign-in message. Open its link in this browser.';},()=>{b.disabled=false;said.textContent='The email could not be sent. Try again later, or ask the team for a data link.';});};}
 else{
+if(reader){if(location.search.includes('review'))review(reader);const a=$('acct');a.querySelector('span').textContent=who(reader);a.hidden=false;a.querySelector('button').onclick=()=>{leave();location.reload();};}
 const src=R.src,SET=R.set;own=!!SET;read();
 // a version without scores gets its own text instead; the method text describes the embedded model only
 document.querySelectorAll("[data-own]").forEach(e=>e.hidden=!own||(SET!==DEFAULT&&e.matches('.method:not(.scores)')));
