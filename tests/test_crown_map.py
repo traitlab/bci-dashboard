@@ -230,3 +230,22 @@ def test_google_answers_after_the_hash_and_the_page_signs_in_with_it_then_drops_
     data, replaced, first = json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout)
     assert data == "d" and replaced == "/m.html"
     assert json.loads(first) == {"requestUri": "https://x.test/m.html#id_token=x&state=s", "sessionId": "sid", "returnSecureToken": True}
+
+
+@pytestmark_node
+def test_a_typed_address_goes_to_google_as_the_hint_and_without_one_google_lists_the_accounts():
+    script = (TEMPLATE.split("// signin:begin\n")[1].split("// signin:end")[0]
+              + "\nconst localStorage={},location={origin:'https://x.test',pathname:'/m.html',assign:()=>{}},sent=[];"
+              "const fetch=async(u,o)=>{sent.push(JSON.parse(o.body).customParameter);return{ok:true,json:async()=>({sessionId:'sid',authUri:'https://g.test'})};};"
+              "(async()=>{await away('google.com','a@mila.quebec');await away('google.com','');console.log(JSON.stringify([sent,localStorage.signinIdp]));})();")
+    sent, sid = json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout)
+    assert sent == [{"login_hint": "a@mila.quebec"}, {"prompt": "select_account"}] and sid == "sid"
+
+
+@pytestmark_node
+def test_an_emailed_link_opened_without_a_kept_address_waits_for_the_address_and_spends_nothing():
+    member = TEMPLATE[TEMPLATE.index("async function member()"):TEMPLATE.index("// the source is a map file")]
+    script = (TEMPLATE.split("// signin:begin\n")[1].split("// signin:end")[0] + member
+              + "\nlet calls=0;const localStorage={},history={replaceState:()=>{}},location={search:'?oobCode=c',pathname:'/m.html',hash:'',href:'https://x.test/m.html?oobCode=c'};"
+              "const fetch=async()=>{calls++;};member().then(m=>console.log(JSON.stringify([m,calls])));")
+    assert json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout) == [{"code": "c"}, 0]
