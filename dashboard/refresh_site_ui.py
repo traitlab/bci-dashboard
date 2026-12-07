@@ -20,7 +20,7 @@ from embedding_atlas_assets import HTML as ATLAS_HTML
 from explorer_assets import HTML as EXPLORER_HTML
 from page import scoped_photo_page
 from site_navigation import CSS as SITE_CSS, FAVICON
-from site_navigation import navigation
+from site_navigation import navigation, recorded_stamp
 from style import CSS as REPORT_CSS
 
 PHOTO_PAGES = {
@@ -28,6 +28,7 @@ PHOTO_PAGES = {
     "embedding-atlas.html": ("atlas-data", ATLAS_HTML, "__ATLAS_DATA__"),
     "crownfirst-atlas.html": ("atlas-data", ATLAS_HTML, "__ATLAS_DATA__"),
 }
+UNREFRESHED_PAGES = ("crown-map.html",)
 REPORT_PAGES = ("model_health_dashboard.html", "label_queue_dashboard.html")
 
 
@@ -59,7 +60,7 @@ def refresh_page(
             raise ValueError(f"{name}: atlas requires at least one positioned photo; recorded pages retained")
         template = scoped_photo_page(template, scope_dir, available)
         return (template.replace("__SITE_CSS__", SITE_CSS)
-                .replace("__SITE_NAV__", navigation(name, available=available))
+                .replace("__SITE_NAV__", navigation(name, available=available, stamp=recorded_stamp(original)))
                 .replace(placeholder, recorded_payload))
     if name not in REPORT_PAGES:
         raise ValueError(f"Unsupported dashboard page: {name}")
@@ -68,7 +69,8 @@ def refresh_page(
     updated, replaced = re.subn(
         r'<body\b[^>]*>.*?(<main\b)',
         lambda match: ('<body data-workspace="reports">'
-                       + navigation(name, available=available) + match.group(1)),
+                       + navigation(name, available=available, stamp=recorded_stamp(original))
+                       + match.group(1)),
         original, count=1, flags=re.DOTALL,
     )
     if replaced != 1:
@@ -101,7 +103,9 @@ def refresh_site(source: Path, output: Path) -> None:
     if missing:
         raise ValueError("Missing recorded reports: " + ", ".join(missing))
     names = [*REPORT_PAGES, *(name for name in PHOTO_PAGES if (source / name).is_file())]
-    available = set(names) | {"index.html", "about.html"}
+    # The crown map is built elsewhere and only copied, so it joins the nav when the site holds it.
+    available = set(names) | {"index.html", "about.html"} | {
+        name for name in UNREFRESHED_PAGES if (source / name).is_file()}
     catalogue = None
     catalogue_source = None
     if "explorer.html" in names:

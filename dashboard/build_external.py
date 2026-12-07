@@ -89,7 +89,7 @@ def build(h, *, generated, verify_dir, fallback_tag, available_pages=None):
     P.append(pg.footer(c))
 
     return pg.document(TITLE, "\n".join(P), current=OUT_NAME,
-                       available=c.available_pages), c.checks
+                       available=c.available_pages, merged=c.snap_date), c.checks
 
 
 def main() -> None:

@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from core import REFERENCE_SWITCHED_ON, plantnet_version_words
 from queues import PREDICTED_LIANA, PUSHED_DOWN, TREES_ONLY_SINCE
-from site_navigation import CSS as NAVIGATION_CSS, FAVICON, navigation
+from site_navigation import CSS as NAVIGATION_CSS, FAVICON, navigation, recorded_stamp
 
 # A tile is (file, title, purpose, fragment, figure). The registry holds the
 # first four; the figure is read off the linked page when the index is built.
@@ -308,11 +308,12 @@ def build(build_dir: str, tables: str = "") -> str:
     ``tables`` (the run's tables, where the private frames.csv is), else build_dir."""
     present = available_names(build_dir)
     browse = [p for p in OPTIONAL_PAGES if p[0] == "explorer.html" and p[0] in present]
-    tiles = []
+    tiles, recorded = [], []
     for name, title, purpose, fragment in browse + PAGES:
         with open(os.path.join(build_dir, name), encoding="utf-8") as fh:
             text = fh.read()
         tiles.append((name, title, purpose, fragment, build_figure(text), build_stamp(text)))
+        recorded.append(recorded_stamp(text))
 
     # Pages refreshed together carry one stamp, shown once under the grid.
     stamps = {tile[5] for tile in tiles if tile[5]}
@@ -330,7 +331,7 @@ def build(build_dir: str, tables: str = "") -> str:
                    for name, title, _, fragment in OPTIONAL_PAGES
                    if name == "embedding-atlas.html" and name in present)
     head = _head("Panama canopy photos and labelling",
-                 "Drone photos of the Panama canopy with Pl@ntNet predictions and recorded labels: browse photos, choose the next labelling batch, check model health.", "index.html", present)
+                 "Drone photos of the Panama canopy with Pl@ntNet predictions and recorded labels: browse photos, choose the next labelling batch, check model health.", "index.html", present, min(filter(None, recorded), default=""))
     main = ('<main id="main-content" tabindex="-1"><h1>Panama canopy</h1>'
             + '<p class="intro">Panama canopy drone photos and Pl@ntNet predictions, for the project leads and the labelling coordinator. '
               'Annotators label in Labelbox, where the predictions are hidden; the site does not yet suggest where to fly. '
@@ -354,14 +355,14 @@ def _scope_html(breakdown: str, present) -> str:
 
 
 def build_about(available, scope: str = "") -> str:
-    """What each page is for, the caveats, and a glossary. Carries no data."""
+    """What each page is for, the caveats, and a glossary. Carries no data, so states no data date."""
     pages = "".join(
         f'<li><a href="{name}{fragment}">{html.escape(title)}</a>. {html.escape(purpose)}</li>'
         for name, title, purpose, fragment in [*OPTIONAL_PAGES, *PAGES] if name in available)
     experiment = (f'<h2>Experimental matching</h2><p>Pl@ntNet against the recorded PlantCLEF experiment '
                   f'on the same photos: <a href="{EXPERIMENT}#view=models">Compare models (experimental)</a>.</p>'
                   if EXPERIMENT in available else "")
-    return (_head("About Panama canopy", "What each page of the Panama canopy site is for, how to read its numbers, and a glossary.", "about.html", available)
+    return (_head("About Panama canopy", "What each page of the Panama canopy site is for, how to read its numbers, and a glossary.", "about.html", available, "")
             + '<main id="main-content" tabindex="-1" class="about"><h1>About</h1>'
             + '<h2 id="audience">Who this is for</h2>' + AUDIENCE
             + '<h2>What each page is for</h2><ul>' + pages + '</ul>'
@@ -377,12 +378,12 @@ def build_about(available, scope: str = "") -> str:
             + "</main></body></html>\n")
 
 
-def _head(title: str, description: str, current: str, available) -> str:
+def _head(title: str, description: str, current: str, available, stamp=None) -> str:
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta name="description" content="{description}">'
             f'<title>{title}</title>{FAVICON}<style>{STYLE}{NAVIGATION_CSS}</style></head>'
-            f'<body data-workspace="home">' + navigation(current, available=available))
+            f'<body data-workspace="home">' + navigation(current, available=available, stamp=stamp))
 
 
 def main() -> None:
