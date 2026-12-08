@@ -1,6 +1,8 @@
 """Sign-in shared by the crown map and the tree map: its styles, and its script for one Firestore document under private/."""
 
-CSS = r'''#empty{padding:24px;max-width:560px}#signin{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}#signin label{flex-basis:100%;font-weight:600}#signin input{flex:1 1 100%;min-width:200px;padding:6px 8px;border:1px solid var(--slate);font-size:16px;color:var(--ink);background:var(--paper)}#signin button,#denied button{min-height:44px;padding:6px 14px;font-size:14px;cursor:pointer;border-radius:var(--radius);text-decoration:none;flex:none}
+CSS = r'''/* the sign-in text starts under the first navigation link */
+#empty{max-width:none;padding:32px calc(max(24px,(100% - 1552px)/2) + 12px)}#empty>*{max-width:560px}#empty p{text-wrap:pretty}
+#signin{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}#signin label{flex-basis:100%;font-weight:600}#signin input{flex:1 1 100%;min-width:200px;padding:6px 8px;border:1px solid var(--slate);font-size:16px;color:var(--ink);background:var(--paper)}#signin button,#denied button{min-height:44px;padding:6px 14px;font-size:14px;cursor:pointer;border-radius:var(--radius);text-decoration:none;flex:none}
 #ask{border:1px solid var(--green);background:var(--green);color:#fff;font-weight:600}
 #idp{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid #747775;background:#fff;color:#1f1f1f;font-weight:500}
 #link{border:1px solid var(--green);background:var(--paper);color:var(--green)}
@@ -11,7 +13,8 @@ CSS = r'''#empty{padding:24px;max-width:560px}#signin{display:flex;flex-wrap:wra
 #other{border:0;background:none;color:var(--green);text-decoration:underline;text-underline-offset:3px}
 #empty button:disabled{opacity:.6;cursor:default}
 #said{margin-top:16px}#said:empty,#hint:empty{display:none}
-@media(max-width:760px){#signin button{flex:1 1 100%}}'''
+@media(max-width:760px){#signin button{flex:1 1 100%}}
+@media(max-width:640px){#empty{padding:24px 20px}}'''
 
 # script(doc) names the document. A page defines links(token) itself, to read the fields of its document, and calls ask(R, ...) when member() gave no reader
 JS = r'''// signin:begin

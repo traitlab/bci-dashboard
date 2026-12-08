@@ -52,7 +52,7 @@ body[data-workspace=reports] .hero .metric .e,body[data-workspace=reports] .hero
 body[data-workspace=reports] .hero .metric .e{text-transform:none;letter-spacing:0;font-size:.82rem}
 body[data-workspace=reports] details.panel>summary{color:var(--green)}
 body[data-workspace=reports] .hero .metric,body[data-workspace=reports] details.panel{box-shadow:none;border-color:var(--line);border-radius:var(--radius)}
-@media(max-width:640px){:root{font-size:17.5px}.site-shell{padding:12px 12px 0}.site-nav{gap:0 2px}.site-nav a:focus-visible{outline-offset:-3px}.site-nav a{font-size:14px;padding:8px;min-height:44px}summary{padding:12px 0}td a{display:inline-block;padding:12px 0}input[type=number]{min-height:44px}body>header{padding:20px 14px 0}body h1,body[data-workspace]>header h1{font-size:23px}body[data-workspace=reports] main{padding:22px 14px 40px}}
+@media(max-width:640px){:root{font-size:17.5px}.site-shell{padding:12px 12px 0}.site-nav{gap:0 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.site-nav::-webkit-scrollbar{display:none}.site-nav a:focus-visible{outline-offset:-3px}.site-nav a{font-size:14px;padding:8px;min-height:44px}summary{padding:12px 0}td a{display:inline-block;padding:12px 0}input[type=number]{min-height:44px}body>header{padding:20px 14px 0}body h1,body[data-workspace]>header h1{font-size:23px}body[data-workspace=reports] main{padding:22px 14px 40px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{body{background:#fff;color:#000}.site-shell,.site-skip{display:none}
 body[data-workspace=reports] main{padding:0;max-width:none}}
@@ -118,4 +118,7 @@ def navigation(current, *, available=None, stamp=None):
             '<div class="site-shell" role="region" aria-label="Site">'
             '<nav class="site-nav" aria-label="Dashboard pages"' + photo_pages + '>'
             + "".join(links) + '</nav>'
-            + (f'<p class="site-stamp">{escape(stamp)}</p>' if stamp else '') + '</div>')
+            + (f'<p class="site-stamp">{escape(stamp)}</p>' if stamp else '') + '</div>'
+            # on a phone the links scroll sideways: open with the current page in view
+            + '<script>(function(){var n=document.querySelector(".site-nav"),a=n&&n.querySelector("[aria-current]");'
+            'if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})()</script>')
