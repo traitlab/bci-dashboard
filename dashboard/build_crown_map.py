@@ -172,7 +172,9 @@ REDIRECT = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Tree m
 <script>
 // old hash keys to the tree map's: view is the map place, v the version (a run), min the score, only the species; any, img and data are dropped
 const KEYS={view:'map',v:'run',min:'score',only:'species',by:'by'};
-const hash=location.hash.slice(1).split('&').flatMap(p=>{const i=p.indexOf('='),k=KEYS[p.slice(0,i)];return i>0&&k?[k+p.slice(i)]:[];}).join('&');
+// the one crown version id that is not also a tree map run id
+const RUNS={'20260611':'june-model-mosaic-5'};
+const hash=location.hash.slice(1).split('&').flatMap(p=>{const i=p.indexOf('='),k=KEYS[p.slice(0,i)],v=p.slice(i+1);return i>0&&k?[k+'='+(k==='run'?RUNS[v]||v:v)]:[];}).join('&');
 location.replace('tree-map.html'+location.search+(hash?'#'+hash:''));
 </script></html>
 """
