@@ -128,7 +128,7 @@ def batch_rule(cat) -> str:
     head = (("Only predicted trees go to the botanists: " if sent == ("tree",) else
              "Each growth form goes in its own batches: ") + ", then ".join(piles) + ". A photo "
             f"is liana when lianas hold at least {packer().LIANA_SHARE:.0%} of the score of "
-            "its top 5 Pl@ntNet answers or its first guess is a liana, a model guess, not a "
+            "its top 5 Pl@ntNet answers or its first prediction is a liana, a model prediction, not a "
             "label; every other photo, shrubs and unknowns too, is tree. "
             + ("Liana photos stay in the queue file without a batch, except on priority "
                "missions. " if "liana" not in sent else "")) if piles else ""

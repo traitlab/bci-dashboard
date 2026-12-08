@@ -265,7 +265,7 @@ def scope_breakdown(build_dir: str) -> str:
                              "labels, so they wait until Pl@ntNet's model changes. The current model is from "
                              f"{plantnet_version_words()}")),
             ("liana", (f"predicted liana, which are not sent: since {TREES_ONLY_SINCE} only predicted trees go out, "
-                       "and the liana call is a Pl@ntNet guess"))) if o[k]]
+                       "and the liana call is a Pl@ntNet prediction"))) if o[k]]
         if kept:
             items.append((f"{_a('send_first_queue.csv', format(o['pushed_down'] + o['liana'], ','))} in no batch", kept))
         if o["no_species"]:

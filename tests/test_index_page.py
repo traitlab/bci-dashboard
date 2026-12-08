@@ -287,7 +287,7 @@ def outgoing(apart=""):
         'confident and the species has enough labels, so they wait until Pl@ntNet\'s model changes. The current '
         'model is from 20 March 2026 (release 7.5)</li>'
         '<li>2 predicted liana, which are not sent: since 2026-10-29 only predicted trees go out, and the liana '
-        'call is a Pl@ntNet guess</li></ul></li>'
+        'call is a Pl@ntNet prediction</li></ul></li>'
         '<li>2 left out: the Pl@ntNet answer names no species</li></ul>')
 
 
