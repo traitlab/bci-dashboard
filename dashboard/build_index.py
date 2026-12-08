@@ -265,7 +265,7 @@ def scope_breakdown(build_dir: str) -> str:
                              "labels, so they wait until Pl@ntNet's model changes. The current model is from "
                              f"{plantnet_version_words()}")),
             ("liana", (f"predicted liana, which are not sent: since {TREES_ONLY_SINCE} only predicted trees go out, "
-                       "and the liana call is a Pl@ntNet guess"))) if o[k]]
+                       "and the liana call is a Pl@ntNet prediction"))) if o[k]]
         if kept:
             items.append((f"{_a('send_first_queue.csv', format(o['pushed_down'] + o['liana'], ','))} in no batch", kept))
         if o["no_species"]:
@@ -298,9 +298,9 @@ def scope_byline(build_dir: str, present) -> str:
 
 
 def available_names(build_dir: str) -> set:
-    """Pages the index may link: registry files present, plus index, About and the crown map, which lives in docs/ and is never built."""
+    """Pages the index may link: registry files present, plus index, About and the crown and tree maps, which live in docs/ and is never built."""
     names = {page[0] for page in [*PAGES, *OPTIONAL_PAGES]} | {EXPERIMENT}
-    return {n for n in names if os.path.isfile(os.path.join(build_dir, n))} | {"index.html", "about.html", "crown-map.html"}
+    return {n for n in names if os.path.isfile(os.path.join(build_dir, n))} | {"index.html", "about.html", "crown-map.html", "tree-map.html"}
 
 
 def build(build_dir: str, tables: str = "") -> str:

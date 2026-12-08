@@ -20,7 +20,7 @@ from queue_panels import DISPATCH, QL, SEND_PREVIEW, readout_block
 # the first two names, not the first score alone.
 MARGIN_RULE = ("A usually-right species, two names close",
                (f"Right at least {pctf(hc.RELIABLE_MIN_TOP1, 0)} of the time overall, but "
-                f"the first guess leads the second by less than {hc.LOW_CONF:.2f} here"))
+                f"the first prediction leads the second by less than {hc.LOW_CONF:.2f} here"))
 LEFT_OUT = {"no_answer": "got an answer with no species",
             "no_prediction": "have no cached Pl@ntNet answer",
             "already_sent": "are already in a round ledger",

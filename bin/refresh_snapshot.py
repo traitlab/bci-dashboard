@@ -75,6 +75,7 @@ PUBLIC_FILES = frozenset(
         "send_batches.csv",
         "send_first_queue.csv",
         "support_buckets.csv",
+        "tree-map.html",
     )
 )
 MAX_BUNDLE_BYTES = 2 * 1024**3
@@ -529,7 +530,7 @@ def refresh(
         shutil.copytree(repo / "docs", published)
         # The explorer and embedding atlas are rebuilt from this run's vectors.
         # The crownfirst atlas needs an external experiment file, so it is copied.
-        # The crown map holds no data and is published from docs/ as built.
+        # The crown map and tree map hold no data and are published from docs/ as built.
         names = ["crownfirst-atlas.html"]
         try:
             build_atlas_pages(repo, data, stage, rendered, tables, env=env)
@@ -559,10 +560,11 @@ def refresh(
                     ),
                     encoding="utf-8",
                 )
-        # The two dashboards link only pages that sit beside them, so the crown map
-        # must be there before they are built.
-        if (published / "crown-map.html").is_file():
-            shutil.copy2(published / "crown-map.html", rendered / "crown-map.html")
+        # The two dashboards link only pages that sit beside them, so the crown and tree
+        # maps must be there before they are built.
+        for name in ("crown-map.html", "tree-map.html"):
+            if (published / name).is_file():
+                shutil.copy2(published / name, rendered / name)
         for script, name in zip(("build_external.py", "build_internal.py"), PAGES):
             run(
                 repo,

@@ -11,6 +11,7 @@ LINKS = (
     ("embedding-atlas.html#view=locations", "Drone map"),
     ("embedding-atlas.html#view=photos", "Similar photos"),
     ("crown-map.html", "Crown map"),
+    ("tree-map.html", "Tree map"),
     ("model_health_dashboard.html", "Model health"),
     ("label_queue_dashboard.html", "Labelling queue"),
     ("about.html", "About"),
@@ -59,8 +60,8 @@ body[data-workspace=reports] main{padding:0;max-width:none}}
 
 
 DATE = r"\d{4}-\d{2}-\d{2}"
-# The crown map shows data that arrives after sign-in, so no date can be stated for it.
-UNDATED = ("crown-map.html",)
+# The crown map and the tree map show data that arrives after sign-in, so no date can be stated for them.
+UNDATED = ("crown-map.html", "tree-map.html")
 
 
 def data_stamp(merged):

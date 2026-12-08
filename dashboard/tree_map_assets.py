@@ -1,0 +1,37 @@
+"""Tree map template. The page holds no tree data: the link to the map is read after sign-in, and the map runs in a frame."""
+
+HTML = r'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tree map</title>__FAVICON__
+<style>__SITE_CSS__
+__SIGNIN_CSS__
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#main-content{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+#frame{flex:1;min-height:0;width:100%;border:0;display:block}#frame:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+#notice{position:absolute;top:16px;left:16px;z-index:1;margin:0;padding:8px 14px;max-width:calc(100% - 32px);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}#notice[hidden]{display:none}
+#acct{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;padding:0 12px;min-height:36px;background:var(--paper);border-bottom:1px solid var(--line);color:var(--slate);font-size:13px}#acct[hidden]{display:none}
+#acct span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acct button{flex:none;min-height:32px;padding:2px 10px;border:0;border-radius:var(--radius);background:none;color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#acct button:hover{background:var(--pale)}
+@media(pointer:coarse){#acct button{min-height:44px}}
+/* the sign-in text starts under the first navigation link */
+#empty{max-width:none;padding:32px calc(max(24px,(100% - 1552px)/2) + 12px)}#empty>*{max-width:560px}
+@media(max-width:640px){#empty{padding:24px}}
+</style></head>
+<body>__SITE_NAV__
+<p id="acct" hidden><span></span><button type="button">Sign out</button></p>
+<main id="main-content" tabindex="-1"><p id="notice" role="status">Loading the tree map</p></main>
+<script>
+'use strict';
+__SIGNIN__
+const $=id=>document.getElementById(id),say=t=>{$('notice').textContent=t;$('notice').hidden=!t;},GONE='The tree map is not available right now. Ask the team.';
+// the link is the one field of the document; without it the page says so, as it does for a link that is not https
+const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{url:f.url?f.url.stringValue:'',t};};
+function show(R){let o;try{o=new URL(R.url);if(o.protocol!=='https:')throw 0;}catch{return say(GONE);}
+ const a=$('acct');a.querySelector('span').textContent=who(R.t);a.hidden=false;a.querySelector('button').onclick=()=>{leave();location.reload();};
+ // the map reports its view as a hash, so the address of this page is always a link to the same view; only its own origin is heard
+ addEventListener('message',e=>{if(e.origin!==o.origin||!e.data||e.data.type!=='tree-map-hash')return;const h=e.data.hash;history.replaceState(null,'',typeof h==='string'&&h[0]==='#'?h:location.pathname);});
+ const f=document.createElement('iframe');f.id='frame';f.title='Tree map';f.allow='geolocation; clipboard-write';f.onload=()=>say('');f.onerror=()=>say(GONE);f.src=R.url+location.hash;$('main-content').append(f);}
+member().then(R=>{if(R&&typeof R==='object'&&'url' in R)return R.url?show(R):say(GONE);
+ ask(typeof R==='string'?{say:R}:R||{},'Tree map','Every tree crown on Barro Colorado Island with what each model run and each labeller said about it, in order. The tree data is not public, so sign in to see the map.','The tree data is not public.','');},()=>say(GONE));
+</script></body></html>
+'''
