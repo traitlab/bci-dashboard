@@ -65,15 +65,15 @@ def test_offline_ui_refresh_preserves_evidence_and_optional_page_boundaries(tmp_
     assert (output / "model_health_dashboard.html").read_text().count('class="site-shell"') == 1
 
 
-def test_every_refreshed_page_links_the_crown_map_when_the_site_holds_it(tmp_path):
+def test_every_refreshed_page_links_the_tree_map_when_the_site_holds_it(tmp_path):
     source, output = tmp_path / "recorded", tmp_path / "preview"
     recorded_site(source)
     for name in ("model_health_dashboard.html", "explorer.html"):
-        assert 'href="crown-map.html"' not in (refresh(source, output) and (output / name).read_text())
-    (source / "crown-map.html").write_text("<html>built elsewhere</html>")
+        assert 'href="tree-map.html"' not in (refresh(source, output) and (output / name).read_text())
+    (source / "tree-map.html").write_text("<html>built elsewhere</html>")
     assert refresh(source, output).returncode == 0
     for name in ("model_health_dashboard.html", "label_queue_dashboard.html", "explorer.html", "index.html"):
-        assert 'href="crown-map.html"' in (output / name).read_text(), name
+        assert 'href="tree-map.html"' in (output / name).read_text(), name
 
 
 def test_invalid_payload_stops_before_any_output_is_overwritten(tmp_path):

@@ -18,7 +18,7 @@ def test_the_crown_map_holds_the_taxon_tree_but_no_crowns(tmp_path):
     build_crown_map.build(out)
     page = out.read_text()
     assert "__" not in page.replace("__proto__", "")
-    assert "Fabaceae" in page and 'aria-current="page"' in page
+    assert "Fabaceae" in page
     for private in ("object-arbutus", "Signature", "label_name", "top1_correct"):
         assert private not in page
 
@@ -178,8 +178,9 @@ def test_the_scores_flags_go_together(tmp_path):
     assert done.returncode != 0 and "go together" in done.stderr
 
 
-def test_the_published_page_holds_only_the_default_scores():
-    page = (Path(__file__).parents[1] / "docs" / "crown-map.html").read_text()
+def test_the_built_page_holds_only_the_default_scores(tmp_path):
+    build_crown_map.build(tmp_path / "crown-map.html")
+    page = (tmp_path / "crown-map.html").read_text()
     assert "756 labelled" not in page and '"total":[661,' in page
 
 
@@ -264,3 +265,17 @@ def test_approving_a_request_adds_the_member_and_closes_the_request_in_one_commi
 @pytestmark_node
 def test_signing_out_drops_the_kept_session_and_keeps_the_typed_address():
     assert signin("(globalThis.localStorage={signin:'k',signinEmail:'a@x.test'},leave(),localStorage)") == {"signinEmail": "a@x.test"}
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
+@pytest.mark.parametrize("old, new", [
+    ("#view=17.5/9.15/-79.85&v=2&min=0.4&only=Inga%20alba&by=right&any=1&img=https://x.test/i", "tree-map.html#map=17.5/9.15/-79.85&run=2&score=0.4&species=Inga%20alba&by=right"),
+    ("#data=https://x.test/m.pmtiles&any=1", "tree-map.html"),
+    ("", "tree-map.html"),
+])
+def test_the_crown_map_stub_sends_old_links_to_the_tree_map_keys(tmp_path, old, new):
+    out = tmp_path / "crown-map.html"
+    build_crown_map.build_redirect(out)
+    script = out.read_text().split("<script>")[1].split("</script>")[0]
+    harness = f"let to;const location={{hash:{json.dumps(old)},search:'',replace:u=>to=u}};{script}\nconsole.log(to)"
+    assert subprocess.run([shutil.which("node"), "-e", harness], check=True, capture_output=True, text=True).stdout.strip() == new

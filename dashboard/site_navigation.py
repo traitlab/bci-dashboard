@@ -8,9 +8,7 @@ FAVICON = '''<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3
 LINKS = (
     ("index.html", "Panama canopy"),
     ("explorer.html", "Browse photos"),
-    ("embedding-atlas.html#view=locations", "Drone map"),
     ("embedding-atlas.html#view=photos", "Similar photos"),
-    ("crown-map.html", "Crown map"),
     ("tree-map.html", "Tree map"),
     ("model_health_dashboard.html", "Model health"),
     ("label_queue_dashboard.html", "Labelling queue"),
