@@ -5,17 +5,19 @@ HTML = r'''<!doctype html>
 <title>Tree map</title>__FAVICON__
 <style>__SITE_CSS__
 __SIGNIN_CSS__
-body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+body{display:flex;flex-direction:column;position:relative;height:100vh;height:100dvh}
 #main-content{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 #frame{flex:1;min-height:0;width:100%;border:0;display:block}#frame:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 #notice{position:absolute;top:16px;left:16px;z-index:1;margin:0;padding:8px 14px;max-width:calc(100% - 32px);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius)}#notice[hidden]{display:none}
+.site-shell{padding-top:0}.site-nav{margin:0}.site-nav a{padding-top:0;padding-bottom:0}
 #acct{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:0;padding:0 12px;min-height:36px;background:var(--paper);border-bottom:1px solid var(--line);color:var(--slate);font-size:13px}#acct[hidden]{display:none}
 #acct span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #acct button{flex:none;min-height:32px;padding:2px 10px;border:0;border-radius:var(--radius);background:none;color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#acct button:hover{background:var(--pale)}
 @media(pointer:coarse){#acct button{min-height:44px}}
-/* the sign-in text starts under the first navigation link */
-#empty{max-width:none;padding:32px calc(max(24px,(100% - 1552px)/2) + 12px)}#empty>*{max-width:560px}
-@media(max-width:640px){#empty{padding:24px}}
+/* with room, the account sits at the right end of the navigation row instead of a strip of its own */
+/* 1030px is the width the nine links need, so a long address is cut short and never covers one */
+@media(min-width:1360px){#acct{position:absolute;z-index:2;top:4px;right:max(24px,calc((100% - 1552px)/2));max-width:min(340px,calc(100% - 2*max(24px,(100% - 1552px)/2) - 1030px));min-height:51px;padding:0;border:0}}
+@media(max-width:640px){.site-shell{padding:0 12px}}
 </style></head>
 <body>__SITE_NAV__
 <p id="acct" hidden><span></span><button type="button">Sign out</button></p>

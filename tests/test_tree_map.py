@@ -51,7 +51,7 @@ def test_the_nav_lists_the_tree_map_after_the_crown_map_and_states_no_date():
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
 def test_only_a_message_from_the_map_origin_with_a_hash_moves_the_address(tree_page):
-    script = tree_page.split("<script>")[1].split("</script>")[0]
+    script = tree_page.split("<script>\n'use strict';")[1].split("</script>")[0]
     # run the script with the sign-in answered: the page shows the frame, then three messages arrive
     harness = (
         "const handlers=[],replaced=[],frame={},localStorage={signin:'k'},"
@@ -70,3 +70,9 @@ def test_only_a_message_from_the_map_origin_with_a_hash_moves_the_address(tree_p
     src, title, replaced = json.loads(subprocess.run([NODE, "-e", harness], check=True, capture_output=True, text=True).stdout)
     assert src == "https://maps.test/app/index.html#a=1" and title == "Tree map"
     assert replaced == ["#view=1", "/tree-map.html", "/tree-map.html"]
+
+
+def test_the_header_is_compact_and_the_signin_text_rule_is_the_shared_one(tree_page):
+    assert "flex-wrap:nowrap;overflow-x:auto" in tree_page and "n.scrollLeft=a.offsetLeft" in tree_page
+    assert "position:absolute;z-index:2;top:4px" in tree_page
+    assert tree_page.count("#empty{max-width:none;padding:") == 1 and "#empty p{text-wrap:pretty}" in tree_page
