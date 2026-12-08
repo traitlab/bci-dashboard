@@ -15,6 +15,9 @@ from page import scoped_photo_page
 from taxon_colours import tree_colours
 
 
+COORD_DECIMALS = 5  # about 1 m; keeps photo-points.json under 1 MB
+
+
 def validate_comparison(atlas, comparison):
     """Require comparison inputs to identify this exact representation and labels."""
     atlas_sources = atlas.get("provenance", {}).get("sources", [])
@@ -72,6 +75,13 @@ def build(source, output, comparison=None, catalogue=None, scope_dir=None):
     )
     Path(output).parent.mkdir(parents=True, exist_ok=True)
     Path(output).write_text(template.replace("__ATLAS_DATA__", payload))
+    if current == "embedding-atlas.html":
+        # Public photo locations only, for maps that link back to this page.
+        rows = [{"key": p["key"], "lon": round(p["lon"], COORD_DECIMALS), "lat": round(p["lat"], COORD_DECIMALS),
+                 "mission": p.get("mission")}
+                for p in data["points"] if "lon" in p and "lat" in p]
+        (Path(output).parent / "photo-points.json").write_text(
+            json.dumps(rows, separators=(",", ":"), allow_nan=False))
 
 
 if __name__ == "__main__":

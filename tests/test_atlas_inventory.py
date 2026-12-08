@@ -262,3 +262,17 @@ def test_points_carry_the_family_and_genus_of_the_recorded_taxon_only():
     assert (points["a.JPG"]["family"], points["a.JPG"]["genus"]) == ("Fabaceae", "Inga")
     assert (points["b.JPG"]["family"], points["b.JPG"]["genus"]) == ("Fabaceae", None)
     assert (points["missing.JPG"]["family"], points["missing.JPG"]["genus"]) == (None, None)
+
+
+def test_builder_writes_public_photo_points_matching_the_atlas_rows(tmp_path):
+    build = runpy.run_path(str(ROOT / "dashboard/build_embedding_atlas.py"))["build"]
+    atlas, _ = fixture()
+    atlas["points"][0]["mission"] = "m1"
+    source, output = tmp_path / "atlas.json", tmp_path / "embedding-atlas.html"
+    source.write_text(json.dumps(atlas))
+    build(source, output)
+    rows = json.loads((tmp_path / "photo-points.json").read_text())
+    assert rows == [
+        {"key": "a.JPG", "lon": -79, "lat": 9, "mission": "m1"},
+        {"key": "b.JPG", "lon": -78, "lat": 8, "mission": None},
+    ]
