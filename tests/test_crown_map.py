@@ -270,6 +270,8 @@ def test_signing_out_drops_the_kept_session_and_keeps_the_typed_address():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node is not installed")
 @pytest.mark.parametrize("old, new", [
     ("#view=17.5/9.15/-79.85&v=2&min=0.4&only=Inga%20alba&by=right&any=1&img=https://x.test/i", "tree-map.html#map=17.5/9.15/-79.85&run=2&score=0.4&species=Inga%20alba&by=right"),
+    ("#v=20260611&min=0.5", "tree-map.html#run=june-model-mosaic-5&score=0.5"),
+    ("#v=v1.0-kd", "tree-map.html#run=v1.0-kd"),
     ("#data=https://x.test/m.pmtiles&any=1", "tree-map.html"),
     ("", "tree-map.html"),
 ])
