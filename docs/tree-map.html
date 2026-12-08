@@ -68,6 +68,8 @@ body{display:flex;flex-direction:column;position:relative;height:100vh;height:10
 /* with room, the account sits at the right end of the navigation row instead of a strip of its own */
 /* 1030px is the width the nine links need, so a long address is cut short and never covers one */
 @media(min-width:1360px){#acct{position:absolute;z-index:2;top:4px;right:max(24px,calc((100% - 1552px)/2));max-width:min(340px,calc(100% - 2*max(24px,(100% - 1552px)/2) - 1030px));min-height:51px;padding:0;border:0}}
+#review{position:absolute;left:10px;top:56px;z-index:1;max-width:min(420px,calc(100% - 70px));max-height:calc(100% - 110px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--slate);border-radius:var(--radius);padding:12px 16px;box-shadow:0 4px 16px rgba(33,62,51,.22);font-size:14px}
+#review h2{font-size:15px;margin:0 0 8px}#review p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;color:var(--ink);overflow-wrap:anywhere}#review button{min-height:44px;padding:4px 14px;border:1px solid var(--green);border-radius:var(--radius);background:var(--paper);color:var(--green);cursor:pointer}#review button:hover{background:var(--pale)}#review button:focus-visible,#acct button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}#review button:disabled{opacity:.6;cursor:default}
 @media(max-width:640px){.site-shell{padding:0 12px}}
 </style></head>
 <body><a class="site-skip" onclick="event.preventDefault();document.getElementById('main-content').focus()" href="#main-content">Skip to content</a><div class="site-shell" role="region" aria-label="Site"><nav class="site-nav" aria-label="Dashboard pages"><a href="index.html">Panama canopy</a><a href="explorer.html">Browse photos</a><a href="embedding-atlas.html#view=locations" data-atlas-view="locations" data-site-task="locations" id="cameraMapTask">Drone map</a><a href="embedding-atlas.html#view=photos" data-atlas-view="photos" data-site-task="photos" id="similarPhotosTask">Similar photos</a><a href="crown-map.html">Crown map</a><a href="tree-map.html" aria-current="page">Tree map</a><a href="model_health_dashboard.html">Model health</a><a href="label_queue_dashboard.html">Labelling queue</a><a href="about.html">About</a></nav></div><script>(function(){var n=document.querySelector(".site-nav"),a=n&&n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})()</script>
@@ -129,11 +131,19 @@ function ask(R,h,intro,denied,alt){$('main-content').innerHTML='<div id="empty">
 const $=id=>document.getElementById(id),say=t=>{$('notice').textContent=t;$('notice').hidden=!t;},GONE='The tree map is not available right now. Ask the team.';
 // the link is the one field of the document; without it the page says so, as it does for a link that is not https
 const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{url:f.url?f.url.stringValue:'',t};};
+// ?review: the admin's list of pending requests; anyone else gets a 403 on the list and sees nothing
+async function review(t){let list;try{list=await pending(t);}catch{return;}
+ const box=document.createElement('aside');box.id='review';box.innerHTML='<h2>Access requests</h2>';$('main-content').append(box);
+ if(!list.length){box.append('None pending.');return;}
+ for(const email of list){const row=document.createElement('p'),yes=document.createElement('button'),no=document.createElement('button');
+  row.textContent=email+' ';yes.textContent='Approve';no.textContent='Decline';row.append(yes,no);box.append(row);
+  const act=ok=>{yes.disabled=no.disabled=true;decide(t,email,ok).then(r=>{row.textContent=r.ok?email+(ok?': approved, emailed.':': declined.'):email+': failed ('+r.status+').';});};
+  yes.onclick=()=>act(true);no.onclick=()=>act(false);}}
 function show(R){let o;try{o=new URL(R.url);if(o.protocol!=='https:')throw 0;}catch{return say(GONE);}
  const a=$('acct');a.querySelector('span').textContent=who(R.t);a.hidden=false;a.querySelector('button').onclick=()=>{leave();location.reload();};
  // the map reports its view as a hash, so the address of this page is always a link to the same view; only its own origin is heard
  addEventListener('message',e=>{if(e.origin!==o.origin||!e.data||e.data.type!=='tree-map-hash')return;const h=e.data.hash;history.replaceState(null,'',typeof h==='string'&&h[0]==='#'?h:location.pathname);});
- const f=document.createElement('iframe');f.id='frame';f.title='Tree map';f.allow='geolocation; clipboard-write';f.onload=()=>say('');f.onerror=()=>say(GONE);f.src=R.url+location.hash;$('main-content').append(f);}
+ const f=document.createElement('iframe');f.id='frame';f.title='Tree map';f.allow='geolocation; clipboard-write';f.onload=()=>say('');f.onerror=()=>say(GONE);f.src=R.url+location.hash;$('main-content').append(f);if(location.search.includes('review'))review(R.t);}
 member().then(R=>{if(R&&typeof R==='object'&&'url' in R)return R.url?show(R):say(GONE);
  ask(typeof R==='string'?{say:R}:R||{},'Tree map','Every tree crown on Barro Colorado Island with what each model run and each labeller said about it, in order. The tree data is not public, so sign in to see the map.','The tree data is not public.','');},()=>say(GONE));
 </script></body></html>
