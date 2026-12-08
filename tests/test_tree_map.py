@@ -76,3 +76,10 @@ def test_the_header_is_compact_and_the_signin_text_rule_is_the_shared_one(tree_p
     assert "flex-wrap:nowrap;overflow-x:auto" in tree_page and "n.scrollLeft=a.offsetLeft" in tree_page
     assert "position:absolute;z-index:2;top:4px" in tree_page
     assert tree_page.count("#empty{max-width:none;padding:") == 1 and "#empty p{text-wrap:pretty}" in tree_page
+
+
+def test_the_access_request_list_is_in_the_wrapper_and_the_function_links_to_it(tree_page):
+    assert "location.search.includes('review')" in tree_page and "review(R.t)" in tree_page
+    assert "pending(t)" in tree_page and "decide(t,email,ok)" in tree_page and "#review{" in tree_page
+    index = (Path(__file__).parents[1] / "functions" / "index.js").read_text()
+    assert "bci.kanopia.org/tree-map.html'" in index and "crown-map" not in index

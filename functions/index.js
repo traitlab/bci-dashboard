@@ -1,10 +1,10 @@
-// Crown map access emails, sent with Resend. The admin address, sender and key are Firebase secrets, never in the repo:
+// Tree map access emails, sent with Resend. The admin address, sender and key are Firebase secrets, never in the repo:
 //   firebase functions:secrets:set RESEND_API_KEY / ACCESS_ADMIN / ACCESS_FROM
 const {onDocumentCreated} = require('firebase-functions/v2/firestore');
 const {defineSecret} = require('firebase-functions/params');
 
 const KEY = defineSecret('RESEND_API_KEY'), ADMIN = defineSecret('ACCESS_ADMIN'), FROM = defineSecret('ACCESS_FROM');
-const PAGE = 'https://bci.kanopia.org/crown-map.html';
+const PAGE = 'https://bci.kanopia.org/tree-map.html';
 const opts = {region: 'northamerica-northeast1', secrets: [KEY, ADMIN, FROM]};
 
 const send = async (to, subject, text) => {
@@ -16,11 +16,11 @@ const send = async (to, subject, text) => {
 
 // a reader asked for access: tell the admin, who approves on the page's review list
 exports.accessRequested = onDocumentCreated({...opts, document: 'requests/{email}'}, e =>
-  send(ADMIN.value(), `Crown map access request: ${e.params.email}`,
-    `${e.params.email} asked for access to the crown map.\n\nReview pending requests: ${PAGE}?review\n`));
+  send(ADMIN.value(), `Tree map access request: ${e.params.email}`,
+    `${e.params.email} asked for access to the tree map.\n\nReview pending requests: ${PAGE}?review\n`));
 
 // the admin approved a request: tell the reader they are in
 exports.accessGranted = onDocumentCreated({...opts, document: 'members/{email}'}, e =>
-  e.data?.get('source') === 'request' ? send(e.params.email, 'You can open the crown map',
-    `Your access to the BCI crown map is approved. Open it here and sign in with ${e.params.email}:\n\n${PAGE}\n`) : null);
+  e.data?.get('source') === 'request' ? send(e.params.email, 'You can open the tree map',
+    `Your access to the BCI tree map is approved. Open it here and sign in with ${e.params.email}:\n\n${PAGE}\n`) : null);
 
