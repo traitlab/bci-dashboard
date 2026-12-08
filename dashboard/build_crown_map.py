@@ -165,6 +165,26 @@ def build(output, source=INPUT):
     destination.write_text(page)
 
 
+REDIRECT = """<!doctype html><html lang="en"><meta charset="utf-8"><title>Tree map</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="3;url=tree-map.html">
+<p>The crown map is now part of the <a href="tree-map.html">Tree map</a>. Opening it.</p>
+<script>
+// old hash keys to the tree map's: view is the map place, v the version (a run), min the score, only the species; any, img and data are dropped
+const KEYS={view:'map',v:'run',min:'score',only:'species',by:'by'};
+const hash=location.hash.slice(1).split('&').flatMap(p=>{const i=p.indexOf('='),k=KEYS[p.slice(0,i)];return i>0&&k?[k+p.slice(i)]:[];}).join('&');
+location.replace('tree-map.html'+location.search+(hash?'#'+hash:''));
+</script></html>
+"""
+
+
+def build_redirect(output):
+    """The crown map page is a stub that sends old links to the tree map."""
+    destination = Path(output)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    destination.write_text(REDIRECT)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="docs/crown-map.html")
@@ -178,4 +198,4 @@ if __name__ == "__main__":
     if args.scores_from:
         Path(args.scores_out).write_text(json.dumps(score_set(Path(args.scores_from), args.where, args.src), separators=(",", ":")))
     else:
-        build(args.output)
+        build_redirect(args.output)

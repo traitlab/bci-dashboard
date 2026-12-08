@@ -55,9 +55,9 @@ class TaskLinks(HTMLParser):
 
 @pytest.mark.parametrize("available, views", [
     ({"index.html"}, set()),
-    ({"embedding-atlas.html"}, {"photos", "locations"}),
+    ({"embedding-atlas.html"}, {"photos"}),
     ({"crownfirst-atlas.html"}, set()),
-    (None, {"photos", "locations"}),
+    (None, {"photos"}),
 ])
 def test_task_links_keep_distinct_destinations_and_respect_built_pages(available, views):
     site = load("_site_navigation_tasks", DASHBOARD / "site_navigation.py")
@@ -71,11 +71,11 @@ def test_task_links_keep_distinct_destinations_and_respect_built_pages(available
 
 
 @pytest.mark.parametrize("current, active", [
-    ("embedding-atlas.html", "locations"),
+    ("embedding-atlas.html", None),
     ("embedding-atlas.html#view=photos", "photos"),
     ("crownfirst-atlas.html", None),
     ("crownfirst-atlas.html#view=locations", None),
-    ("embedding-atlas.html#view=locations", "locations"),
+    ("embedding-atlas.html#view=locations", None),
 ])
 def test_initial_atlas_task_is_unique(current, active):
     site = load("_site_navigation_active_task", DASHBOARD / "site_navigation.py")

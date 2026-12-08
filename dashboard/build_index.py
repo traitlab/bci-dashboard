@@ -33,7 +33,7 @@ PAGES = [
 OPTIONAL_PAGES = [
     ("explorer.html", "Browse photos",
      "Explore families, genera and species using Pl@ntNet top predictions or recorded labels.", ""),
-    ("embedding-atlas.html", "Drone map",
+    ("embedding-atlas.html", "Photo locations",
      "Find photos by drone photo location.", "#view=locations"),
     ("embedding-atlas.html", "Similar photos",
      "Compare a selected photo with Pl@ntNet\u2019s stored visual matches. Looking alike does not confirm the same species.",

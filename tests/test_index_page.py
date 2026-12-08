@@ -165,7 +165,6 @@ def test_experiment_only_build_keeps_research_access_on_about_without_ordinary_m
     about = build_index.build_about(build_index.available_names(str(tmp_path)))
     assert 'href="crownfirst-atlas.html#view=models"' in about
     assert "embedding-atlas.html" not in about
-    assert 'href="crown-map.html"' in out and 'href="crown-map.html"' in about, "the crown map lives in docs/, not the build"
 
 
 def test_refreshed_measurement_keeps_the_older_label_date(build_index, tmp_path):
@@ -182,7 +181,7 @@ def test_plantnet_map_and_similar_photos_are_plain_links_after_the_tiles(build_i
         (tmp_path / name).write_text("<html>Recorded atlas</html>")
     out = build_index.build(str(tmp_path))
     row = out[out.index('<p class="more">'):out.index('<p class="scope">')]
-    assert 'href="embedding-atlas.html#view=locations">Drone map' in row
+    assert 'href="embedding-atlas.html#view=locations">Photo locations' in row
     assert 'href="embedding-atlas.html#view=photos">Similar photos' in row
     assert out.index('class="tasks"') < out.index('<p class="more">')
 

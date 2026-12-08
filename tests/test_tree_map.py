@@ -22,7 +22,7 @@ def tree_page(tmp_path_factory):
 
 def test_the_tree_map_page_has_the_nav_the_signin_and_the_one_document_it_reads(tree_page):
     assert "__" not in tree_page.replace("__proto__", "")
-    assert 'aria-current="page">Tree map</a>' in tree_page and 'href="crown-map.html"' in tree_page
+    assert 'aria-current="page">Tree map</a>' in tree_page and 'href="crown-map.html"' not in tree_page
     assert "// signin:begin" in tree_page and "Continue with Google" in tree_page and "Ask for access" in tree_page and "Sign out" in tree_page
     assert "/documents/private/tree-map'" in tree_page and "private/crown-map" not in tree_page
     assert '<p id="notice" role="status">' in tree_page and "The tree map is not available right now. Ask the team." in tree_page
@@ -40,12 +40,13 @@ def test_the_page_holds_no_link_to_the_map_only_the_sign_in_services(tree_page):
     assert set(re.findall(r"https?://([a-z0-9.]+)", tree_page)) == {"www.w3.org", "firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"}
 
 
-def test_the_nav_lists_the_tree_map_after_the_crown_map_and_states_no_date():
+def test_the_nav_has_seven_links_one_map_and_states_no_date():
     site = importlib.util.spec_from_file_location("nav", Path(__file__).parents[1] / "dashboard" / "site_navigation.py")
     nav = importlib.util.module_from_spec(site)
     site.loader.exec_module(nav)
     pages = [page for page, _ in nav.LINKS]
-    assert pages[pages.index("crown-map.html") + 1] == "tree-map.html" and "tree-map.html" in nav.UNDATED
+    assert len(pages) == 7 and "tree-map.html" in pages and "tree-map.html" in nav.UNDATED
+    assert "crown-map.html" not in pages and not any(label in ("Drone map", "Crown map") for _, label in nav.LINKS)
     assert "site-stamp" not in nav.navigation("tree-map.html")
 
 
