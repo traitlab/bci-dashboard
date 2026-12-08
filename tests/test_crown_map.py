@@ -88,7 +88,10 @@ def test_the_published_scores_cover_the_661_mosaic_test_crowns_the_map_states():
 
 # the versions and score rendering logic are plain JS between markers of the template, run here with node
 NODE = shutil.which("node")
-TEMPLATE = (Path(__file__).parents[1] / "dashboard" / "crown_map_assets.py").read_text()
+TEMPLATE = (Path(__file__).parents[1] / "dashboard" / "crown_map_assets.py").read_text().replace("__SIGNIN__", build_crown_map.signin_assets.script("crown-map"))
+# the sign-in script is shared with the tree map; the crown map adds its own reader of the document
+SIGNIN_JS = TEMPLATE.split("// signin:begin\n")[1].split("// signin:end")[0] + TEMPLATE[TEMPLATE.index("const links="):TEMPLATE.index("\n", TEMPLATE.index("const links="))]
+MEMBER_JS = TEMPLATE[TEMPLATE.index("async function member()"):TEMPLATE.index("function ask(")]
 VERSIONS_JS = TEMPLATE.split("// versions:begin\n")[1].split("// versions:end")[0]
 SCORES_JS = TEMPLATE.split("// scores:begin\n")[1].split("// scores:end")[0].replace("__VERDICTS__", json.dumps(build_crown_map.VERDICTS))
 NV = len(build_crown_map.VERDICTS)
@@ -192,7 +195,7 @@ def test_embedded_scores_are_gated_on_the_model_flag_wherever_they_reach_the_pag
 
 def signin(expression):
     # fetch is a stub: it records the call, refuses a Firestore read without the member token, and answers the rest
-    script = (TEMPLATE.split("// signin:begin\n")[1].split("// signin:end")[0]
+    script = (SIGNIN_JS
               + "\nconst calls=[],fetch=async(u,o={})=>{calls.push([String(u).split('?')[0].split('/').pop(),String(o.body||'')]);"
               "const no=u===DOC&&o.headers.Authorization!=='Bearer in';"
               "return{ok:!no,status:403,json:async()=>({idToken:'in',refreshToken:'keep',id_token:'in',refresh_token:'keep2',fields:{data:{stringValue:'https://b.test/v.json?sig=1'}}})};};"
@@ -221,8 +224,7 @@ def test_a_refused_reader_asks_for_access_with_a_new_document_named_by_the_signe
 
 @pytestmark_node
 def test_google_answers_after_the_hash_and_the_page_signs_in_with_it_then_drops_it_from_the_address():
-    member = TEMPLATE[TEMPLATE.index("async function member()"):TEMPLATE.index("// the source is a map file")]
-    script = (TEMPLATE.split("// signin:begin\n")[1].split("// signin:end")[0] + member
+    script = (SIGNIN_JS + MEMBER_JS
               + "\nlet replaced;const localStorage={signinIdp:'sid'},history={replaceState:(a,b,u)=>{replaced=u;}},"
               "location={search:'',pathname:'/m.html',hash:'#id_token=x&state=s',href:'https://x.test/m.html#id_token=x&state=s'},calls=[];"
               "const fetch=async(u,o={})=>{calls.push(String(o.body||''));return{ok:true,json:async()=>({idToken:'in',refreshToken:'keep',fields:{data:{stringValue:'d'}}})};};"
@@ -234,7 +236,7 @@ def test_google_answers_after_the_hash_and_the_page_signs_in_with_it_then_drops_
 
 @pytestmark_node
 def test_a_typed_address_goes_to_google_as_the_hint_and_without_one_google_lists_the_accounts():
-    script = (TEMPLATE.split("// signin:begin\n")[1].split("// signin:end")[0]
+    script = (SIGNIN_JS
               + "\nconst localStorage={},location={origin:'https://x.test',pathname:'/m.html',assign:()=>{}},sent=[];"
               "const fetch=async(u,o)=>{sent.push(JSON.parse(o.body).customParameter);return{ok:true,json:async()=>({sessionId:'sid',authUri:'https://g.test'})};};"
               "(async()=>{await away('google.com','a@mila.quebec');await away('google.com','');console.log(JSON.stringify([sent,localStorage.signinIdp]));})();")
@@ -244,8 +246,7 @@ def test_a_typed_address_goes_to_google_as_the_hint_and_without_one_google_lists
 
 @pytestmark_node
 def test_an_emailed_link_opened_without_a_kept_address_waits_for_the_address_and_spends_nothing():
-    member = TEMPLATE[TEMPLATE.index("async function member()"):TEMPLATE.index("// the source is a map file")]
-    script = (TEMPLATE.split("// signin:begin\n")[1].split("// signin:end")[0] + member
+    script = (SIGNIN_JS + MEMBER_JS
               + "\nlet calls=0;const localStorage={},history={replaceState:()=>{}},location={search:'?oobCode=c',pathname:'/m.html',hash:'',href:'https://x.test/m.html?oobCode=c'};"
               "const fetch=async()=>{calls++;};member().then(m=>console.log(JSON.stringify([m,calls])));")
     assert json.loads(subprocess.run([NODE, "-e", script], check=True, capture_output=True, text=True).stdout) == [{"code": "c"}, 0]
