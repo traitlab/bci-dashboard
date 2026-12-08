@@ -69,6 +69,7 @@ PUBLIC_FILES = frozenset(
         "model_health_dashboard.html",
         "name_reconciliation.csv",
         "per_species_health.csv",
+        "photo-points.json",
         "refresh_status.json",
         "reject_sweep.csv",
         "scope.csv",
