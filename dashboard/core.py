@@ -408,6 +408,14 @@ _BCI_CODE = re.compile(r"-[A-Z0-9]{5,7}$")
 _BCI_CODE_RAW = re.compile(r"-[A-Z0-9]{4,7}$")
 _INFRA = re.compile(r"\b(var|subsp|ssp|f|cf|aff)\.?\s+\S+.*$", re.IGNORECASE)
 _WS = re.compile(r"\s+")
+# Infraspecific taxa that are separate species on BCI (swars2 simple leaves, swars1 trifoliate): normalize() keeps them whole.
+KEEP_INFRA = ("swartzia simplex var. continentalis", "swartzia simplex var. grandiflora")
+# Botanist rulings: a misspelling or older name, normalized, and the name it is the same species as.
+SAME_SPECIES = {
+    "terminalia amazonica": "terminalia amazonia",
+    "tetragastris panamensis": "protium stevensonii",
+    "quararibea asterolepis": "quararibea stenophylla",
+}
 
 
 def normalize(name: str) -> str:
@@ -418,8 +426,10 @@ def normalize(name: str) -> str:
     s = "".join(c for c in s if not unicodedata.combining(c))
     s = s.replace("_", " ").strip()
     s = _BCI_CODE.sub("", s)
-    s = _INFRA.sub("", s)
-    return _WS.sub(" ", s).strip().lower()
+    kept = _WS.sub(" ", s).strip().lower()
+    if kept in KEEP_INFRA:
+        return kept
+    return _WS.sub(" ", _INFRA.sub("", s)).strip().lower()
 
 
 def canonical_binomial(name):
@@ -904,7 +914,7 @@ def load_wcvp_crosswalk(path):
         if not acc:
             continue
         src, dst = normalize(k), normalize(acc)
-        if src and dst and src != dst:
+        if src and dst and src != dst and src not in KEEP_INFRA:
             mapping[src] = dst
     return mapping, raw
 
@@ -936,6 +946,7 @@ def canonicaliser(crosswalk: dict):
     the pages without either being wrong."""
     def canon(name: str) -> str:
         nn = normalize(name or "")
+        nn = SAME_SPECIES.get(nn, nn)
         return crosswalk.get(nn, nn)
 
     return canon
