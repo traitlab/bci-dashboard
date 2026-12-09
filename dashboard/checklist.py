@@ -111,8 +111,12 @@ def membership(checklist: Checklist | None, canon, keys=None):
     by_name = checklist.canon_binomials(canon)
     keys = keys if keys is not None else load_keys()
     on_list = checklist.accepted_keys(keys) if keys is not None else frozenset()
+    # a variety kept apart by core.KEEP_INFRA is on the list when its species is
+    def named(species):
+        return species in by_name or species.split(" var. ")[0] in by_name
+
     if not on_list:
-        return lambda species, raw_labels=(): species in by_name
+        return lambda species, raw_labels=(): named(species)
     return lambda species, raw_labels=(): (
-        species in by_name
+        named(species)
         or any(keys.key_for(r) in on_list for r in raw_labels))

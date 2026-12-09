@@ -191,6 +191,22 @@ def test_membership_falls_back_to_the_name_when_no_keys_are_on_disk(
     assert not is_member("hura crepitans", ["Hura crepitans"])
 
 
+def test_a_variety_kept_apart_is_on_the_list_when_its_species_is(
+        dashboard_checklist, dashboard_gbif_keys, core, tmp_path):
+    """The checklist carries the species only, and the two Swartzia varieties no longer fold into it."""
+    p = tmp_path / "checklist_t.json"
+    p.write_text(json.dumps({
+        "project": "t", "declared_species_count": 1, "n_returned": 1,
+        "species": [{"scientificNameWithoutAuthor": "Swartzia simplex", "gbifId": 1}]}), encoding="utf-8")
+    ck = dashboard_checklist.load_checklist(path=str(p))
+    keys = dashboard_gbif_keys.KeyIndex("", "", {}, {}, {}, {})
+    canon = core.canonicaliser({})
+    is_member = dashboard_checklist.membership(ck, canon, keys)
+    assert is_member(canon("Swartzia simplex var. continentalis"))
+    assert is_member(canon("Swartzia simplex var. grandiflora"))
+    assert not is_member("hura crepitans")
+
+
 def test_membership_is_none_without_a_checklist(dashboard_checklist, core):
     """Nothing on disk can prove a species absent, so the page says unknown
     rather than guessing."""

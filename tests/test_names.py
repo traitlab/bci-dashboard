@@ -102,6 +102,37 @@ def test_normalize(core, raw, expected):
     assert core.normalize(raw) == expected
 
 
+SWARTZIA = {"Swartzia simplex var. continentalis": "swartzia simplex var. continentalis",
+            "Swartzia simplex var. grandiflora": "swartzia simplex var. grandiflora",
+            "Swartzia simplex": "swartzia simplex"}
+
+
+def test_the_two_swartzia_varieties_are_two_species(core):
+    """swars2 (simple leaves) and swars1 (trifoliate) are different species on BCI."""
+    canon = core.canonicaliser({})
+    assert {k: canon(k) for k in SWARTZIA} == SWARTZIA
+    assert canon("Swartzia simplex var. grandiflora-SWARS1") == SWARTZIA["Swartzia simplex var. grandiflora"]
+
+
+# WCVP accepts both varieties as the bare species, so the loader has to drop those two entries.
+def test_the_cached_wcvp_crosswalk_does_not_merge_the_swartzia_varieties(core):
+    wcvp = core.WCVP_CACHE_JSON
+    if not wcvp:
+        pytest.skip("no WCVP cache (fresh clone)")
+    canon = core.canonicaliser(core.load_wcvp_crosswalk(wcvp)[0])
+    assert {k: canon(k) for k in SWARTZIA} == SWARTZIA
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("Terminalia amazonica", "terminalia amazonia"),
+    ("Tetragastris panamensis-TETRPA", "protium stevensonii"),
+    ("Quararibea asterolepis", "quararibea stenophylla"),
+    ("Terminalia amazonia", "terminalia amazonia"),
+])
+def test_a_misspelling_or_older_name_resolves_to_the_accepted_one(core, raw, expected):
+    assert core.canonicaliser({})(raw) == expected
+
+
 @pytest.mark.parametrize("raw,expected", [
     ("Ocotea leptobotra (Ruiz & Pav.) Mez", "Ocotea leptobotra"),
     ("Ocotea", None),
