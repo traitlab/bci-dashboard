@@ -8,6 +8,8 @@ in ``status_words.py``, the other pages' panels in ``queue_panels.py`` and
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 import assess_panels as ap
 import core as hc
 from assets import (cap, esc, explorer_link, filterable_table, hero, more, num_cell, panel,
@@ -158,7 +160,7 @@ def _project_split(cov):
 # them. The first two are the pair, and a pair with several frames writes them
 # once and spans them down its own rows.
 REVIEW_COLUMNS = [("botanist label", False), ("Pl@ntNet's top prediction", False),
-                  ("confidence", True), ("frame", False)]
+                  ("confidence", True), ("frame", False), ("photo", False)]
 
 
 def _review_table(c, groups, urls):
@@ -199,10 +201,20 @@ def _review_table(c, groups, urls):
                     f'{tally}</td>') if i == 0 else ""
             out.append(f'<tr{first if i == 0 else ""}>{pair}'
                        f'<td class="num">{conf(r):.2f}</td>'
-                       f'<td>{frame}</td></tr>')
+                       f'<td>{frame}</td><td>{_photo_link(key)}</td></tr>')
     out.append("</tbody></table>")
     return (scroll_region("\n".join(out), REVIEW_COLUMNS)
             + source_note("label_review_queue.csv"))
+
+
+def _photo_link(key):
+    """The site's own copy of the close-up, the one link that opens without a Labelbox seat.
+
+    Named as labelling/fetch_photo_thumbs.py names it, so it is the file the
+    Pages workflow unpacks under thumbs/480/ beside this page.
+    """
+    return (f'<a href="thumbs/480/{esc(quote(key, safe="!\'()*"))}.webp" '
+            f'target="_blank" rel="noopener">photo</a>')
 
 
 def _link_note(here, wide):

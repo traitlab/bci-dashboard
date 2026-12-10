@@ -49,6 +49,14 @@ def test_review_table_links_both_names(panels):
     assert 'href="explorer.html#source=prediction&amp;search=ficus%20maxima"' in html
 
 
+def test_review_table_links_the_sites_photo_without_labelbox(panels):
+    # A frame with no Labelbox link, or one in a project the reader cannot open,
+    # still opens: the photo is served beside the page, named as fetch_photo_thumbs names it.
+    r = {"gt": "a", "ranked": [("b", 0.9)], "global_key": "comb_DJI_1 (2).JPG"}
+    html = panels._review_table(SimpleNamespace(forms={}), [(("a", "b"), [r])], {})
+    assert 'href="thumbs/480/comb_DJI_1%20(2).JPG.webp"' in html
+
+
 def test_queue_preview_links_the_guess_to_the_explorer(queue_panels, monkeypatch):
     monkeypatch.setattr(queue_panels.hc, "labelbox_urls", dict)
     c = SimpleNamespace(queue_rows=[("long_tail", "DJI_a.JPG", "species a", 0.1, 1, "0.500")],
