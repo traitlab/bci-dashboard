@@ -43,7 +43,7 @@ def test_explorer_link_encodes_the_name_and_needs_the_explorer(assets):
 
 def test_review_table_links_both_names(panels):
     r = {"gt": "ficus insipida", "ranked": [("ficus maxima", 0.9)], "global_key": "k"}
-    c = SimpleNamespace(available_pages={"explorer.html"})
+    c = SimpleNamespace(available_pages={"explorer.html"}, forms={})
     html = panels._review_table(c, [(("ficus insipida", "ficus maxima"), [r])], {})
     assert 'href="explorer.html#source=recorded&amp;search=ficus%20insipida"' in html
     assert 'href="explorer.html#source=prediction&amp;search=ficus%20maxima"' in html

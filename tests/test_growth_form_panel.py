@@ -35,9 +35,48 @@ def test_rows_count_frames_hits_and_species_per_form(gf):
 def test_panel_gives_each_rate_its_count(gf):
     assert gf.page.PANELS["growth"] == ("model-health", gf.mod.p_growth_form)
     assert "growth" in gf.page.EXTERNAL_PANELS
-    html = gf.mod.p_growth_form(SimpleNamespace(growth_forms=gf.mod.rows(RECS, FORMS)))
+    html = gf.mod.p_growth_form(SimpleNamespace(growth_forms=gf.mod.rows(RECS, FORMS),
+                                                growth_split=gf.mod.split(RECS, FORMS)))
     assert "66.7% of 3" in html and "0.0% of 1" in html and "100.0% of 1" in html
+    assert "Crop shows the labelled tree" in html
     assert "No frame" in gf.mod.p_growth_form(SimpleNamespace(growth_forms=[]))
+
+
+def gated(gt, guess, coverage):
+    return {**rec(gt, guess), "crop_coverage": coverage, "crop_dominant": None}
+
+
+# t1, t2 trees; l1 liana; p palm. Two tree-vs-liana errors (one each way round),
+# one tree-for-tree, one palm-for-tree mix, one guess missing from the file.
+SPLIT_RECS = [gated("t1", "t1", 0.9), gated("t1", "l1", 0.9), gated("l1", "t2", 0.1),
+              gated("t1", "t2", 0.9), gated("t2", "p", 0.9), gated("t2", "zz", 0.9),
+              gated("l1", "l1", 0.9)]
+SPLIT_FORMS = {"t1": "tree", "t2": "tree", "l1": "liana", "p": "palm"}
+
+
+def test_split_separates_tree_vs_liana_from_same_form_errors_gated_and_not(gf):
+    s = gf.mod.split(SPLIT_RECS, SPLIT_FORMS)
+    a, g = s["all"], s["gated"]
+    assert (a["n"], a["n_wrong"], a["n_tree_liana"], a["n_same_form"], a["n_other_form"]) == (7, 5, 2, 1, 2)
+    assert (a["n_kept"], a["n_correct"]) == (5, 2)
+    # Per species: t1 1/3, l1 1/2, t2 0/2 counted; t1 1/2, l1 1/1, t2 0/2 left out.
+    assert a["macro_top1"] == pytest.approx((1 / 3 + 1 / 2 + 0) / 3)
+    assert a["macro_top1_kept"] == pytest.approx((1 / 2 + 1 + 0) / 3)
+    # The gate drops the 0.1-coverage frame, the liana-labelled tree guess.
+    assert (g["n"], g["n_wrong"], g["n_tree_liana"]) == (6, 4, 1)
+    assert gf.mod.tree_liana(rec("t1", "t1"), SPLIT_FORMS) is False
+
+
+def test_split_of_nothing_has_no_rate(gf):
+    d = gf.mod.split([], SPLIT_FORMS)["all"]
+    assert (d["n"], d["n_wrong"], d["macro_top1"], d["macro_top1_kept"]) == (0, 0, None, None)
+
+
+def test_headline_note_names_the_counts_and_both_rates_or_stays_silent(gf):
+    html = gf.mod.headline_note(SimpleNamespace(growth_split=gf.mod.split(SPLIT_RECS, SPLIT_FORMS)))
+    assert "2 of the 5 wrong top predictions pair a tree with a liana" in html
+    assert "over 7 frames" in html and "(5 frames)" in html and "1 of 4" in html
+    assert gf.mod.headline_note(SimpleNamespace(growth_split=gf.mod.split(RECS[:3], FORMS))) == ""
 
 
 def test_attach_adds_the_column_and_unknown_rows_count_as_covered(gf):

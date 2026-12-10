@@ -592,5 +592,8 @@ def prepare(h, *, verify_dir, fallback_tag) -> SimpleNamespace:
     fig.update(_genus_and_family(h))
     # Frames and labels per mission and site, the counts every byline states.
     fig["scope"] = mission_scope.rows(h)
-    fig["growth_forms"] = growth_form.rows(sp_recs, {d["species"]: d["growth_form"] for d in per_species})
+    # The whole file, not only labelled species: a wrong guess needs its growth form too.
+    fig["forms"] = growth_form.load()
+    fig["growth_forms"] = growth_form.rows(sp_recs, fig["forms"])
+    fig["growth_split"] = growth_form.split(sp_recs, fig["forms"])
     return SimpleNamespace(**fig)
