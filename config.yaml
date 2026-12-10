@@ -28,6 +28,14 @@ labelbox:
   # `current` (the dispatch project above). Same frames either way, this only
   # changes the destination. dashboard/core.py reads this one key back.
   link_project: legacy
+  # Legacy projects whose rows were moved into another project and whose
+  # membership was cut to admins, so a botanist opening a link into one gets
+  # "This data row isn't available". A link into the left project opens the same
+  # data row in the right one. Checked 2026-12-10 with the SDK: all 465 linked
+  # 2024_BCI_plots_old rows are in 2024_BCI_plots, which the botanists can open.
+  # 2024_BCI_northeast_old is not here: 462 of its 736 linked rows are in no
+  # other production project, so only a membership change in Labelbox fixes it.
+  link_project_moved: {cm7axzuax0lat07vw4o2va3zk: cme99tjc606h4075147dfd6j6}
 
 folders:
   export_for_plantnet: input/boxes
