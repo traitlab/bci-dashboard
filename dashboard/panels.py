@@ -213,7 +213,8 @@ def _photo_link(key):
     Named as labelling/fetch_photo_thumbs.py names it, so it is the file the
     Pages workflow unpacks under thumbs/480/ beside this page.
     """
-    return (f'<a href="thumbs/480/{esc(quote(key, safe="!\'()*"))}.webp" '
+    name = quote(key, safe="!'()*")  # what encodeURIComponent leaves unescaped
+    return (f'<a href="thumbs/480/{esc(name)}.webp" '
             f'target="_blank" rel="noopener">photo</a>')
 
 
