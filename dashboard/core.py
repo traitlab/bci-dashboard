@@ -163,6 +163,8 @@ LINK_PROJECT_LEGACY = "legacy"
 LINK_PROJECT_CURRENT = "current"
 LINK_PROJECT_DEFAULT = LINK_PROJECT_LEGACY
 _LINK_PROJECT_RE = re.compile(r"^\s+link_project:\s*([A-Za-z_-]+)", re.MULTILINE)
+# ``labelbox.link_project_moved``: a one-line flow mapping, old project -> new.
+_LINK_PROJECT_MOVED_RE = re.compile(r"^\s+link_project_moved:\s*\{([^}]*)\}", re.MULTILINE)
 
 # Botanist verdicts on frames the review queue raised. Without a recorded ruling
 # the queue raises the same frame forever. Tracked in git, or lost on a re-clone.
@@ -541,6 +543,23 @@ def link_project_mode(config_path: str = CONFIG_YAML) -> str:
     return m.group(1)
 
 
+def link_project_moves(config_path: str = CONFIG_YAML) -> dict[str, str]:
+    """Old project id -> the project its rows were moved into, from config.yaml.
+
+    A legacy URL names the project a frame was first labelled in. Where that
+    project was emptied of botanists after its rows moved on, the link still
+    resolves for an admin and for nobody else, so it is rewritten to the same
+    data row in the project that holds it now. An absent file or key is no moves.
+    """
+    try:
+        with open(config_path, encoding="utf-8") as fh:
+            m = _LINK_PROJECT_MOVED_RE.search(fh.read())
+    except OSError:
+        return {}
+    pairs = (item.split(":", 1) for item in (m.group(1).split(",") if m else ()) if ":" in item)
+    return {old.strip(): new.strip() for old, new in pairs if old.strip() and new.strip()}
+
+
 def frame_key(global_key: str) -> str:
     """The one name for a frame that both id sources agree on.
 
@@ -710,7 +729,8 @@ def send_row_id(key: str, urls: dict[str, str], row_ids: dict[str, str]) -> str:
 
 def labelbox_urls(path: str = DATA_ROW_IDS_CSV,
                   legacy_path=LEGACY_INVENTORIES,
-                  mode: str | None = None) -> dict[str, str]:
+                  mode: str | None = None,
+                  moves: dict[str, str] | None = None) -> dict[str, str]:
     """global_key -> Labelbox URL, where known.
 
     Two offline sources state a whole link, and a frame is linked when either
@@ -731,6 +751,9 @@ def labelbox_urls(path: str = DATA_ROW_IDS_CSV,
     Per-row, not per-run: the legacy URLs point into four projects, and a frame
     has to open in the project it belongs to. Mixed-project output from a single
     build is the normal case, not an edge one.
+
+    ``moves`` (default: ``link_project_moves()``) rewrites the project half of
+    any link into a project whose rows moved on, keeping the data row id.
     """
     prefer_legacy = (mode or link_project_mode()) == LINK_PROJECT_LEGACY
     by_frame = legacy_labelbox_urls(legacy_path)
@@ -755,6 +778,11 @@ def labelbox_urls(path: str = DATA_ROW_IDS_CSV,
         if frame_key(key) not in seen:
             out[key] = url
             seen.add(frame_key(key))
+    moves = link_project_moves() if moves is None else moves
+    for key, url in out.items():
+        m = _LABELBOX_URL_RE.fullmatch(url)
+        if m and m.group(1) in moves:
+            out[key] = LABELBOX_URL.format(project_id=moves[m.group(1)], data_row_id=m.group(2))
     return out
 
 

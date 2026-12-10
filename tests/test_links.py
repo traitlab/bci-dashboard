@@ -207,6 +207,36 @@ def test_an_absent_config_falls_back_rather_than_raising(tmp_path):
     assert hc.link_project_mode(str(tmp_path / "gone.yaml")) == hc.LINK_PROJECT_DEFAULT
 
 
+# --- A project the botanists were removed from ---
+def test_a_link_into_a_moved_project_opens_the_same_row_in_its_successor(tmp_path):
+    """2024_BCI_plots_old kept only admins after its rows moved to 2024_BCI_plots,
+    so its links showed a botanist "This data row isn't available". The data row
+    id is kept, only the project half changes, and nothing else is touched."""
+    ids = write(tmp_path, ("comb_c.JPG", "dr3", "pr_dispatch"))
+    inv = write_inventory(tmp_path, ("migrated/a.JPG", lb_url("pr_old", "old1")),
+                          ("migrated/b.JPG", lb_url(LEGACY_A, "old2")))
+    urls = hc.labelbox_urls(ids, inv, mode=hc.LINK_PROJECT_LEGACY, moves={"pr_old": LEGACY_B})
+    assert urls == {"migrated/a.JPG": lb_url(LEGACY_B, "old1"),
+                    "migrated/b.JPG": lb_url(LEGACY_A, "old2"),
+                    "comb_c.JPG": lb_url("pr_dispatch", "dr3")}
+
+
+@pytest.mark.parametrize("line, expected", [
+    ("  link_project_moved: {old1: new1, old2: new2}\n", {"old1": "new1", "old2": "new2"}),
+    ("  link_project_moved: {}\n", {}),
+    ("", {}),
+])
+def test_moves_are_read_from_config(tmp_path, line, expected):
+    p = tmp_path / "config.yaml"
+    p.write_text("labelbox:\n  link_project: legacy\n" + line, encoding="utf-8")
+    assert hc.link_project_moves(str(p)) == expected
+    assert hc.link_project_moves(str(tmp_path / "gone.yaml")) == {}
+
+
+def test_the_shipped_config_moves_plots_old_into_plots():
+    assert hc.link_project_moves() == {"cm7axzuax0lat07vw4o2va3zk": LEGACY_B}
+
+
 # --- Coverage, so a page never ships a half-empty column silently ---
 def test_coverage_counts_the_frames_and_names_the_projects(tmp_path):
     ids = write(tmp_path, ("comb_a.JPG", "dr1", "pr_dispatch"),
