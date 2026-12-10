@@ -2,7 +2,7 @@
 """Regenerate input/growth_form.csv, the growth form of each species in the build.
 
 Reads the WCVP names file (wcvp_names.csv from the Kew bulk download, '|'
-separated) and the species of the last build (labelled, plus every species the send queue predicts), and writes one row per species:
+separated) and the species of the last build (labelled, plus every species the send queue predicts), keeps every species the file already has, and writes one row per species:
 tree, liana, palm, shrub or unknown. Palms come from the family Arecaceae;
 climbers (liana, climbing, scrambling, vine) are lianas. A lifeform that is
 missing, mixed ("shrub or tree") or not listed below is unknown, never guessed.
@@ -86,10 +86,11 @@ def rows_for(
     return out
 
 
-def seed(health: Path, queue: Path | None) -> list[str]:
-    """Labelled species first, then queue-predicted ones not already there."""
+def seed(health: Path, queue: Path | None, kept: Path | None = None) -> list[str]:
+    """Species already in ``kept`` first, so a build scored on fewer labels drops
+    none, then labelled species, then queue-predicted ones not already there."""
     names = []
-    for path, col in ((health, "species"), (queue, "predicted_species")):
+    for path, col in ((kept, "species"), (health, "species"), (queue, "predicted_species")):
         if path is None:
             continue
         with open(path, newline="", encoding="utf-8") as f:
@@ -111,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--queue", type=Path, default=QUEUE_CSV, help="send queue whose predicted species are seeded too")
     ap.add_argument("--no-queue", action="store_true", help="seed from labelled species only")
     args = ap.parse_args(argv)
-    species = seed(args.species, None if args.no_queue else args.queue)
+    species = seed(args.species, None if args.no_queue else args.queue, OUT if OUT.exists() else None)
     if not species:
         sys.exit(f"no species in {args.species}")
     rows = rows_for(species, read_wcvp(args.wcvp_names, set(species)))

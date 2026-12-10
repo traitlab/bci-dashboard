@@ -18,6 +18,7 @@ import reference
 from assets import esc, hero, more, pctf, svg_hbar, table
 from confirmatory_panels import floor_note, require
 from explain import BAND_SHORT, THIN_MAX
+from growth_form import headline_note
 from status_words import STATUS
 from style import SELECT_ID
 
@@ -178,5 +179,5 @@ def review_line(c) -> str:
 
 def landing(c) -> str:
     """Everything above the first section heading."""
-    return "\n".join([intro(c), cards(c), populations(c), floor_note(require(c.cf)),
+    return "\n".join([intro(c), cards(c), populations(c), headline_note(c), floor_note(require(c.cf)),
                       status_bar(c), by_frames(c), review_line(c)])

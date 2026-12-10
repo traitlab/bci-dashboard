@@ -89,10 +89,24 @@ def test_the_pair_coverage_sentence_counts_the_recurring_pairs(panels):
                "split": "train"},
               {"gt": "e f", "ranked": [("g h", 0.9)], "global_key": "k3",
                "split": "val"}]
-    groups = panels._review_pairs(review)
+    groups = panels._review_pairs(review, {})
     assert [len(rows) for _, rows in groups] == [2, 1]
     # Most confident first inside a pair, recurring pairs first between them.
     assert [r["global_key"] for r in groups[0][1]] == ["k2", "k1"]
+
+
+def test_tree_vs_liana_pairs_are_tagged_and_listed_last(panels):
+    """A tree label with a liana guess is most often two plants in one close-up,
+    so it goes after the identifications even when it recurs more."""
+    review = [{"gt": "t", "ranked": [("l", 0.9)], "global_key": f"k{i}", "split": "train"}
+              for i in range(3)] + [{"gt": "t", "ranked": [("u", 0.9)], "global_key": "k9",
+                                     "split": "train"}]
+    forms = {"t": "tree", "l": "liana", "u": "tree"}
+    groups = panels._review_pairs(review, forms)
+    assert [p for p, _ in groups] == [("t", "u"), ("t", "l")]
+    html = panels.p_review(SimpleNamespace(**{**vars(fake_context(review)), "forms": forms}))
+    assert "3 of the 4 frames, under 1 pair, are a tree and a liana" in html
+    assert html.count("a tree and a liana</span>") == 1
 
 
 DISAGREEMENT = {"method": {"synonyms_from": "data/wcvp_cache.json",
@@ -108,7 +122,7 @@ def fake_context(review, n_adjudicated=0, mechanisms=None):
                            confident_ok=1.0, disagreement=DISAGREEMENT,
                            review_mechanisms=Counter(
                                mechanisms or ["species_conflict"] * len(review)),
-                           h=SimpleNamespace(gt_rows=list(review)))
+                           h=SimpleNamespace(gt_rows=list(review)), forms={})
 
 
 def test_a_frame_a_botanist_confirmed_still_counts_against_accuracy(panels):

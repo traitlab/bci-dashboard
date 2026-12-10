@@ -64,3 +64,21 @@ def test_seed_adds_queue_predicted_species_once(tmp_path):
     queue.write_text("predicted_species\nc d\ne f\ne f\n\n")
     assert gf.seed(health, queue) == ["a b", "c d", "e f"]
     assert gf.seed(health, None) == ["a b", "c d"]
+
+
+def test_seed_keeps_every_species_the_file_already_has(tmp_path):
+    """A build scored on fewer labels must not drop a species's row."""
+    kept = tmp_path / "growth_form.csv"
+    kept.write_text("species,growth_form,source\nx y,liana,WCVP:liana\nc d,tree,WCVP:tree\n")
+    health = tmp_path / "h.csv"
+    health.write_text("species\na b\nc d\n")
+    assert gf.seed(health, None, kept) == ["x y", "c d", "a b"]
+
+
+def test_liana_genera_a_botanist_named_are_lianas_in_the_committed_csv():
+    """The genera a botanist named as lianas in tree-vs-liana disagreements."""
+    path = REPO / "input" / "growth_form.csv"
+    forms = {r["species"]: r["growth_form"] for r in csv.DictReader(path.open(encoding="utf-8"))}
+    for genus in ("fridericia", "uncaria", "doliocarpus", "davilla"):
+        found = {f for sp, f in forms.items() if sp.split()[0] == genus}
+        assert found == {"liana"}, genus

@@ -16,6 +16,7 @@ from assets import (cap, esc, explorer_link, filterable_table, hero, more, num_c
 from crop_overlap import CROP_SIZE, FRAME_H, FRAME_W
 from explain import CONF_BAND_WORDS, method_panel, weighting_panel
 from figures import conf, top1
+from growth_form import tree_liana
 from held_out import note as held_out_note
 from status_words import (STATUS, filter_options, legend_entries,
                           status_precedence_note)
@@ -115,21 +116,23 @@ def hero_region(c):
 # ---------------------------------------------------------------------------
 
 
-def _review_pairs(review):
+def _review_pairs(review, forms):
     """The review frames grouped by label-and-prediction pair, recurring pairs first.
 
     ``figures._review`` already counts the pairs; it keeps confidences, not
     records, and a row on this table is a frame. Same key, so the two cannot
-    disagree about how many pairs there are. Order is frames per pair and then
-    the pair itself, so the pairs worth working first come first and the order
-    does not move between builds.
+    disagree about how many pairs there are. Tree-vs-liana pairs go last, apart
+    from the identifications worth a look (``growth_form.tree_liana``). Then
+    frames per pair and the pair itself, so the pairs worth working first come
+    first and the order does not move between builds.
     """
     groups: dict[tuple, list] = {}
     for r in review:
         groups.setdefault((r["gt"], top1(r)), []).append(r)
     for rows in groups.values():
         rows.sort(key=lambda r: -conf(r))
-    return sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    return sorted(groups.items(),
+                  key=lambda kv: (tree_liana(kv[1][0], forms), -len(kv[1]), kv[0]))
 
 
 def _project_split(cov):
@@ -184,6 +187,8 @@ def _review_table(c, groups, urls):
         # make: "1 frame" beside a single row says nothing the row does not.
         span = f' rowspan="{n}"' if n > 1 else ""
         tally = f'<span class="tally">{n} frames</span>' if n > 1 else ""
+        if tree_liana(rows[0], c.forms):
+            tally += '<span class="tally">a tree and a liana</span>'
         first = ' class="pair"'
         for i, r in enumerate(rows):
             key = r["global_key"]
@@ -221,12 +226,14 @@ def _link_note(here, wide):
 
 def p_review(c):
     """Every labelled frame worth a second look, grouped by confusable pair."""
-    groups = _review_pairs(c.review)
+    groups = _review_pairs(c.review, c.forms)
     n = len(c.review)
     # The pairs that recur, counted off the grouping itself so the sentence and
     # the headings cannot name different numbers.
     recur = [(p, rows) for p, rows in groups if len(rows) > 1]
     covered = sum(len(rows) for _, rows in recur)
+    mixed = [rows for _, rows in groups if tree_liana(rows[0], c.forms)]
+    n_mixed = sum(len(rows) for rows in mixed)
     # Linked only where a merge recorded the data row. Never guessed, never
     # fetched. The page-wide figure is the same join over every labelled frame,
     # which is what says whether this table's shortfall is local or general.
@@ -239,8 +246,13 @@ def p_review(c):
             f'{pctf(c.confident_ok)} of the time ({c.confident_hits:,} of '
             f'{len(c.confident):,}).</p>'
             f'<p class="note">All {n} frames, under {len(groups)} label-and-prediction '
-            f'pairs. The {len(recur)} pairs that recur come first and cover {covered} '
-            f'frames. The other {len(groups) - len(recur)} are one frame each.</p>'
+            f'pairs. The {len(recur)} pairs that recur cover {covered} frames and come '
+            f'first in their block; the other {len(groups) - len(recur)} are one frame '
+            f'each.</p>'
+            + (f'<p class="note"><b>{n_mixed} of the {n} frames, under {len(mixed)} '
+               f'pair{"" if len(mixed) == 1 else "s"}, are a tree and a liana</b>, most '
+               f'often two plants in one close-up, so they are tagged and listed last.</p>'
+               if mixed else '')
             + ap.mechanism_note(c.disagreement, c.review_mechanisms)
             # Which rows carry a link is read off the table itself, one link at a
             # time. The count and what closes the gap answer a question about the
