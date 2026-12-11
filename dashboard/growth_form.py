@@ -121,7 +121,7 @@ def headline_note(c) -> str:
         return ""
     return (f'<p class="note"><b>{a["n_tree_liana"]:,} of the {a["n_wrong"]:,} wrong top '
             f'predictions are a tree and a liana</b>, one labelled and the other predicted, '
-            f'over {a["n"]:,} frames. A botanist who checked these close-ups found two plants '
+            f'over {a["n"]:,} frames. A botanist who looked at some of these close-ups found two plants '
             f"in the frame, a tree and a liana growing on it, so both names can be right. The "
             f"rates above count them as errors; leaving them out, top-1 is {_kept(a)}. Where "
             f'{CROP_WORDS}, {g["n_tree_liana"]:,} of {g["n_wrong"]:,} wrong top predictions are '
@@ -152,7 +152,7 @@ def _split_table(s) -> str:
          lambda d: f'{pctf(ratio(d["n_correct"], d["n_kept"]))} of {d["n_kept"]:,}'))]
     return (f'<p class="note"><b>Wrong top predictions by growth form.</b> A tree and a '
             f"liana means the label is one and the prediction the other, either way round. "
-            f"A botanist who checked these close-ups found two plants in the frame, a tree "
+            f"A botanist who looked at some of these close-ups found two plants in the frame, a tree "
             f"and a liana growing on it, so both names can be right. Same growth form is "
             f"tree for tree, liana for liana or palm for palm; other is any other mix or a "
             f"form not known. A pair with an unknown form on either side is not counted as a "
