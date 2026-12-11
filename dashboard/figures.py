@@ -596,4 +596,5 @@ def prepare(h, *, verify_dir, fallback_tag) -> SimpleNamespace:
     fig["forms"] = growth_form.load()
     fig["growth_forms"] = growth_form.rows(sp_recs, fig["forms"])
     fig["growth_split"] = growth_form.split(sp_recs, fig["forms"])
+    fig["boxes_split"] = growth_form.boxes_split(sp_recs, fig["forms"], growth_form.boxed_taxa(h.canon))
     return SimpleNamespace(**fig)

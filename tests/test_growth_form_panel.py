@@ -36,7 +36,8 @@ def test_panel_gives_each_rate_its_count(gf):
     assert gf.page.PANELS["growth"] == ("model-health", gf.mod.p_growth_form)
     assert "growth" in gf.page.EXTERNAL_PANELS
     html = gf.mod.p_growth_form(SimpleNamespace(growth_forms=gf.mod.rows(RECS, FORMS),
-                                                growth_split=gf.mod.split(RECS, FORMS)))
+                                                growth_split=gf.mod.split(RECS, FORMS),
+                                                boxes_split=gf.mod.boxes_split(RECS, FORMS, None)))
     assert "66.7% of 3" in html and "0.0% of 1" in html and "100.0% of 1" in html
     assert "Crop shows the labelled plant" in html and "World Checklist of Vascular Plants (WCVP)" in html
     assert "input/growth_form.csv" not in html
@@ -111,3 +112,43 @@ def test_species_table_filters_on_growth_form(gf):
     assert 'id="form-filter"' in out and '<option value="liana">liana</option>' in out
     assert 'data-form="tree"' in out
     assert 'id="form-filter"' not in assets.filterable_table([("Species", False)], [["a"]], options=[])
+
+
+# s1 s2 s3 single-taxon (s3's box is the prediction, not the label), m1 m2 m3 mixed
+# (m1 a hit, m2 predicts the second boxed taxon, a liana for a tree, m3 neither),
+# n1 has no boxes.
+BOX_RECS = [{**gated(gt, guess, 0.9), "global_key": gk} for gk, gt, guess in (
+    ("comb_s1", "t1", "t1"), ("comb_s2", "t2", "t2"), ("comb_s3", "t1", "t2"),
+    ("comb_m1", "t1", "t1"), ("comb_m2", "t1", "l1"), ("comb_m3", "t1", "zz"),
+    ("comb_n1", "t1", "t1"))]
+BOX_CSV = ("base_image,x_min,y_min,x_max,y_max,width,height,lb_label\n"
+           + "".join(f"{b},0,0,9,9,4000,3000,{n}\n" for b, n in (
+               ("s1", "t1"), ("s2", "t2"), ("s3", "t2"), ("s3", "t2"), ("m1", "t1"), ("m1", "l1"),
+               ("m2", "t1"), ("m2", "l1"), ("m3", "t1"), ("m3", "l1"))))
+
+
+def test_boxes_score_any_boxed_taxon_on_mixed_photos_only(gf, tmp_path):
+    p = tmp_path / "export_boxes.csv"
+    assert gf.mod.boxed_taxa(str, p) is None
+    p.write_text(BOX_CSV)
+    boxed = gf.mod.boxed_taxa(str, p)
+    assert boxed["comb_m1"] == {"t1", "l1"} and boxed["comb_s3"] == {"t2"}
+    a = gf.mod.boxes_split(BOX_RECS, SPLIT_FORMS, boxed)["all"]
+    assert (a["n"], a["n_boxed"], a["n_single"], a["single_hit"]) == (7, 6, 3, 2)
+    assert a["single_box_only"] == 1
+    assert (a["n_mixed"], a["mixed_hit"], a["mixed_any"], a["gained_tl"]) == (3, 1, 2, 1)
+    assert gf.mod.boxes_split(BOX_RECS, SPLIT_FORMS, None)["all"]["n_boxed"] == 0
+
+
+def test_panel_states_the_boxes_table_or_says_there_is_none(gf, tmp_path):
+    p = tmp_path / "export_boxes.csv"
+    p.write_text(BOX_CSV)
+    c = {"growth_forms": gf.mod.rows(BOX_RECS, SPLIT_FORMS),
+         "growth_split": gf.mod.split(BOX_RECS, SPLIT_FORMS)}
+    html = gf.mod.p_growth_form(SimpleNamespace(
+        **c, boxes_split=gf.mod.boxes_split(BOX_RECS, SPLIT_FORMS, gf.mod.boxed_taxa(str, p))))
+    assert "Photos with boxes" in html and "6 of 7" in html
+    assert "33.3% of 3" in html and "66.7% of 3" in html and "1 of 1" in html
+    html = gf.mod.p_growth_form(SimpleNamespace(
+        **c, boxes_split=gf.mod.boxes_split(BOX_RECS, SPLIT_FORMS, None)))
+    assert "has boxes in the export" in html and "Photos with boxes" not in html
