@@ -272,7 +272,7 @@ def export_line(global_key, data_row_id, project_id, species="Ficus insipida"):
         "data_row": {"id": data_row_id, "global_key": global_key},
         "projects": {project_id: {"labels": [{"annotations": {"objects": [{
             "bounding_box": {"left": 0, "top": 0, "width": 10, "height": 10},
-            "classifications": [{"radio_answer": {"name": species}}],
+            "classifications": [{"name": "Taxón", "radio_answer": {"name": species}}],
         }]}}]}},
     }) + "\n"
 
