@@ -17,7 +17,7 @@ tabebuia rosea,tree,WCVP:tree
 sterculia apetala,tree,WCVP:tree
 uncaria tomentosa,liana,WCVP:liana
 virola surinamensis,tree,WCVP:tree
-protium stevensonii,unknown,WCVP:shrub or tree
+protium stevensonii,tree,WCVP:shrub or tree
 calophyllum longifolium,tree,WCVP:tree
 cecropia insignis,tree,WCVP:tree
 simarouba amara,tree,WCVP:tree
@@ -37,7 +37,7 @@ zanthoxylum ekmanii,tree,WCVP:tree
 ochroma pyramidale,tree,WCVP:tree
 pouteria stipitata,tree,WCVP:tree
 hippocratea volubilis,liana,WCVP:climbing shrub or liana
-tabernaemontana arborea,unknown,WCVP:shrub or tree
+tabernaemontana arborea,tree,WCVP:shrub or tree
 terminalia oblonga,tree,WCVP:tree
 chrysophyllum cainito,tree,WCVP:tree
 miconia argentea,unknown,WCVP:(none)
@@ -54,7 +54,7 @@ gustavia superba,tree,WCVP:tree
 poulsenia armata,tree,WCVP:tree
 sloanea terniflora,tree,WCVP:tree
 protium panamense,tree,WCVP:tree
-cordia alliodora,unknown,WCVP:shrub or tree
+cordia alliodora,tree,WCVP:shrub or tree
 guazuma ulmifolia,tree,WCVP:tree
 spondias radlkoferi,tree,WCVP:tree
 inga marginata,tree,WCVP:tree
@@ -71,7 +71,7 @@ mascagnia divaricata,liana,WCVP:climbing shrub
 lonchocarpus heptaphyllus,tree,WCVP:tree
 nectandra lineata,tree,WCVP:tree
 protium tenuifolium,tree,WCVP:tree
-trema micranthum,unknown,WCVP:shrub or tree
+trema micranthum,tree,WCVP:shrub or tree
 combretum decandrum,liana,WCVP:climbing shrub
 enterolobium cyclocarpum,tree,WCVP:tree
 fridericia schumanniana,liana,WCVP:liana
@@ -93,7 +93,7 @@ amphilophium crucigerum,liana,WCVP:liana
 amphilophium paniculatum,liana,WCVP:liana
 bignonia aequinoctialis,liana,WCVP:liana
 cordia panamensis,tree,WCVP:tree
-croton billbergianus,unknown,WCVP:shrub or tree
+croton billbergianus,tree,WCVP:shrub or tree
 hylenaea praecelsa,liana,WCVP:climber
 paullinia fuscescens,liana,WCVP:climbing shrub
 tontelea passiflora,liana,WCVP:scrambling shrub or tree
@@ -108,12 +108,12 @@ ficus yoponensis,tree,WCVP:tree
 jupunba macradenia,tree,WCVP:tree
 lafoensia punicifolia,tree,WCVP:tree
 machaerium isadelphum,liana,WCVP:liana
-macrocnemum roseum,unknown,WCVP:shrub or tree
+macrocnemum roseum,tree,WCVP:shrub or tree
 moquilea platypus,tree,WCVP:tree
 pouteria reticulata,tree,WCVP:tree
 trema domingense,tree,WCVP:tree
 vatairea erythrocarpa,tree,WCVP:tree
-cassipourea elliptica,unknown,WCVP:shrub or tree
+cassipourea elliptica,tree,WCVP:shrub or tree
 coccoloba excelsa,liana,WCVP:scrambling shrub or tree
 cosmibuena macrocarpa,tree,WCVP:tree
 dendropanax arboreus,tree,WCVP:tree
@@ -140,7 +140,7 @@ anacardium occidentale,tree,WCVP:tree
 annona spraguei,tree,WCVP:tree
 blakea parasitica,unknown,WCVP:epiphyte
 bombax ceiba,tree,WCVP:tree
-casearia arborea,unknown,WCVP:shrub or tree
+casearia arborea,tree,WCVP:shrub or tree
 cecropia obtusifolia,tree,WCVP:tree
 chomelia psilocarpa,unknown,WCVP:(none)
 cissus erosa,liana,WCVP:liana
@@ -153,7 +153,7 @@ doliocarpus major,liana,WCVP:scrambling shrub
 doliocarpus multiflorus,liana,WCVP:liana
 eugenia florida,shrub,WCVP:shrub
 eugenia nesiotica,tree,WCVP:tree
-faramea occidentalis,unknown,WCVP:shrub or tree
+faramea occidentalis,tree,WCVP:shrub or tree
 fevillea cordifolia,liana,WCVP:climber
 ficus costaricana,tree,WCVP:tree
 gnetum leyboldii,liana,WCVP:climber
@@ -166,10 +166,10 @@ inga sapindoides,tree,WCVP:tree
 lacmellea panamensis,tree,WCVP:tree
 lindackeria laurina,tree,WCVP:tree
 mangifera indica,tree,WCVP:tree
-margaritaria nobilis,unknown,WCVP:shrub or tree
+margaritaria nobilis,tree,WCVP:shrub or tree
 martinella obovata,liana,WCVP:liana
 ocotea puberula,tree,WCVP:tree
-ocotea whitei,unknown,WCVP:shrub or tree
+ocotea whitei,tree,WCVP:shrub or tree
 ormosia macrocalyx,tree,WCVP:tree
 passiflora auriculata,liana,WCVP:climber
 paullinia bracteosa,liana,WCVP:liana
@@ -183,13 +183,13 @@ tetracera portobellensis,liana,WCVP:liana
 tetrapterys tinifolia,liana,WCVP:liana
 trichospermum mexicanum,tree,WCVP:tree
 turpinia occidentalis,tree,WCVP:tree
-vismia macrophylla,unknown,WCVP:shrub or tree
+vismia macrophylla,tree,WCVP:shrub or tree
 vitis tiliifolia,liana,WCVP:liana
 persicaria hydropiperoides,unknown,WCVP:perennial or rhizomatous geophyte
-laguncularia racemosa,unknown,WCVP:shrub or tree
+laguncularia racemosa,tree,WCVP:shrub or tree
 sapium laurifolium,tree,WCVP:tree
 boerhavia coccinea,unknown,WCVP:annual or perennial
-comocladia guatemalensis,unknown,WCVP:shrub or tree
+comocladia guatemalensis,tree,WCVP:shrub or tree
 tillandsia bulbosa,unknown,WCVP:epiphyte
 clusia multiflora,tree,WCVP:tree
 spondias purpurea,tree,WCVP:tree
@@ -200,7 +200,7 @@ lysiloma latisiliquum,tree,WCVP:tree
 agdestis clematidea,liana,"WCVP:climbing, sometimes tuberous shrub"
 robrichia schomburgkii,tree,WCVP:tree
 olyra latifolia,unknown,WCVP:herbaceous bamboo
-passovia pedunculata,liana,WCVP:climbing hemiparasite
+passovia pedunculata,unknown,override;WCVP:climbing hemiparasite
 pelliciera rhizophorae,tree,WCVP:tree
 gmelina arborea,tree,WCVP:tree
 arthrostemma ciliatum,unknown,WCVP:(none)
@@ -209,41 +209,41 @@ parinari excelsa,tree,WCVP:tree
 paullinia pinnata,liana,WCVP:scrambling shrub or liana
 selenicereus monacanthus,liana,WCVP:climbing succulent
 bactris maraja,palm,family:Arecaceae;WCVP:shrub or tree
-casearia sylvestris,unknown,WCVP:shrub or tree
+casearia sylvestris,tree,WCVP:shrub or tree
 miconia prasina,tree,WCVP:tree
 calycophyllum candidissimum,tree,WCVP:tree
 ficus citrifolia,tree,WCVP:tree
 phoradendron dipterum,unknown,WCVP:hemiparasitic subshrub
 colubrina asiatica,liana,WCVP:scrambling shrub or tree
-psychotria nervosa,unknown,WCVP:shrub or tree
+psychotria nervosa,tree,WCVP:shrub or tree
 aechmea tillandsioides,unknown,WCVP:epiphyte
 spirotheca rosea,unknown,WCVP:hemiepiphytic shrub
 cissampelos tropaeolifolia,liana,WCVP:liana
 chamaedorea tepejilote,palm,family:Arecaceae;WCVP:shrub
 cordia dentata,tree,WCVP:tree
-entada polystachya,unknown,no WCVP match
-phyllanthus mocinoanus,unknown,WCVP:shrub or tree
-cnidoscolus megacanthus,unknown,WCVP:shrub or tree
-xylopia aromatica,unknown,WCVP:shrub or tree
+entada polystachya,liana,override;no WCVP match
+phyllanthus mocinoanus,tree,WCVP:shrub or tree
+cnidoscolus megacanthus,tree,WCVP:shrub or tree
+xylopia aromatica,tree,WCVP:shrub or tree
 castilla elastica,tree,WCVP:tree
 trichostigma octandrum,liana,WCVP:scrambling shrub or tree
 maclura tinctoria,tree,WCVP:tree
 iriartea deltoidea,palm,family:Arecaceae;WCVP:tree
-annona glabra,unknown,WCVP:shrub or tree
-sterculia tragacantha,unknown,WCVP:shrub or tree
+annona glabra,tree,WCVP:shrub or tree
+sterculia tragacantha,tree,WCVP:shrub or tree
 argyreia nervosa,liana,WCVP:liana
-sarcomphalus joazeiro,unknown,WCVP:shrub or tree
+sarcomphalus joazeiro,tree,WCVP:shrub or tree
 croton matourensis,tree,WCVP:tree
-xylopia frutescens,unknown,WCVP:shrub or tree
-duranta erecta,unknown,WCVP:shrub or tree
+xylopia frutescens,tree,WCVP:shrub or tree
+duranta erecta,tree,WCVP:shrub or tree
 mikania cordifolia,unknown,WCVP:(none)
-pittocaulon velatum,unknown,WCVP:shrub or tree
+pittocaulon velatum,tree,WCVP:shrub or tree
 vitex parviflora,tree,WCVP:tree
 dalbergia ecastaphyllum,liana,WCVP:scrambling shrub or tree
 selaginella willdenowii,unknown,WCVP:subshrub
 philodendron warszewiczii,liana,WCVP:climber
-bursera schlechtendalii,unknown,WCVP:shrub or tree
-acalypha macrostachya,unknown,WCVP:shrub or tree
+bursera schlechtendalii,tree,WCVP:shrub or tree
+acalypha macrostachya,tree,WCVP:shrub or tree
 casearia bicolor,tree,WCVP:tree
 oryctanthus spicatus,unknown,WCVP:hemiparasitic epiphyte
 callitriche heterophylla,unknown,WCVP:hydrosubshrub
@@ -257,19 +257,19 @@ bonellia macrocarpa,shrub,WCVP:shrub
 xylosma flexuosa,tree,WCVP:tree
 barkeria obovata,unknown,WCVP:epiphyte
 evolvulus nummularius,unknown,WCVP:perennial or annual
-phyllanthus acuminatus,unknown,WCVP:shrub or tree
+phyllanthus acuminatus,tree,WCVP:shrub or tree
 erythrina poeppigiana,tree,WCVP:tree
 dioclea virgata,liana,WCVP:climbing shrub
 passiflora filipes,liana,WCVP:climbing shrub or liana
 pleurothyrium palmanum,tree,WCVP:tree
 ixora coccinea,shrub,WCVP:shrub
-bowdichia virgilioides,unknown,WCVP:shrub or tree
+bowdichia virgilioides,tree,WCVP:shrub or tree
 funtumia elastica,tree,WCVP:tree
-muellera monilis,unknown,WCVP:shrub or tree
+muellera monilis,tree,WCVP:shrub or tree
 momordica charantia,liana,WCVP:climbing annual
-blepharidium guatemalense,unknown,WCVP:shrub or tree
-ligustrum sinense,unknown,WCVP:shrub or tree
-ligustrum ovalifolium,unknown,WCVP:shrub or tree
+blepharidium guatemalense,tree,WCVP:shrub or tree
+ligustrum sinense,tree,WCVP:shrub or tree
+ligustrum ovalifolium,tree,WCVP:shrub or tree
 piscidia piscipula,tree,WCVP:tree
 myroxylon balsamum,tree,WCVP:tree
 lonchocarpus sericeus,tree,WCVP:tree
@@ -285,51 +285,51 @@ himatanthus articulatus,tree,WCVP:tree
 gyrocarpus americanus,tree,WCVP:tree
 pisonia aculeata,liana,WCVP:scrambling shrub or liana
 psiguria warscewiczii,liana,WCVP:climbing subshrub
-piparea dentata,unknown,WCVP:shrub or tree
+piparea dentata,tree,WCVP:shrub or tree
 cardiospermum grandiflorum,liana,WCVP:climbing annual or perennial
 sida ciliaris,unknown,WCVP:subshrub
 sarcomphalus cinnamomum,tree,WCVP:tree
-cabralea canjerana,unknown,WCVP:shrub or tree
+cabralea canjerana,tree,WCVP:shrub or tree
 astrocaryum mexicanum,palm,family:Arecaceae;WCVP:shrub or tree
 thouinidium decandrum,tree,WCVP:tree
 pseudalbizzia adinocephala,tree,WCVP:tree
-dalbergia sissoo,unknown,WCVP:shrub or tree
-casearia decandra,unknown,WCVP:shrub or tree
-bursera graveolens,unknown,WCVP:shrub or tree
+dalbergia sissoo,tree,WCVP:shrub or tree
+casearia decandra,tree,WCVP:shrub or tree
+bursera graveolens,tree,WCVP:shrub or tree
 maripa nicaraguensis,liana,WCVP:liana
-haematoxylum campechianum,unknown,WCVP:shrub or tree
+haematoxylum campechianum,tree,WCVP:shrub or tree
 andira inermis,tree,WCVP:tree
 brassavola nodosa,unknown,WCVP:epiphyte or lithophyte
 alchorneopsis floribunda,tree,WCVP:tree
 morisonia flexuosa,liana,WCVP:scrambling tree
-damburneya umbrosa,unknown,WCVP:shrub or tree
+damburneya umbrosa,tree,WCVP:shrub or tree
 guilandina bonduc,liana,WCVP:climbing shrub or liana
-cordia collococca,unknown,WCVP:shrub or tree
+cordia collococca,tree,WCVP:shrub or tree
 mormodes powellii,unknown,WCVP:pseudobulbous epiphyte
 campyloneurum phyllitidis,unknown,WCVP:epiphyte
-diospyros nigra,unknown,WCVP:shrub or tree
+diospyros nigra,tree,WCVP:shrub or tree
 diphysa americana,tree,WCVP:tree
 bactris major,palm,family:Arecaceae;WCVP:shrub or tree
-guettarda macrosperma,unknown,WCVP:shrub or tree
-volkameria glabra,unknown,WCVP:shrub or tree
+guettarda macrosperma,tree,WCVP:shrub or tree
+volkameria glabra,tree,WCVP:shrub or tree
 mimosa myriadenia,liana,WCVP:scrambling shrub
 passiflora vesicaria,liana,WCVP:climber
 gaussia maya,palm,family:Arecaceae;WCVP:tree
-dialium guianense,liana,WCVP:scrambling shrub or tree
+dialium guianense,tree,override;WCVP:scrambling shrub or tree
 urochloa distachyos,unknown,WCVP:perennial or annual
-rhizophora mangle,unknown,WCVP:shrub or tree
+rhizophora mangle,tree,WCVP:shrub or tree
 adenocalymma inundatum,unknown,no WCVP match
 chamaedorea costaricana,palm,family:Arecaceae;WCVP:shrub
 jasminum fluminense,liana,WCVP:climber
 cespedesia spathulata,tree,WCVP:tree
-ziziphus jujuba,unknown,WCVP:shrub or tree
+ziziphus jujuba,tree,WCVP:shrub or tree
 pristimera celastroides,liana,WCVP:liana
 quercus oleoides,tree,WCVP:tree
 vanilla mexicana,liana,WCVP:climber
 gouania lupuloides,liana,WCVP:climbing shrub or liana
-amyris elemifera,unknown,WCVP:shrub or tree
+amyris elemifera,tree,WCVP:shrub or tree
 guarea bullata,tree,WCVP:tree
-pithecellobium keyense,unknown,WCVP:shrub or tree
+pithecellobium keyense,tree,WCVP:shrub or tree
 bromelia karatas,unknown,WCVP:perennial
 melicoccus oliviformis,tree,WCVP:tree
 drypetes lateriflora,tree,WCVP:tree
@@ -355,7 +355,7 @@ cenostigma eriostachys,tree,WCVP:tree
 licaria triandra,tree,WCVP:tree
 cecropia angustifolia,tree,WCVP:tree
 canavalia rosea,liana,WCVP:scrambling perennial or subshrub
-casearia guianensis,unknown,WCVP:shrub or tree
+casearia guianensis,tree,WCVP:shrub or tree
 inga edulis,tree,WCVP:tree
 couepia polyandra,tree,WCVP:tree
 nypa fruticans,palm,family:Arecaceae;WCVP:helophyte or subshrub
@@ -371,15 +371,15 @@ manicaria saccifera,palm,family:Arecaceae;WCVP:shrub or tree
 acrostichum aureum,unknown,WCVP:perennial
 homalium racemosum,tree,WCVP:tree
 manilkara chicle,tree,WCVP:tree
-ardisia palmana,unknown,WCVP:shrub or tree
+ardisia palmana,tree,WCVP:shrub or tree
 clerodendrum speciosissimum,shrub,WCVP:shrub
 samanea saman,tree,WCVP:tree
-schaefferia frutescens,unknown,WCVP:shrub or tree
+schaefferia frutescens,tree,WCVP:shrub or tree
 welfia regia,palm,family:Arecaceae;WCVP:tree
 microdesmia arborea,tree,WCVP:tree
-eugenia rhombea,unknown,WCVP:shrub or tree
+eugenia rhombea,tree,WCVP:shrub or tree
 weinmannia trianae,tree,WCVP:tree
-cupania scrobiculata,unknown,WCVP:shrub or tree
+cupania scrobiculata,tree,WCVP:shrub or tree
 prunus myrtifolia,tree,WCVP:tree
 elaeis guineensis,palm,family:Arecaceae;WCVP:tree
 ulmus parvifolia,tree,WCVP:tree
@@ -395,6 +395,42 @@ manilkara staminodella,tree,WCVP:tree
 goethalsia meiantha,tree,WCVP:tree
 cupania americana,tree,WCVP:tree
 setaria palmifolia,unknown,WCVP:perennial
-ormosia coccinea,unknown,WCVP:shrub or tree
+ormosia coccinea,tree,WCVP:shrub or tree
 hirtella triandra,tree,WCVP:tree
-swartzia simplex var. continentalis,unknown,no WCVP match
+swartzia simplex var. continentalis,tree,WCVP:tree;of swartzia simplex
+ageratina ligustrina,tree,WCVP:shrub or tree
+annona purpurea,tree,WCVP:tree
+bactris gasipaes,palm,family:Arecaceae;WCVP:tree
+bactris pilosa,palm,family:Arecaceae;WCVP:shrub or tree
+begonia carolineifolia,unknown,WCVP:epiphytic subshrub
+cascabela ovata,tree,WCVP:shrub or tree
+cedrela salvadorensis,tree,WCVP:tree
+cestrum tomentosum,tree,WCVP:shrub or tree
+cocos nucifera,palm,family:Arecaceae;WCVP:tree
+coffea arabica,tree,WCVP:shrub or tree
+cornutia pyramidata,tree,WCVP:shrub or tree
+crateva tapia,tree,WCVP:shrub or tree
+cupania glabra,tree,WCVP:shrub or tree
+cyrilla racemiflora,tree,WCVP:shrub or tree
+delonix regia,tree,WCVP:tree
+epidendrum flexuosum,unknown,WCVP:perennial or epiphyte
+epiphyllum hookeri,unknown,WCVP:epiphyte
+erythroxylum rotundifolium,tree,WCVP:shrub or tree
+eugenia axillaris,tree,WCVP:shrub or tree
+falcataria falcata,tree,WCVP:tree
+ficus dendrocida,tree,WCVP:tree
+hampea appendiculata,tree,WCVP:shrub or tree
+inga vera,tree,WCVP:tree
+iochroma arborescens,tree,WCVP:shrub or tree
+jacquiniella globosa,unknown,WCVP:epiphyte or lithophyte
+machaerium floribundum,liana,WCVP:scrambling shrub or tree
+mucuna urens,liana,WCVP:climber
+phoradendron chrysocladon,unknown,WCVP:hemiparasitic epiphyte
+pouteria sapota,tree,WCVP:tree
+sloanea grandiflora,tree,WCVP:tree
+stigmaphyllon ellipticum,liana,WCVP:liana
+syzygium paniculatum,tree,WCVP:shrub or tree
+ulmus mexicana,tree,WCVP:tree
+zanthoxylum arborescens,tree,WCVP:tree
+zanthoxylum rhoifolium,tree,WCVP:tree
+swartzia simplex var. grandiflora,tree,WCVP:tree;of swartzia simplex

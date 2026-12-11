@@ -224,6 +224,7 @@ def test_a_link_into_a_moved_project_opens_the_same_row_in_its_successor(tmp_pat
 @pytest.mark.parametrize("line, expected", [
     ("  link_project_moved: {old1: new1, old2: new2}\n", {"old1": "new1", "old2": "new2"}),
     ("  link_project_moved: {}\n", {}),
+    ("  link_project_moved: {\"old1\": 'new1'}\n", {"old1": "new1"}),
     ("", {}),
 ])
 def test_moves_are_read_from_config(tmp_path, line, expected):
@@ -231,6 +232,14 @@ def test_moves_are_read_from_config(tmp_path, line, expected):
     p.write_text("labelbox:\n  link_project: legacy\n" + line, encoding="utf-8")
     assert hc.link_project_moves(str(p)) == expected
     assert hc.link_project_moves(str(tmp_path / "gone.yaml")) == {}
+
+
+@pytest.mark.parametrize("line", ["  link_project_moved: {old1}\n", "  link_project_moved:\n    old1: new1\n"])
+def test_a_moves_key_that_parses_to_nothing_is_an_error(tmp_path, line):
+    p = tmp_path / "config.yaml"
+    p.write_text("labelbox:\n  link_project: legacy\n" + line, encoding="utf-8")
+    with pytest.raises(ValueError, match="link_project_moved"):
+        hc.link_project_moves(str(p))
 
 
 def test_the_shipped_config_moves_plots_old_into_plots():
