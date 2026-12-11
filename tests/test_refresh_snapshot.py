@@ -412,7 +412,7 @@ def fixture_export(
     )
     (repo / "data/splits.csv").write_text("global_key,split\ncomb_one.JPG,test\n")
     box = {"bounding_box": {"left": 0, "top": 0, "width": 10, "height": 10}}
-    answer = {"radio_answer": {"name": "Hura crepitans-HURACR"}}
+    answer = {"name": "Taxón", "radio_answer": {"name": "Hura crepitans-HURACR"}}
     project = {"labels": []}
     if labelled:
         project["labels"] = [

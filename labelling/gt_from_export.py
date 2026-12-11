@@ -59,6 +59,8 @@ GT = REPO / "data" / "gt_dominant_taxon.csv"
 SPLITS = REPO / "data" / "splits.csv"
 BOXES = REPO / "data" / "export_boxes.csv"
 GT_KEY_PREFIX = "comb_"
+# The species radio on a crown box. A box can carry other radios (growth form).
+TAXON_RADIO_NAME = "Taxón"
 
 SPECIES_LIST = Path(os.environ.get("BCI_SPECIES_LIST") or REPO / "data" / "bcnm_species_list.csv")
 # Names an earlier run stored after stripping the code, and the code the lab's label list gave them.
@@ -158,7 +160,7 @@ def export_dominants(ndjson_path: Path):
                         sp = next(
                             (species_name(c["radio_answer"]["name"])
                              for c in obj.get("classifications", [])
-                             if "radio_answer" in c),
+                             if c.get("name") == TAXON_RADIO_NAME and "radio_answer" in c),
                             None,
                         )
                         if sp is None:

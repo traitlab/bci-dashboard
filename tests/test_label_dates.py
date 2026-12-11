@@ -27,7 +27,7 @@ def line(global_key, *made, species="Ficus insipida"):
     labels = [{"label_details": {"created_at": m},
                "annotations": {"objects": [{
                    "bounding_box": {"left": 0, "top": 0, "width": 10, "height": 10},
-                   "classifications": [{"radio_answer": {"name": species}}],
+                   "classifications": [{"name": "Taxón", "radio_answer": {"name": species}}],
                }]}} for m in made]
     return json.dumps({
         "data_row": {"id": "dr_" + global_key, "global_key": global_key},
@@ -155,3 +155,23 @@ def test_a_crown_with_no_box_area_stops_the_merge_instead_of_guessing(gfe, tmp_p
     p.write_text(json.dumps(row) + "\n", encoding="utf-8")
     with pytest.raises(SystemExit, match="DJI_1.JPG"):
         gfe.export_dominants(p)
+
+
+def test_a_growth_form_radio_is_never_read_as_the_species(gfe, tmp_path):
+    """A box with a growth form and no species has no species, whatever its size."""
+    form = {"name": "Forma de vida", "radio_answer": {"name": "Trepadora"}}
+    taxon = {"name": "Taxón", "radio_answer": {"name": "Fridericia patellifera"}}
+    objects = [
+        {"bounding_box": {"left": 0, "top": 0, "width": 90, "height": 90},
+         "classifications": [form]},
+        {"bounding_box": {"left": 0, "top": 0, "width": 10, "height": 10},
+         "classifications": [form, taxon]},
+    ]
+    path = tmp_path / "e.ndjson"
+    path.write_text(json.dumps({
+        "data_row": {"id": "dr", "global_key": "a.JPG"},
+        "projects": {PROJECT: {"labels": [{"annotations": {"objects": objects}}]}},
+    }) + "\n")
+    dominants, boxes, _, _ = gfe.export_dominants(path)
+    assert dominants == {"a.JPG": "Fridericia patellifera"}
+    assert [b["lb_label"] for b in boxes] == ["Fridericia patellifera"]

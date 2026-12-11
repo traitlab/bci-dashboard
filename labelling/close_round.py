@@ -28,13 +28,12 @@ from types import SimpleNamespace
 import labelbox as lb
 import rounds
 import settings
-from gt_from_export import species_name
+from gt_from_export import TAXON_RADIO_NAME, species_name
 
 REPO = Path(__file__).resolve().parents[1]
 GT_CSV = REPO / "data" / "gt_dominant_taxon.csv"
 EXPORT_TIMEOUT_SEC = 600
 TAXON_TOOL_NAME = "Planta"
-TAXON_RADIO_NAME = "Taxón"
 
 
 def load_existing_gt(gt_path: Path) -> set[str]:
