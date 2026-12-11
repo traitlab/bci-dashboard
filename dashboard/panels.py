@@ -273,8 +273,8 @@ def p_review(c):
             + (f'<p class="note"><b>{n_mixed} of the {n} frames, under {len(mixed)} '
                f'pair{"" if len(mixed) == 1 else "s"}, are a tree and a liana</b>: the '
                f'label is one and the prediction the other. They are tagged with which is '
-               f'which and listed last, under their own heading. A botanist who checked '
-               f'these close-ups found two plants in the frame, a tree and a liana growing '
+               f'which and listed last, under their own heading. A botanist who looked at '
+               f'some of these close-ups found two plants in the frame, a tree and a liana growing '
                f'on it, so both names can be right. For a tagged row, open the photo and '
                f'check whether both plants are in the frame; if so, the label may stand.</p>'
                if mixed else '')
