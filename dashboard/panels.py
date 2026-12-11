@@ -8,8 +8,6 @@ in ``status_words.py``, the other pages' panels in ``queue_panels.py`` and
 
 from __future__ import annotations
 
-from urllib.parse import quote
-
 import assess_panels as ap
 import core as hc
 from assets import (cap, esc, explorer_link, filterable_table, hero, more, num_cell, panel,
@@ -18,7 +16,7 @@ from assets import (cap, esc, explorer_link, filterable_table, hero, more, num_c
 from crop_overlap import CROP_SIZE, FRAME_H, FRAME_W
 from explain import CONF_BAND_WORDS, method_panel, weighting_panel
 from figures import conf, top1
-from growth_form import tree_liana
+from growth_form import direction, tree_liana
 from held_out import note as held_out_note
 from status_words import (STATUS, filter_options, legend_entries,
                           status_precedence_note)
@@ -159,8 +157,10 @@ def _project_split(cov):
 # The columns of the one review table, numeric flag second, as ``table`` takes
 # them. The first two are the pair, and a pair with several frames writes them
 # once and spans them down its own rows.
+# The photo link comes before the long frame name, so it is reachable on a phone
+# without scrolling past it.
 REVIEW_COLUMNS = [("botanist label", False), ("Pl@ntNet's top prediction", False),
-                  ("confidence", True), ("frame", False), ("photo", False)]
+                  ("confidence", True), ("photo", False), ("frame", False)]
 
 
 def _review_table(c, groups, urls):
@@ -179,29 +179,38 @@ def _review_table(c, groups, urls):
     leave a one-frame pair as one line.
     """
     out = ["<table><thead><tr>"]
+    n_mixed = sum(len(rows) for _, rows in groups if tree_liana(rows[0], c.forms))
     for text, num in REVIEW_COLUMNS:
         cls = ' class="num"' if num else ""
         out.append(f"<th{cls}>{text}</th>")
     out.append("</tr></thead><tbody>")
+    heading_done = False
     for (gt, pr), rows in groups:
+        # The tree-and-liana pairs are the last block, so one separator row opens it.
+        if not heading_done and tree_liana(rows[0], c.forms):
+            heading_done = True
+            out.append(f'<tr><th colspan="{len(REVIEW_COLUMNS)}" scope="colgroup">'
+                       f'A tree and a liana ({n_mixed} frames)</th></tr>')
         n = len(rows)
         # The count rides the pair it belongs to, and only where there is one to
         # make: "1 frame" beside a single row says nothing the row does not.
         span = f' rowspan="{n}"' if n > 1 else ""
         tally = f'<span class="tally">{n} frames</span>' if n > 1 else ""
         if tree_liana(rows[0], c.forms):
-            tally += '<span class="tally">a tree and a liana</span>'
+            tally += f'<span class="tally">{direction(rows[0], c.forms)}</span>'
         first = ' class="pair"'
         for i, r in enumerate(rows):
             key = r["global_key"]
-            frame = (f'<a href="{esc(urls[key])}" target="_blank" rel="noopener">'
+            frame = (f'<a href="{esc(urls[key])}" target="_blank" rel="noopener" '
+                     f'aria-label="{esc("Frame " + key + " in Labelbox, opens in a new tab")}">'
                      f'{esc(key)}</a>') if key in urls else esc(key)
-            pair = (f'<td class="pair"{span}><span class="sp">{explorer_link(c, gt, "recorded", esc(cap(gt)))}</span></td>'
-                    f'<td class="pair"{span}><span class="sp">{explorer_link(c, pr, "prediction", esc(cap(pr)))}</span>'
-                    f'{tally}</td>') if i == 0 else ""
+            # Row headers, so a screen reader reads the pair with each of its frames.
+            pair = (f'<th scope="rowgroup" class="pair"{span}><span class="sp">{explorer_link(c, gt, "recorded", esc(cap(gt)))}</span></th>'
+                    f'<th scope="rowgroup" class="pair"{span}><span class="sp">{explorer_link(c, pr, "prediction", esc(cap(pr)))}</span>'
+                    f'{tally}</th>') if i == 0 else ""
             out.append(f'<tr{first if i == 0 else ""}>{pair}'
                        f'<td class="num">{conf(r):.2f}</td>'
-                       f'<td>{frame}</td><td>{_photo_link(key)}</td></tr>')
+                       f'<td>{_photo_link(key)}</td><td>{frame}</td></tr>')
     out.append("</tbody></table>")
     return (scroll_region("\n".join(out), REVIEW_COLUMNS)
             + source_note("label_review_queue.csv"))
@@ -213,9 +222,8 @@ def _photo_link(key):
     Named as labelling/fetch_photo_thumbs.py names it, so it is the file the
     Pages workflow unpacks under thumbs/480/ beside this page.
     """
-    name = quote(key, safe="!'()*")  # what encodeURIComponent leaves unescaped
-    return (f'<a href="thumbs/480/{esc(name)}.webp" '
-            f'target="_blank" rel="noopener">photo</a>')
+    return (f'<a href="thumbs/480/{esc(hc.thumb_name(key))}" target="_blank" rel="noopener" '
+            f'aria-label="{esc("Photo of " + key + ", opens in a new tab")}">photo</a>')
 
 
 def _link_note(here, wide):
@@ -263,9 +271,15 @@ def p_review(c):
             f'first in their block; the other {len(groups) - len(recur)} are one frame '
             f'each.</p>'
             + (f'<p class="note"><b>{n_mixed} of the {n} frames, under {len(mixed)} '
-               f'pair{"" if len(mixed) == 1 else "s"}, are a tree and a liana</b>, most '
-               f'often two plants in one close-up, so they are tagged and listed last.</p>'
+               f'pair{"" if len(mixed) == 1 else "s"}, are a tree and a liana</b>: the '
+               f'label is one and the prediction the other. They are tagged with which is '
+               f'which and listed last, under their own heading. A botanist who looked at '
+               f'some of these close-ups found two plants in the frame, a tree and a liana growing '
+               f'on it, so both names can be right. For a tagged row, open the photo and '
+               f'check whether both plants are in the frame; if so, the label may stand.</p>'
                if mixed else '')
+            + '<p class="note">The frame link opens Labelbox and needs project access. '
+              'The photo link opens the image with no login.</p>'
             + ap.mechanism_note(c.disagreement, c.review_mechanisms)
             # Which rows carry a link is read off the table itself, one link at a
             # time. The count and what closes the gap answer a question about the
@@ -287,8 +301,8 @@ def p_review(c):
                  # The file is named under the table by `source_note`, and the
                  # first sentence already says what the list is for, so both the
                  # ask and the repeat came out of the lede.
-                 f"Either the label or the model is wrong, and one look settles "
-                 f"which.", body)
+                 f"On each, one look at the photo shows whether the label, the model, "
+                 f"or both are right.", body)
 
 
 # The rows that start hidden are exactly the ones the page already calls "too

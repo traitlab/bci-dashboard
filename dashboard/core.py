@@ -15,6 +15,7 @@ import os
 import re
 import unicodedata
 from collections import defaultdict
+from urllib.parse import quote
 
 # --- INPUT PATHS ---
 # Derived from the checkout so a clone runs anywhere, each with an override:
@@ -165,6 +166,7 @@ LINK_PROJECT_DEFAULT = LINK_PROJECT_LEGACY
 _LINK_PROJECT_RE = re.compile(r"^\s+link_project:\s*([A-Za-z_-]+)", re.MULTILINE)
 # ``labelbox.link_project_moved``: a one-line flow mapping, old project -> new.
 _LINK_PROJECT_MOVED_RE = re.compile(r"^\s+link_project_moved:\s*\{([^}]*)\}", re.MULTILINE)
+_LINK_PROJECT_MOVED_KEY = re.compile(r"^\s+link_project_moved:", re.MULTILINE)
 
 # Botanist verdicts on frames the review queue raised. Without a recorded ruling
 # the queue raises the same frame forever. Tracked in git, or lost on a re-clone.
@@ -549,15 +551,36 @@ def link_project_moves(config_path: str = CONFIG_YAML) -> dict[str, str]:
     A legacy URL names the project a frame was first labelled in. Where that
     project was emptied of botanists after its rows moved on, the link still
     resolves for an admin and for nobody else, so it is rewritten to the same
-    data row in the project that holds it now. An absent file or key is no moves.
+    data row in the project that holds it now. An absent file or key, or an explicit
+    ``{}``, is no moves. Ids may be quoted. A key that is present but gives no
+    ``old: new`` pair (a typo, or a block mapping this reader cannot parse) raises,
+    because dropping it would send botanists to links they cannot open.
     """
     try:
         with open(config_path, encoding="utf-8") as fh:
-            m = _LINK_PROJECT_MOVED_RE.search(fh.read())
+            text = fh.read()
     except OSError:
         return {}
-    pairs = (item.split(":", 1) for item in (m.group(1).split(",") if m else ()) if ":" in item)
-    return {old.strip(): new.strip() for old, new in pairs if old.strip() and new.strip()}
+    m = _LINK_PROJECT_MOVED_RE.search(text)
+    if not m:
+        if _LINK_PROJECT_MOVED_KEY.search(text):
+            raise ValueError(f"{config_path}: labelbox.link_project_moved must be one line, "
+                             f"{{old_id: new_id}}")
+        return {}
+    pairs = (item.split(":", 1) for item in m.group(1).split(",") if ":" in item)
+    moves = {old.strip().strip("\"'"): new.strip().strip("\"'") for old, new in pairs}
+    moves = {old: new for old, new in moves.items() if old and new}
+    if not moves and m.group(1).strip():
+        raise ValueError(f"{config_path}: labelbox.link_project_moved holds no "
+                         f"old_id: new_id pair, got {{{m.group(1).strip()}}}")
+    return moves
+
+
+def thumb_name(key: str) -> str:
+    """The file name of a frame's 480px thumbnail, as ``encodeURIComponent(key) + '.webp'``
+    names it in the page JS. The one rule for labelling/fetch_photo_thumbs.py, which
+    writes the file, and the review table, which links to it."""
+    return quote(key, safe="!'()*") + ".webp"  # what encodeURIComponent leaves unescaped
 
 
 def frame_key(global_key: str) -> str:

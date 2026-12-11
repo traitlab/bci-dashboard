@@ -210,8 +210,11 @@ code.key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82r
 /* A recurring label-and-prediction pair is written once and spanned down its own
    frames, so the pair cells align to the first of them and the block that
    starts a new pair carries the rule between pairs. */
-td.pair{vertical-align:top}
-tr.pair>td{border-top:1px solid #cfd8dc}
+td.pair,th.pair{vertical-align:top}
+tr.pair>td,tr.pair>th{border-top:1px solid #cfd8dc}
+/* The pair cells are row headers for the screen reader, not column headings, so
+   they keep a body cell's look. */
+th.pair{background:none;font-weight:inherit;color:inherit;border-bottom:1px solid #eeeeee}
 .tally{font-size:0.82rem;color:#6d6d6d;white-space:nowrap;margin-left:6px}
 small{font-size:0.82rem}
 td a{padding:7px 0}

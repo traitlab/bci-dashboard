@@ -3,6 +3,8 @@ import json
 import subprocess
 from types import SimpleNamespace
 
+from conftest import REPO
+
 NODE = r"""
 const src = process.argv[1];
 const ready = [];
@@ -55,6 +57,28 @@ def test_review_table_links_the_sites_photo_without_labelbox(panels):
     r = {"gt": "a", "ranked": [("b", 0.9)], "global_key": "comb_DJI_1 (2).JPG"}
     html = panels._review_table(SimpleNamespace(forms={}), [(("a", "b"), [r])], {})
     assert 'href="thumbs/480/comb_DJI_1%20(2).JPG.webp"' in html
+    assert panels.hc.thumb_name(r["global_key"]) == "comb_DJI_1%20(2).JPG.webp"
+    assert 'aria-label="Photo of comb_DJI_1 (2).JPG, opens in a new tab"' in html
+    # The photo link comes before the long frame name, the row's last cell.
+    assert html.index(">photo<") < html.index("comb_DJI_1 (2).JPG</td>")
+
+
+def test_the_thumbnail_writer_uses_the_same_naming_rule(panels):
+    text = (REPO / "labelling" / "fetch_photo_thumbs.py").read_text(encoding="utf-8")
+    assert "from core import thumb_name" in text and "def thumb_name" not in text
+
+
+def test_review_table_tags_direction_and_heads_the_tree_and_liana_block(panels):
+    forms = {"t": "tree", "l": "liana", "u": "tree", "v": "tree"}
+    rs = [{"gt": "u", "ranked": [("v", 0.9)], "global_key": "k0"},
+          {"gt": "t", "ranked": [("l", 0.9)], "global_key": "k1"},
+          {"gt": "t", "ranked": [("l", 0.8)], "global_key": "k2"}]
+    groups = panels._review_pairs(rs, forms)
+    html = panels._review_table(SimpleNamespace(forms=forms), groups, {"k1": "https://lb/x"})
+    assert html.count("A tree and a liana (2 frames)") == 1
+    assert html.index("k0") < html.index("A tree and a liana") < html.index("k1")
+    assert "label is the tree, prediction the liana" in html
+    assert 'scope="rowgroup"' in html and 'opens in a new tab">k1</a>' in html
 
 
 def test_queue_preview_links_the_guess_to_the_explorer(queue_panels, monkeypatch):

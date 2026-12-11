@@ -55,9 +55,16 @@ def rows(sp_recs, forms: dict[str, str]) -> list[dict]:
 
 def tree_liana(r, forms) -> bool:
     """The label and the top prediction are a tree and a liana, either way round.
-    On a close-up that is most often a liana over the labelled crown, two plants
-    in one photo, not a misidentification."""
+    A pair with an unknown form on either side is not one, so the count is a lower bound."""
     return {forms.get(r["gt"], UNKNOWN), forms.get(r["ranked"][0][0], UNKNOWN)} == TREE_LIANA
+
+
+def direction(r, forms) -> str:
+    """Which of the two the botanist labelled, for a tree-and-liana frame, else ''."""
+    if not tree_liana(r, forms):
+        return ""
+    label = forms.get(r["gt"], UNKNOWN)
+    return f"label is the {label}, prediction the {'liana' if label == 'tree' else 'tree'}"
 
 
 def _macro(recs):
@@ -73,6 +80,8 @@ def disagreement(recs, forms) -> dict:
     prediction, and top-1 with the tree-vs-liana frames counted and left out."""
     wrong = [r for r in recs if r["ranked"][0][0] != r["gt"]]
     n_tl = sum(tree_liana(r, forms) for r in wrong)
+    n_unknown = sum(UNKNOWN in (forms.get(r["gt"], UNKNOWN), forms.get(r["ranked"][0][0], UNKNOWN))
+                    for r in wrong)
     n_same = sum(UNKNOWN != forms.get(r["gt"], UNKNOWN) == forms.get(r["ranked"][0][0], UNKNOWN)
                  for r in wrong)
     kept = [r for r in recs if not tree_liana(r, forms)]
@@ -80,35 +89,46 @@ def disagreement(recs, forms) -> dict:
     macro_kept, n_sp_kept = _macro(kept)
     return {"n": len(recs), "n_species": n_sp, "n_correct": len(recs) - len(wrong),
             "n_wrong": len(wrong), "n_tree_liana": n_tl, "n_same_form": n_same,
-            "n_other_form": len(wrong) - n_tl - n_same,
+            "n_other_form": len(wrong) - n_tl - n_same, "n_unknown_form": n_unknown,
             "n_kept": len(kept), "n_species_kept": n_sp_kept,
             "macro_top1": macro, "macro_top1_kept": macro_kept}
 
 
 def split(sp_recs, forms) -> dict:
     """``disagreement`` over every frame labelled to a species and over those whose
-    crop shows the labelled tree, so the gated and ungated sides sit together."""
+    crop shows the labelled plant, so the gated and ungated sides sit together."""
     return {"all": disagreement(sp_recs, forms),
             "gated": disagreement(coverage_split(sp_recs)[0], forms)}
 
 
 def _kept(d) -> str:
-    return (f'{pctf(d["macro_top1_kept"])} per species ({d["n_species_kept"]} species) and '
+    """The rates with the tree-and-liana frames out. A species whose every frame is
+    one has none left, which is why the species count falls."""
+    return (f'{pctf(d["macro_top1_kept"])} per species ({d["n_species_kept"]} of '
+            f'{d["n_species"]} species, the rest having no other frame) and '
             f'{pctf(ratio(d["n_correct"], d["n_kept"]))} per frame ({d["n_kept"]:,} frames)')
 
 
+CROP_WORDS = (f"the centre crop is at least {MIN_CROP_COVERAGE:.0%} covered by the labelled "
+              f"plant and that plant is the largest thing outlined in it")
+
+
 def headline_note(c) -> str:
-    """The landing line under the rates: how many of their errors are tree-vs-liana
-    pairs, and the rates with those frames left out, gated beside ungated."""
+    """The landing line under the rates: how many of their errors are a tree and a
+    liana, and the rates with those frames left out, gated beside ungated."""
     a, g = c.growth_split["all"], c.growth_split["gated"]
     if not a["n_tree_liana"]:
         return ""
     return (f'<p class="note"><b>{a["n_tree_liana"]:,} of the {a["n_wrong"]:,} wrong top '
-            f'predictions pair a tree with a liana</b>, over {a["n"]:,} frames, most often two '
-            f"plants in one close-up rather than a misidentification. The rates above count "
-            f"them as errors; leaving them out, top-1 is {_kept(a)}. Where the crop shows the "
-            f'labelled tree, it is {g["n_tree_liana"]:,} of {g["n_wrong"]:,} over {g["n"]:,} '
-            f"frames. Leaving those out, top-1 there is {_kept(g)} "
+            f'predictions are a tree and a liana</b>, one labelled and the other predicted, '
+            f'over {a["n"]:,} frames. A botanist who looked at some of these close-ups found two plants '
+            f"in the frame, a tree and a liana growing on it, so both names can be right. The "
+            f"rates above count them as errors; leaving them out, top-1 is {_kept(a)}. Where "
+            f'{CROP_WORDS}, {g["n_tree_liana"]:,} of {g["n_wrong"]:,} wrong top predictions are '
+            f'a tree and a liana, over {g["n"]:,} frames, and leaving those out, top-1 there is '
+            f'{_kept(g)}. A pair with an unknown growth form on either side is not counted, so '
+            f'the tree-and-liana count is a lower bound: {a["n_unknown_form"]:,} wrong top '
+            f'predictions have an unknown form on one side or both '
             f'(<a href="#by-growth-form">by growth form</a>).</p>')
 
 
@@ -121,22 +141,27 @@ def _split_table(s) -> str:
         ("&nbsp;&nbsp;a tree and a liana", lambda d: f'{d["n_tree_liana"]:,}'),
         ("&nbsp;&nbsp;the same growth form", lambda d: f'{d["n_same_form"]:,}'),
         ("&nbsp;&nbsp;other or unknown growth form", lambda d: f'{d["n_other_form"]:,}'),
-        ("Top-1 per species, tree-vs-liana counted wrong",
+        ("&nbsp;&nbsp;&nbsp;&nbsp;of which an unknown form on either side", lambda d: f'{d["n_unknown_form"]:,}'),
+        ("Top-1 per species, tree-and-liana counted wrong",
          lambda d: f'{pctf(d["macro_top1"])} of {d["n_species"]} species'),
-        ("Top-1 per species, tree-vs-liana frames left out",
+        ("Top-1 per species, tree-and-liana frames left out",
          lambda d: f'{pctf(d["macro_top1_kept"])} of {d["n_species_kept"]} species'),
-        ("Top-1 per frame, tree-vs-liana counted wrong",
+        ("Top-1 per frame, tree-and-liana counted wrong",
          lambda d: f'{pctf(ratio(d["n_correct"], d["n"]))} of {d["n"]:,}'),
-        ("Top-1 per frame, tree-vs-liana frames left out",
+        ("Top-1 per frame, tree-and-liana frames left out",
          lambda d: f'{pctf(ratio(d["n_correct"], d["n_kept"]))} of {d["n_kept"]:,}'))]
     return (f'<p class="note"><b>Wrong top predictions by growth form.</b> A tree and a '
-            f"liana, either way round, most often means two plants in one close-up rather "
-            f"than a model error. Same growth form is tree for tree, liana for liana or palm "
-            f"for palm; other is any other mix or a form not known. The right-hand column "
-            f"keeps frames whose centre crop is at least {MIN_CROP_COVERAGE:.2f} the labelled "
-            f"tree.</p>"
-            + table([("", False), ("Every labelled frame", True),
-                     ("Crop shows the labelled tree", True)], rows))
+            f"liana means the label is one and the prediction the other, either way round. "
+            f"A botanist who looked at some of these close-ups found two plants in the frame, a tree "
+            f"and a liana growing on it, so both names can be right. Same growth form is "
+            f"tree for tree, liana for liana or palm for palm; other is any other mix or a "
+            f"form not known. A pair with an unknown form on either side is not counted as a "
+            f"tree and a liana, so that count is a lower bound. The left-out rows count "
+            f"fewer species because a species whose every frame is a tree and a liana has "
+            f"none left. The "
+            f"right-hand column keeps frames where {CROP_WORDS}.</p>"
+            + table([("Count or rate", False), ("Every labelled frame", True),
+                     ("Crop shows the labelled plant", True)], rows))
 
 
 def p_growth_form(c):
@@ -150,8 +175,10 @@ def p_growth_form(c):
             out.append([esc(r["growth_form"]), f"{r['n_species']:,}", f"{r['n_scored']:,}",
                         f"{r['n_correct_top1']:,}", f"{pctf(rate)} of {r['n_scored']:,}"])
         body = ('<p class="note">Over the frames labelled to a species, the headline '
-                "population; a growth form with few says little. Growth form is from WCVP "
-                "(input/growth_form.csv), and unknown where it is mixed or missing.</p>"
+                "population; a growth form with few says little. Growth form is from the World "
+                "Checklist of Vascular Plants (WCVP), with shrub or tree counted as tree and "
+                "corrections from a list a botanist can review; it is unknown where WCVP is "
+                "missing or mixed any other way.</p>"
                 + table([("Growth form", False), ("Species", True), ("Labelled to a species", True),
                          ("Top prediction right", True), ("Rate", True)], out, source=NAME)
                 + _split_table(c.growth_split))

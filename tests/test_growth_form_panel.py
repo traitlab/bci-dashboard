@@ -38,7 +38,8 @@ def test_panel_gives_each_rate_its_count(gf):
     html = gf.mod.p_growth_form(SimpleNamespace(growth_forms=gf.mod.rows(RECS, FORMS),
                                                 growth_split=gf.mod.split(RECS, FORMS)))
     assert "66.7% of 3" in html and "0.0% of 1" in html and "100.0% of 1" in html
-    assert "Crop shows the labelled tree" in html
+    assert "Crop shows the labelled plant" in html and "World Checklist of Vascular Plants (WCVP)" in html
+    assert "input/growth_form.csv" not in html
     assert "No frame" in gf.mod.p_growth_form(SimpleNamespace(growth_forms=[]))
 
 
@@ -67,6 +68,13 @@ def test_split_separates_tree_vs_liana_from_same_form_errors_gated_and_not(gf):
     assert gf.mod.tree_liana(rec("t1", "t1"), SPLIT_FORMS) is False
 
 
+def test_direction_names_which_of_the_two_was_labelled(gf):
+    assert gf.mod.direction(rec("t1", "l1"), SPLIT_FORMS) == "label is the tree, prediction the liana"
+    assert gf.mod.direction(rec("l1", "t2"), SPLIT_FORMS) == "label is the liana, prediction the tree"
+    assert gf.mod.direction(rec("t1", "t2"), SPLIT_FORMS) == ""
+    assert gf.mod.direction(rec("t1", "zz"), SPLIT_FORMS) == ""
+
+
 def test_split_of_nothing_has_no_rate(gf):
     d = gf.mod.split([], SPLIT_FORMS)["all"]
     assert (d["n"], d["n_wrong"], d["macro_top1"], d["macro_top1_kept"]) == (0, 0, None, None)
@@ -74,8 +82,11 @@ def test_split_of_nothing_has_no_rate(gf):
 
 def test_headline_note_names_the_counts_and_both_rates_or_stays_silent(gf):
     html = gf.mod.headline_note(SimpleNamespace(growth_split=gf.mod.split(SPLIT_RECS, SPLIT_FORMS)))
-    assert "2 of the 5 wrong top predictions pair a tree with a liana" in html
-    assert "over 7 frames" in html and "(5 frames)" in html and "1 of 4" in html
+    assert "2 of the 5 wrong top predictions are a tree and a liana" in html
+    assert "over 7 frames" in html and "(5 frames)" in html
+    assert "1 of 4 wrong top predictions are a tree and a liana, over 6 frames" in html
+    assert "a lower bound: 1 wrong top predictions have an unknown form" in html
+    assert "two plants in the frame" in html and "most often" not in html
     assert gf.mod.headline_note(SimpleNamespace(growth_split=gf.mod.split(RECS[:3], FORMS))) == ""
 
 

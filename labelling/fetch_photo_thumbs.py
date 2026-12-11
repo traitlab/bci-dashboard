@@ -31,13 +31,14 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
 
 REPO = Path(__file__).resolve().parents[1]
 # predict/ on the path, so the download is the one predict/embed.py makes.
 sys.path.insert(0, str(REPO / "predict"))
 sys.path.insert(0, str(REPO / "dashboard"))
 
+from core import thumb_name
 from mission_buckets import LEGACY_HOST as HOST
 from mission_buckets import UnknownMission
 from photo import MissingStorageCredentials, download_image
@@ -51,10 +52,6 @@ PAGES = (("explorer.html", "explorer-data", "photos"),
 RETRIES = 4
 TIMEOUT = 60
 MAX_FAIL_FRACTION = 0.01
-
-
-def thumb_name(key: str) -> str:
-    return quote(key, safe="!'()*") + ".webp"  # what encodeURIComponent leaves unescaped
 
 
 def valid_url(url) -> bool:

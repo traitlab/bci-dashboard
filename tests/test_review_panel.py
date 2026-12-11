@@ -96,8 +96,8 @@ def test_the_pair_coverage_sentence_counts_the_recurring_pairs(panels):
 
 
 def test_tree_vs_liana_pairs_are_tagged_and_listed_last(panels):
-    """A tree label with a liana guess is most often two plants in one close-up,
-    so it goes after the identifications even when it recurs more."""
+    """A tree label with a liana guess may be two plants in one close-up, so it
+    goes after the identifications even when it recurs more, under its own heading."""
     review = [{"gt": "t", "ranked": [("l", 0.9)], "global_key": f"k{i}", "split": "train"}
               for i in range(3)] + [{"gt": "t", "ranked": [("u", 0.9)], "global_key": "k9",
                                      "split": "train"}]
@@ -106,7 +106,10 @@ def test_tree_vs_liana_pairs_are_tagged_and_listed_last(panels):
     assert [p for p, _ in groups] == [("t", "u"), ("t", "l")]
     html = panels.p_review(SimpleNamespace(**{**vars(fake_context(review)), "forms": forms}))
     assert "3 of the 4 frames, under 1 pair, are a tree and a liana" in html
-    assert html.count("a tree and a liana</span>") == 1
+    assert html.count("label is the tree, prediction the liana</span>") == 1
+    assert html.count("A tree and a liana (3 frames)") == 1
+    assert "check whether both plants are in the frame" in html
+    assert "opens Labelbox and needs project access" in html and "no login" in html
 
 
 DISAGREEMENT = {"method": {"synonyms_from": "data/wcvp_cache.json",
