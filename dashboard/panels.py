@@ -159,8 +159,9 @@ def _project_split(cov):
 # once and spans them down its own rows.
 # The photo link comes before the long frame name, so it is reachable on a phone
 # without scrolling past it.
-REVIEW_COLUMNS = [("botanist label", False), ("Pl@ntNet's top prediction", False),
-                  ("confidence", True), ("photo", False), ("frame", False)]
+# Photo first: on a phone it is the one column sure to be on screen.
+REVIEW_COLUMNS = [("photo", False), ("botanist label", False),
+                  ("Pl@ntNet's top prediction", False), ("confidence", True), ("frame", False)]
 
 
 def _review_table(c, groups, urls):
@@ -208,9 +209,8 @@ def _review_table(c, groups, urls):
             pair = (f'<th scope="rowgroup" class="pair"{span}><span class="sp">{explorer_link(c, gt, "recorded", esc(cap(gt)))}</span></th>'
                     f'<th scope="rowgroup" class="pair"{span}><span class="sp">{explorer_link(c, pr, "prediction", esc(cap(pr)))}</span>'
                     f'{tally}</th>') if i == 0 else ""
-            out.append(f'<tr{first if i == 0 else ""}>{pair}'
-                       f'<td class="num">{conf(r):.2f}</td>'
-                       f'<td>{_photo_link(key)}</td><td>{frame}</td></tr>')
+            out.append(f'<tr{first if i == 0 else ""}><td>{_photo_link(key)}</td>{pair}'
+                       f'<td class="num">{conf(r):.2f}</td><td>{frame}</td></tr>')
     out.append("</tbody></table>")
     return (scroll_region("\n".join(out), REVIEW_COLUMNS)
             + source_note("label_review_queue.csv"))
