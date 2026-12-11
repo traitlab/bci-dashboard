@@ -9,8 +9,9 @@ import os
 import sys
 from collections import defaultdict
 
+import crop_overlap
 from assets import esc, panel, pctf, table
-from core import MIN_CROP_COVERAGE, REPO, coverage_split, ratio
+from core import GT_KEY_PREFIX, MIN_CROP_COVERAGE, REPO, coverage_split, ratio
 
 PATH = os.path.join(REPO, "input", "growth_form.csv")
 NAME = "per_species_health.csv"
@@ -164,6 +165,75 @@ def _split_table(s) -> str:
                      ("Crop shows the labelled plant", True)], rows))
 
 
+def boxed_taxa(canon, path=None):
+    """global key -> the distinct canonical names boxed on that frame in the
+    export, or None when the file is missing."""
+    path = path or crop_overlap.EXPORT_BOXES_CSV
+    if not os.path.exists(path):
+        return None
+    return {GT_KEY_PREFIX + k: {canon(b[4]) for b in v}
+            for k, v in crop_overlap._read_boxes(path).items()}
+
+
+def any_boxed(recs, forms, boxed) -> dict:
+    """Top prediction against every taxon boxed on the frame. A single-taxon frame is
+    scored by its label alone, since its box can be a name a later review superseded;
+    a mixed frame also hits when the prediction is any of its boxed taxa."""
+    d = dict.fromkeys(("n_boxed", "n_single", "single_hit", "n_mixed", "mixed_hit",
+                       "mixed_any", "gained_tl", "single_box_only"), 0)
+    d["n"] = len(recs)
+    for r in recs:
+        names = boxed and boxed.get(r["global_key"])
+        if not names:
+            continue
+        top = r["ranked"][0][0]
+        hit = top == r["gt"]
+        d["n_boxed"] += 1
+        if len(names) == 1:
+            d["n_single"] += 1
+            d["single_hit"] += hit
+            d["single_box_only"] += not hit and top in names
+        else:
+            d["n_mixed"] += 1
+            d["mixed_hit"] += hit
+            d["mixed_any"] += hit or top in names
+            d["gained_tl"] += not hit and top in names and tree_liana(r, forms)
+    return d
+
+
+def boxes_split(sp_recs, forms, boxed) -> dict:
+    """``any_boxed`` over every labelled frame and over the gated ones."""
+    return {"all": any_boxed(sp_recs, forms, boxed),
+            "gated": any_boxed(coverage_split(sp_recs)[0], forms, boxed)}
+
+
+def _rate(k, n) -> str:
+    return f"{pctf(ratio(k, n))} of {n:,}"
+
+
+def _boxes_table(s) -> str:
+    """Every labelled frame beside the gated frames, one row per count or rate."""
+    a, g = s["all"], s["gated"]
+    rows = [[label, f(a), f(g)] for label, f in (
+        ("Photos with boxes", lambda d: f'{d["n_boxed"]:,} of {d["n"]:,}'),
+        ("Photos without boxes in the export", lambda d: f'{d["n"] - d["n_boxed"]:,}'),
+        ("Single-taxon photos, top-1 on the label", lambda d: _rate(d["single_hit"], d["n_single"])),
+        ("Mixed photos, top-1 on the label", lambda d: _rate(d["mixed_hit"], d["n_mixed"])),
+        ("Mixed photos, top-1 on any boxed taxon", lambda d: _rate(d["mixed_any"], d["n_mixed"])),
+        ("&nbsp;&nbsp;mixed photos gained that are a tree and a liana",
+         lambda d: f'{d["gained_tl"]:,} of {d["mixed_any"] - d["mixed_hit"]:,}'),
+        ("Single-taxon photos where the prediction matches the box, not the label",
+         lambda d: f'{d["single_box_only"]:,}'))]
+    return ('<p class="note"><b>Against every boxed taxon.</b> A botanist draws one box per plant '
+            "but the label is the largest taxon, so a model that names the smaller plant is "
+            "counted wrong. On a mixed photo, with two or more boxed taxa, a top prediction "
+            "that names any of them also counts here. A single-taxon photo is scored on its "
+            "label alone: its box can carry a name a later review replaced. The strict rates "
+            "above are unchanged.</p>"
+            + table([("Count or rate", False), ("Every labelled frame", True),
+                     ("Crop shows the labelled plant", True)], rows))
+
+
 def p_growth_form(c):
     """Labels and accuracy split by growth form."""
     if not c.growth_forms:
@@ -181,7 +251,10 @@ def p_growth_form(c):
                 "missing or mixed any other way.</p>"
                 + table([("Growth form", False), ("Species", True), ("Labelled to a species", True),
                          ("Top prediction right", True), ("Rate", True)], out, source=NAME)
-                + _split_table(c.growth_split))
+                + _split_table(c.growth_split)
+                + (_boxes_table(c.boxes_split) if c.boxes_split["all"]["n_boxed"] else
+                   '<p class="note">No photo scored here has boxes in the export, so '
+                   "there is no score against every boxed taxon.</p>"))
     return panel("By growth form",
                  "<b>Which kinds of plant the model gets right.</b> Labelled frames and the "
                  "top-prediction rate for each growth form.",
