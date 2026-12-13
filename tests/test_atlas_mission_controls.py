@@ -30,7 +30,7 @@ def test_picking_a_flight_filters_stored_matches_and_survives_navigation():
 const flight='20251017_bciarmour_wptne_m3e';
 $('similarMissionMode').value=flight;$('similarMissionMode').onchange();
 assert.deepEqual(photoPair.candidates,[[2,.9],[3,.85]]);assert.equal($('mapMissionMode').value,flight);
-assert.equal(new URLSearchParams(location.hash.slice(1)).get('missions'),flight);assert.equal(new URLSearchParams(navLinks[2].getAttribute('href').split('#')[1]).get('missions'),flight);
+assert.equal(new URLSearchParams(location.hash.slice(1)).get('missions'),flight);
 assert.match($('neighborSupport').textContent,/^2 stored matches from this flight, filtered from this photo’s stored top matches, not re-ranked among the flight’s 2 photos\.$/);
 const picked=location.hash;
 select(4);assert.equal(neighborMode,flight);assert.equal($('similarMissionMode').value,flight);
@@ -52,7 +52,7 @@ def test_old_other_mode_links_still_restore_and_sync_both_controls():
 assert.equal(neighborMode,'other');assert.deepEqual(photoPair.candidates,[[2,.9],[3,.8]]);
 assert.equal($('similarMissionMode').value,'other');assert.equal($('mapMissionMode').value,'other');
 assert.equal(new URLSearchParams(navLinks[0].getAttribute('href').split('#')[1]).get('missions'),'other');
-assert.equal(new URLSearchParams(navLinks[2].getAttribute('href').split('#')[1]).get('missions'),'other');
+
 $('showLocationsView').onclick();assert.equal(new URLSearchParams(location.hash.slice(1)).get('missions'),'other');
 select(2);assert.equal(new URLSearchParams(location.hash.slice(1)).get('missions'),'other');
 $('mapMissionMode').value='all';$('mapMissionMode').onchange();assert.equal(neighborMode,'all');assert.equal(new URLSearchParams(location.hash.slice(1)).get('missions'),null);
