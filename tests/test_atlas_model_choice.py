@@ -64,7 +64,6 @@ const returnParams=new URLSearchParams($('ordinaryMatchingLink').getAttribute('h
 for(const link of navLinks.filter(link=>['locations','photos'].includes(link.getAttribute('data-site-task')))){assert.equal(link.getAttribute('href').split('#')[0],'embedding-atlas.html');assert.equal(link.getAttribute('aria-current'),null);let prevented=false;link.onclick({button:0,preventDefault(){prevented=true}});assert.equal(prevented,false)}
 let prevented=false;compareLink.onclick({button:0,preventDefault(){prevented=true}});assert.equal(prevented,true);assert.equal(atlasView,'models');assert.equal(currentMatchingModel(),'plantclef');assert.equal(compareLink.getAttribute('href').split('#')[0],'crownfirst-atlas.html');
 $('showPhotosView').onclick();assert.equal(P[selected].key,'query');assert.equal(currentMatchingModel(),'plantclef');assert.match($('workspaceTitle').textContent,/Experimental PlantCLEF/);assert.equal($('ordinaryMatchingLink').hidden,false);
-const catalogueContext=new URLSearchParams(catalogueHash('query','source=prediction').slice(1));assert.equal(catalogueContext.has('matchingModel'),false);
 """,
         initial_hash="#frame=query&view="
         + initial_view

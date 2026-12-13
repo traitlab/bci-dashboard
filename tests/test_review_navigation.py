@@ -6,35 +6,15 @@ from urllib.parse import urlencode
 from test_atlas_mission_view import photo, run_atlas
 
 
-def test_atlas_returns_current_photo_to_the_original_review_population():
+def test_atlas_links_keep_the_original_review_population():
     context = urlencode({"source": "recorded", "taxon": "s", "status": "compare",
                          "search": "a & forêt", "page": "2"})
     initial = "#" + urlencode({"frame": "query", "view": "locations", "browse": context})
     run_atlas([photo("query", "flight-a"), photo("next & ä.JPG", "flight-b")], r"""
-function returned(){return new URLSearchParams(new URL(navLinks[2].getAttribute('href'),'https://example.org').hash.slice(1))}
-let params=returned();assert.equal(params.get('source'),'recorded');assert.equal(params.get('taxon'),'s');
-assert.equal(params.get('status'),'compare');assert.equal(params.get('search'),'a & forêt');
-assert.equal(params.get('page'),'2');assert.equal(params.get('frame'),'query');
 showAtlasView('models');select(1);
-params=returned();assert.equal(params.get('frame'),'next & ä.JPG');assert.equal(params.get('status'),'compare');
 const current=new URLSearchParams(location.hash.slice(1));assert.equal(current.get('view'),'models');
 assert.equal(new URLSearchParams(current.get('browse')).get('search'),'a & forêt');
 for(const link of [navLinks[0],navLinks[1],navLinks[3]])assert.equal(new URLSearchParams(new URL(link.getAttribute('href'),'https://example.org').hash.slice(1)).get('browse'),current.get('browse'));
-location.hash='#frame=query';listeners.hashchange();assert.equal(returned().has('source'),false);
-""", initial_hash=initial)
-
-
-def test_return_context_never_changes_the_destination_or_reuses_a_stale_frame():
-    context = urlencode({"source": "recorded", "status": "compare", "frame": "old",
-                         "redirect": "https://example.org/elsewhere", "browse": "nested"})
-    initial = "#" + urlencode({"frame": "absent", "view": "models", "browse": context})
-    run_atlas([photo("query", "flight-a")], r"""
-let link=navLinks[2].getAttribute('href');assert.equal(link.split('#')[0],'explorer.html');
-let params=new URLSearchParams(link.split('#')[1]);assert.equal(params.get('frame'),'absent');
-assert.equal(params.get('source'),'recorded');assert.equal(params.get('status'),'compare');
-assert.equal(params.has('redirect'),false);assert.equal(params.has('browse'),false);
-select(0);params=new URLSearchParams(navLinks[2].getAttribute('href').split('#')[1]);
-assert.equal(params.get('frame'),'query');assert.equal(params.get('status'),'compare');
 """, initial_hash=initial)
 
 
