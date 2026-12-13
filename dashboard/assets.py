@@ -22,14 +22,13 @@ def esc(s: object) -> str:
     return html.escape(str(s))
 
 
-def explorer_link(c, name: str, source: str, label: str) -> str:
-    """``label`` linked to the explorer's search for ``name``, or bare when the
-    explorer is not published beside this page. The explorer's hash carries
-    taxon ids from its own export, which this build does not have, so it
-    searches by name."""
-    if "explorer.html" not in getattr(c, "available_pages", ()):
+def tree_map_link(c, name: str, label: str) -> str:
+    """``label`` linked to the tree map filtered to the species ``name``, or bare
+    when the tree map is not published beside this page. The map lists a species
+    with its genus capitalised."""
+    if "tree-map.html" not in getattr(c, "available_pages", ()):
         return label
-    href = f"explorer.html#source={source}&search={quote(name, safe='')}"
+    href = f"tree-map.html#species={quote(cap(name), safe='')}"
     return f'<a href="{esc(href)}">{label}</a>'
 
 

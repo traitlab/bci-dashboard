@@ -158,37 +158,6 @@ def test_empty_model_pool_can_still_show_recorded_photos():
     assert result["provenance"]["photo_inventory"]["model_count"] == 0
 
 
-def test_actual_published_models_get_identical_inventory_and_unchanged_rankings():
-    def embedded(name, identifier):
-        page = (ROOT / "docs" / name).read_text()
-        return json.loads(
-            re.search(
-                rf'<script id="{identifier}" type="application/json">(.*?)</script>',
-                page,
-                re.DOTALL,
-            )[1]
-        )
-
-    catalogue = embedded("explorer.html", "explorer-data")
-    unified = []
-    for filename in ("embedding-atlas.html", "crownfirst-atlas.html"):
-        atlas = embedded(filename, "atlas-data")
-        result = JOIN(atlas, catalogue, SOURCE)
-        keyed = {point["key"]: point for point in result["points"]}
-        for old in atlas["points"]:
-            new = keyed[old["key"]]
-            for field in ("neighbours", "other_mission_neighbours"):
-                if old[field] is None:
-                    assert new[field] is None
-                else:
-                    assert [
-                        (result["points"][i]["key"], score) for i, score in new[field]
-                    ] == [(atlas["points"][i]["key"], score) for i, score in old[field]]
-        assert JOIN(result, catalogue, SOURCE) == result
-        unified.append([point["key"] for point in result["points"]])
-    assert unified[0] == unified[1]
-
-
 @pytest.mark.parametrize("field", ["points", "photos"])
 def test_non_photo_rows_fail_with_a_clear_inventory_error(field):
     atlas, catalogue = fixture()

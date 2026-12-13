@@ -49,7 +49,7 @@ def test_no_date_means_no_stamp(site):
 
 
 def test_a_recorded_page_keeps_its_own_date_not_todays(site):
-    page = site.navigation("explorer.html", stamp=STAMP)
+    page = site.navigation("tree-map.html", stamp=STAMP)
     assert site.recorded_stamp(page) == STAMP
     assert site.recorded_stamp('<div class="subtitle">refreshed 2026-10-16 &middot; Labelbox labels merged 2026-08-27</div>') == STAMP
     assert site.recorded_stamp("<html></html>") == ""

@@ -9,19 +9,6 @@ from test_atlas_mission_view import photo, run_atlas
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_research_links_stay_in_closed_disclosure_without_model_selector():
-    html = runpy.run_path(ROOT / "dashboard/embedding_atlas_assets.py")["HTML"]
-    research = html.split('<details id="experimentalMatching">')[1].split("</details>")[
-        0
-    ]
-    assert 'id="plantclefPhotosLink"' in research
-    assert 'id="plantclefMapLink"' in research
-    assert 'id="compareModelsLink"' in research
-    assert '<select id="matchingModel"' not in html
-    assert "matchingModelControl" not in html
-    assert "pageshow" not in html
-
-
 def navigation_population():
     points = [
         photo(
@@ -98,24 +85,6 @@ assert.match($('matchingMethodStatus').textContent,/Pl@ntNet matching.*640 × 64
 select(1);assert.match($('matchingMethodStatus').textContent,/Model crop footprint is not recorded/);assert.doesNotMatch($('matchingMethodStatus').textContent,/640|1280/);
 """,
         page="embedding-atlas.html",
-    )
-
-
-@pytest.mark.parametrize(
-    "atlas_page", ["embedding-atlas.html", "crownfirst-atlas.html"]
-)
-def test_optional_model_links_respect_published_pages(atlas_page):
-    run_atlas(
-        [photo("query", "flight-a")],
-        r"""
-const nav=document.querySelector('.site-nav');nav.setAttribute('data-photo-pages',location.pathname.slice(1));updateLinks('query');
-assert.equal($('ordinaryMatchingLink').hidden,true);
-for(const id of ['plantclefPhotosLink','plantclefMapLink'])assert.equal($(id).hidden,currentMatchingModel()==='plantnet');
-nav.setAttribute('data-photo-pages','embedding-atlas.html crownfirst-atlas.html');updateLinks('query');
-assert.equal($('ordinaryMatchingLink').hidden,currentMatchingModel()==='plantnet');
-for(const id of ['plantclefPhotosLink','plantclefMapLink'])assert.equal($(id).hidden,false);
-""",
-        page=atlas_page,
     )
 
 

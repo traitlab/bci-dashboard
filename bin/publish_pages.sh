@@ -20,13 +20,11 @@ for f in $PAGES; do
   [ -s "$BUILD/$f" ] || { echo "publish: $BUILD/$f is missing or empty; run bin/refresh.sh first" >&2; exit 1; }
 done
 
-# Standalone explorers carry their browser data in the HTML.
+# The embedding atlas carries its browser data in the HTML.
 # Raw embedding matrices and intermediate JSON exports are never copied.
-for f in explorer.html embedding-atlas.html crownfirst-atlas.html; do
-  if [ -s "$BUILD/$f" ]; then
-    PAGES="$PAGES $f"
-  fi
-done
+if [ -s "$BUILD/embedding-atlas.html" ]; then
+  PAGES="$PAGES embedding-atlas.html"
+fi
 
 mkdir -p "$DOCS"
 # .nojekyll or Pages runs the files through Jekyll, which drops anything whose

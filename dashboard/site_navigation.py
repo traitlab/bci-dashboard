@@ -6,17 +6,16 @@ from html import escape, unescape
 FAVICON = '''<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='8' fill='%23245743'/></svg>">'''
 
 LINKS = (
-    ("index.html", "Panama canopy"),
-    ("explorer.html", "Browse photos"),
-    ("embedding-atlas.html#view=photos", "Similar photos"),
     ("tree-map.html", "Tree map"),
     ("model_health_dashboard.html", "Model health"),
     ("label_queue_dashboard.html", "Labelling queue"),
+    ("embedding-atlas.html#view=photos", "Similar photos"),
+    ("index.html", "Panama canopy"),
     ("about.html", "About"),
 )
 
 CSS = """
-:root{--ink:#213e33;--navy:#245743;--green:#245743;--slate:#52665e;--line:#d3dfd8;--paper:#fff;--pale:#eaf1ec;--surface:#f3f6f3;--focus:#287752;--radius:6px;font:15px/1.5 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink);background:var(--surface)}
+:root{--ink:#14201a;--navy:#245743;--green:#245743;--slate:#46544b;--line:#c4cbc3;--paper:#fff;--pale:#eaf1ec;--surface:#f3f6f3;--focus:#287752;--radius:6px;font:15px/1.5 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink);background:var(--surface)}
 body{font-family:inherit;color:var(--ink);background:var(--surface);margin:0;max-width:none;padding:0;line-height:1.5}
 .site-shell{background:var(--paper);border-top:4px solid var(--green);border-bottom:1px solid var(--line);padding:18px max(24px,calc((100% - 1552px)/2)) 0}
 .site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:8px 0 0;padding:0;font-size:14px;line-height:1.5}
@@ -96,7 +95,7 @@ def navigation(current, *, available=None, stamp=None):
     if current == "embedding-atlas.html":  # a bare page opens on the map
         current += "#view=locations"
     photo_pages = ('' if available is None else ' data-photo-pages="'
-                   + ' '.join(page for page in ('embedding-atlas.html', 'crownfirst-atlas.html')
+                   + ' '.join(page for page in ('embedding-atlas.html',)
                               if page in available) + '"')
     links = []
     for destination, label in LINKS:
@@ -106,7 +105,7 @@ def navigation(current, *, available=None, stamp=None):
         view = fragment.removeprefix("view=") if fragment else "locations"
         active = current == destination
         attributes = ' aria-current="page"' if active else ""
-        if page in ("embedding-atlas.html", "crownfirst-atlas.html"):
+        if page == "embedding-atlas.html":
             task_id = {"photos": "similarPhotosTask", "locations": "cameraMapTask", "models": "compareModelsTask"}[view]
             attributes += f' data-atlas-view="{view}" data-site-task="{view}" id="{task_id}"'
         links.append(f'<a href="{destination}"{attributes}>{escape(label)}</a>')

@@ -195,8 +195,6 @@ def fixture_repo(root, *, fail_builder=False, fail_atlas=False):
     for folder in ("bin", "dashboard", "labelling", "predict", "docs"):
         (root / folder).mkdir()
     (root / "docs/index.html").write_text("last verified public snapshot")
-    (root / "docs/crownfirst-atlas.html").write_text(recorded_page("atlas-data", "points"))
-    (root / "docs/explorer.html").write_text(recorded_page("explorer-data", "photos"))
     shutil.copy2(REPO / "bin/publish_pages.sh", root / "bin/publish_pages.sh")
     (root / "labelling/record_sends.py").write_text("print('recorded nothing new')\n")
     (root / "labelling/gt_from_publication.py").write_text(
@@ -271,10 +269,7 @@ def fixture_repo(root, *, fail_builder=False, fail_atlas=False):
             else "from pathlib import Path\nimport sys\n"
             "Path(sys.argv[sys.argv.index('--output')+1]).write_text('{}')\n"
         )
-    for script, page in (
-        ("build_explorer", "explorer"),
-        ("build_embedding_atlas", "embedding-atlas"),
-    ):
+    for script, page in (("build_embedding_atlas", "embedding-atlas"),):
         (root / f"dashboard/{script}.py").write_text(
             "from pathlib import Path\nimport sys\n"
             f"Path(sys.argv[sys.argv.index('--output')+1]).write_text('rebuilt {page}')\n"
@@ -307,11 +302,12 @@ def test_success_rebuilds_and_keeps_source_dates_and_standalone_catalogues(tmp_p
     assert (
         tmp_path / "docs/index.html"
     ).read_text() == "freshly verified public snapshot"
-    assert (tmp_path / "docs/explorer.html").read_text() == "rebuilt explorer"
     assert (
         tmp_path / "docs/embedding-atlas.html"
     ).read_text() == "rebuilt embedding-atlas"
-    assert_retemplated(tmp_path / "docs/crownfirst-atlas.html")
+    for name in ("explorer.html", "crownfirst-atlas.html"):
+        redirect = (tmp_path / "docs" / name).read_text()
+        assert 'http-equiv="refresh"' in redirect and "tree-map.html" in redirect
     assert (tmp_path / "docs/send_batches.csv").is_file()
     status = json.loads((tmp_path / "docs/refresh_status.json").read_text())
     assert status["snapshot_refreshed"] == "2026-10-16"
@@ -361,8 +357,7 @@ def test_failed_atlas_chain_keeps_docs_pages_and_warns(tmp_path):
     result = invoke(tmp_path)
     assert result.returncode == 0, result.stderr
     assert "::warning::atlas pages kept from docs" in result.stdout
-    for name in ("explorer.html", "embedding-atlas.html", "crownfirst-atlas.html"):
-        assert_retemplated(tmp_path / "docs" / name)
+    assert_retemplated(tmp_path / "docs/embedding-atlas.html")
 
 
 def test_explicit_exports_require_a_source_date(tmp_path):

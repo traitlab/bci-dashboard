@@ -56,7 +56,6 @@ class TaskLinks(HTMLParser):
 @pytest.mark.parametrize("available, views", [
     ({"index.html"}, set()),
     ({"embedding-atlas.html"}, {"photos"}),
-    ({"crownfirst-atlas.html"}, set()),
     (None, {"photos"}),
 ])
 def test_task_links_keep_distinct_destinations_and_respect_built_pages(available, views):
@@ -73,8 +72,6 @@ def test_task_links_keep_distinct_destinations_and_respect_built_pages(available
 @pytest.mark.parametrize("current, active", [
     ("embedding-atlas.html", None),
     ("embedding-atlas.html#view=photos", "photos"),
-    ("crownfirst-atlas.html", None),
-    ("crownfirst-atlas.html#view=locations", None),
     ("embedding-atlas.html#view=locations", None),
 ])
 def test_initial_atlas_task_is_unique(current, active):
@@ -92,16 +89,20 @@ def test_experimental_comparison_is_not_a_primary_navigation_task():
     assert "crownfirst-atlas.html" not in markup
 
 
-def test_site_name_is_the_first_nav_link_home():
+def test_nav_leads_with_the_tree_map_and_names_no_retired_page():
     site = load("_site_navigation_brand", DASHBOARD / "site_navigation.py")
-    markup = site.navigation("explorer.html")
+    markup = site.navigation("index.html")
     nav = markup[markup.index('<nav class="site-nav"'):]
-    assert nav.index('<a href="index.html">Panama canopy</a>') < nav.index('href="explorer.html"')
+    assert re.findall(r'<a href="([^"#]+)', nav) == [
+        "tree-map.html", "model_health_dashboard.html", "label_queue_dashboard.html",
+        "embedding-atlas.html", "index.html", "about.html"]
+    assert ">Similar photos<" in nav and ">Labelling queue<" in nav
+    assert "explorer.html" not in markup and "crownfirst" not in markup
     assert "site-brand" not in markup
 
 
-@pytest.mark.parametrize("available", [None, {"index.html", "about.html", "explorer.html"}])
-@pytest.mark.parametrize("current", ["index.html", "explorer.html", "about.html"])
+@pytest.mark.parametrize("available", [None, {"index.html", "about.html", "tree-map.html"}])
+@pytest.mark.parametrize("current", ["index.html", "tree-map.html", "about.html"])
 def test_about_is_the_last_nav_link(available, current):
     site = load("_site_navigation_about", DASHBOARD / "site_navigation.py")
     nav = site.navigation(current, available=available)

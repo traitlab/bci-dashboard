@@ -32,12 +32,13 @@ def test_it_links_every_dashboard(build_index, tmp_path):
         assert f'href="{name}"' in out
 
 
-def test_two_tiles_and_no_team_card(build_index, tmp_path):
-    """Two tiles, one audience. The labelling team's commands are a closed
+def test_tree_map_leads_and_there_is_no_team_card(build_index, tmp_path):
+    """The tree map first, then two tiles, one audience. The labelling team's commands are a closed
     block on the queue page, so the old team copy gets no card of its own: its
     address only redirects to that block."""
     out = build_index.build(fake_build(tmp_path))
-    assert out.count('class="card"') == 2
+    assert out.count('class="card"') == 3
+    assert out.index('class="card" href="tree-map.html"') < out.index('class="card" href="label_queue_dashboard.html"')
     assert out.index('class="card" href="label_queue_dashboard.html"') < out.index('class="card" href="model_health_dashboard.html"')
     assert "label_queue_team.html" not in out
     assert "<em>" not in out
@@ -46,7 +47,7 @@ def test_two_tiles_and_no_team_card(build_index, tmp_path):
 def test_it_names_every_page_it_ships(build_index):
     """A page added to the build without a card here is a page nobody can reach
     from the address that was bookmarked."""
-    assert {card[0] for card in build_index.PAGES} == set(_PAGES)
+    assert {card[0] for card in build_index.PAGES} == {"tree-map.html", *_PAGES}
 
 
 def test_the_date_is_read_off_the_pages_not_typed(build_index, tmp_path):
@@ -111,16 +112,16 @@ def test_optional_atlas_links_only_when_built(build_index, tmp_path):
     out = build_index.build(str(tmp_path))
     assert 'href="embedding-atlas.html#view=photos"' in out
     assert 'href="embedding-atlas.html#view=locations"' in out
-    (tmp_path / 'crownfirst-atlas.html').write_text('<html>Canopy</html>')
-    assert 'href="crownfirst' not in build_index.build(str(tmp_path)), "the experiment is linked from About only"
 
 
-def test_taxonomy_explorer_is_first_when_built(build_index, tmp_path):
+def test_tree_map_is_first_and_retired_pages_are_not_linked(build_index, tmp_path):
     fake_build(tmp_path)
-    (tmp_path / "explorer.html").write_text("<html>Photos</html>")
+    for name in ("explorer.html", "crownfirst-atlas.html"):
+        (tmp_path / name).write_text("<html>Redirect</html>")
     (tmp_path / "embedding-atlas.html").write_text("<html>Research</html>")
     out = build_index.build(str(tmp_path))
-    assert out.index('class="card" href="explorer.html"') < out.index('class="card" href="label_queue_dashboard.html"')
+    assert "explorer.html" not in out and "crownfirst" not in out
+    assert out.index('class="card" href="tree-map.html"') < out.index('class="card" href="label_queue_dashboard.html"')
     assert out.index('class="card" href="label_queue_dashboard.html"') < out.index('class="card" href="model_health_dashboard.html"')
     assert out.index('class="card" href="model_health_dashboard.html"') < out.index('<a href="embedding-atlas.html#view=photos">')
     assert "<details" not in out, "tasks must be visible without opening a disclosure"
@@ -155,18 +156,6 @@ def test_home_exposes_camera_locations_and_landmarks(build_index, tmp_path):
     assert 'class="card" href="embedding-atlas.html' not in out, "the map is a plain link, not a tile"
 
 
-def test_experiment_only_build_keeps_research_access_on_about_without_ordinary_map(build_index, tmp_path):
-    fake_build(tmp_path)
-    (tmp_path / "crownfirst-atlas.html").write_text("<html>Experiment</html>")
-    out = build_index.build(str(tmp_path))
-    assert 'href="crownfirst-atlas.html' not in out
-    assert "embedding-atlas.html" not in out
-    assert 'id="cameraMapTask"' not in out
-    about = build_index.build_about(build_index.available_names(str(tmp_path)))
-    assert 'href="crownfirst-atlas.html#view=models"' in about
-    assert "embedding-atlas.html" not in about
-
-
 def test_refreshed_measurement_keeps_the_older_label_date(build_index, tmp_path):
     out = build_index.build(fake_build(
         tmp_path, "refreshed 2026-10-16 &middot; labels as of 2026-08-27 &middot; "
@@ -177,8 +166,7 @@ def test_refreshed_measurement_keeps_the_older_label_date(build_index, tmp_path)
 
 def test_plantnet_map_and_similar_photos_are_plain_links_after_the_tiles(build_index, tmp_path):
     fake_build(tmp_path)
-    for name in ("embedding-atlas.html", "crownfirst-atlas.html"):
-        (tmp_path / name).write_text("<html>Recorded atlas</html>")
+    (tmp_path / "embedding-atlas.html").write_text("<html>Recorded atlas</html>")
     out = build_index.build(str(tmp_path))
     row = out[out.index('<p class="more">'):out.index('<p class="scope">')]
     assert 'href="embedding-atlas.html#view=locations">Photo locations' in row
@@ -212,21 +200,19 @@ def test_queue_hero_names_its_figure_for_the_index():
 
 def test_about_carries_caveats_glossary_and_no_data(build_index, tmp_path):
     fake_build(tmp_path)
-    (tmp_path / "explorer.html").write_text("<html>Photos</html>")
+    for name in ("explorer.html", "crownfirst-atlas.html"):
+        (tmp_path / name).write_text("<html>Redirect</html>")
     about = build_index.build_about(build_index.available_names(str(tmp_path)))
     low = about.lower()
     assert "photo counts do not measure tree abundance" in low
     assert "model predictions need expert confirmation" in low
     assert "each page describes its own snapshot" in low
-    for term in ("Recorded label", "Pl@ntNet top prediction", "Labelled frame"):
+    for term in ("Named by a person", "Pl@ntNet top prediction", "Labelled frame"):
         assert f"<dt>{term}</dt>" in about
-    assert "crownfirst" not in about
-    assert 'href="explorer.html"' in about
+    assert "crownfirst" not in about and "explorer.html" not in about
+    assert 'href="tree-map.html"' in about
     # Labelbox is named as the annotators' tool; no Labelbox link or data.
     assert not re.search(r"\d{4}-\d{2}-\d{2}|labelbox\.com|\d,\d{3}", low)
-    (tmp_path / "crownfirst-atlas.html").write_text("<html>x</html>")
-    assert 'href="crownfirst-atlas.html#view=models"' in build_index.build_about(
-        build_index.available_names(str(tmp_path)))
 
 
 def _write(tmp_path, name, header, *rows):

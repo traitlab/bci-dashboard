@@ -105,7 +105,7 @@ def test_toolbar_chooser_name_and_small_link_targets():
     html = runpy.run_path(ROOT / "dashboard/embedding_atlas_assets.py")["HTML"]
     assert 'aria-controls="browsePhotos">Choose photo</button>' in html
     assert "Browse photos" not in html
-    assert ".matching-context a,#experimentalMatching nav a,#advanced nav a{display:inline-flex;align-items:center;min-height:44px}" in html
+    assert ".matching-context a,#advanced nav a{display:inline-flex;align-items:center;min-height:44px}" in html
 
 
 def test_image_viewports_scroll_horizontally_with_arrow_keys_only_when_overflowing():

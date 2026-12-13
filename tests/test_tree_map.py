@@ -40,12 +40,12 @@ def test_the_page_holds_no_link_to_the_map_only_the_sign_in_services(tree_page):
     assert set(re.findall(r"https?://([a-z0-9.]+)", tree_page)) == {"www.w3.org", "firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"}
 
 
-def test_the_nav_has_seven_links_one_map_and_states_no_date():
+def test_the_nav_leads_with_the_tree_map_and_states_no_date():
     site = importlib.util.spec_from_file_location("nav", Path(__file__).parents[1] / "dashboard" / "site_navigation.py")
     nav = importlib.util.module_from_spec(site)
     site.loader.exec_module(nav)
     pages = [page for page, _ in nav.LINKS]
-    assert len(pages) == 7 and "tree-map.html" in pages and "tree-map.html" in nav.UNDATED
+    assert pages[0] == "tree-map.html" and len(pages) == 6 and "tree-map.html" in nav.UNDATED
     assert "crown-map.html" not in pages and not any(label in ("Drone map", "Crown map") for _, label in nav.LINKS)
     assert "site-stamp" not in nav.navigation("tree-map.html")
 

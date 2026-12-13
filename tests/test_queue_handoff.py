@@ -17,7 +17,7 @@ def test_queue_coverage_uses_full_photo_keys(queue_panels, monkeypatch):
     assert "No frame links" not in html
 
 
-def test_queue_preview_opens_exact_photo_and_recorded_annotation(queue_panels, monkeypatch):
+def test_queue_preview_keeps_the_keys_plain_and_links_the_annotation(queue_panels, monkeypatch):
     url = "https://app.labelbox.com/projects/projectA/data-rows/rowA"
     monkeypatch.setattr(queue_panels.hc, "inventory_image_urls",
                         lambda: pytest.fail("the preview must not read inventory image URLs"))
@@ -27,10 +27,10 @@ def test_queue_preview_opens_exact_photo_and_recorded_annotation(queue_panels, m
         queue_rows=[("long_tail", "DJI_a.JPG", "species a", 0.1, 1, "0.500"),
                     ("long_tail", "DJI_b.JPG", "species b", 0.2, 2, "0.400")],
         support={}, selection_audit=None, n_batch1=2,
-        available_pages={"explorer.html"})
+        available_pages={"tree-map.html"})
     html = queue_panels.send_preview_table(c)
-    assert 'href="explorer.html#frame=comb_DJI_a.JPG"' in html
-    assert 'href="explorer.html#frame=comb_DJI_b.JPG"' in html
+    assert "explorer.html" not in html
+    assert '<td><code class="key">DJI_a.JPG</code>' in html
     assert f'href="{url}"' in html
     assert html.count('href="https://app.labelbox.com/') == 1
     assert "No Labelbox item link recorded" in html
@@ -38,7 +38,7 @@ def test_queue_preview_opens_exact_photo_and_recorded_annotation(queue_panels, m
     assert "0.500" in html and "0.400" in html
 
 
-def test_queue_preview_without_explorer_is_plain_text_keys_never_a_photo_url(queue_panels, monkeypatch):
+def test_queue_preview_is_plain_text_keys_never_a_photo_url(queue_panels, monkeypatch):
     annotation = "https://app.labelbox.com/projects/projectA/data-rows/rowB"
     monkeypatch.setattr(queue_panels.hc, "inventory_image_urls",
                         lambda: pytest.fail("the preview must not read inventory image URLs"))

@@ -102,7 +102,7 @@ def test_public_page_numbers_have_an_independent_oracle(synthetic_page):
     for row, name, n, rate in zip(
         rows, fixture.SPECIES, (28, 4, 1), ("78.6%", "50.0%", "0.0%"), strict=True
     ):
-        assert f"<td>{name}</td>" in row
+        assert f"<td>{name}</td>" in row or f">{name}</a></td>" in row
         assert f"<td>{n}</td>" in row
         assert f">{rate}</td>" in row
     assert "right on 69.2% of the 13 test frames" in html
@@ -177,8 +177,7 @@ def test_changed_measurement_aborts_the_actual_build(tmp_path, script, name):
     "optional_pages",
     [
         (),
-        ("explorer.html",),
-        ("explorer.html", "embedding-atlas.html", "crownfirst-atlas.html"),
+        ("embedding-atlas.html",),
     ],
 )
 def test_assembled_pages_link_only_to_available_html(tmp_path, optional_pages):
@@ -193,7 +192,7 @@ def test_assembled_pages_link_only_to_available_html(tmp_path, optional_pages):
         .splitlines()
     }
     # Measurement inputs do not establish whether a photo tool is published.
-    (root / "tables" / "explorer.html").write_text("<html>Not published</html>")
+    (root / "tables" / "embedding-atlas.html").write_text("<html>Not published</html>")
     for name in optional_pages:
         (output / name).write_text("<!doctype html><title>Optional photo tool</title>")
     # Published from docs/, never built, so the refresh copies them in beside the build.
@@ -233,7 +232,7 @@ def test_assembled_pages_link_only_to_available_html(tmp_path, optional_pages):
             url.startswith("https://app.labelbox.com/projects/") or url in images
             for url in outbound
         )
-        assert ("explorer.html" in local) == ("explorer.html" in optional_pages)
+        assert not {"explorer.html", "crownfirst-atlas.html"} & local
         assert ("embedding-atlas.html" in local) == (
             "embedding-atlas.html" in optional_pages
         )
@@ -277,36 +276,16 @@ def public_site(public_snapshot):
     """Every public page built over the synthetic tables: both data pages, the
     three photo tools, the index and About."""
     root, pages = public_snapshot, public_snapshot / "pages"
-    explorer = root / "explorer.json"
-    explorer.write_text(json.dumps({"schema_version": 1, "photos": [], "taxa": []}))
     atlas = root / "atlas.json"
     atlas.write_text(json.dumps({"points": [{"key": "a.JPG"}]}))
     scope = ["--scope-dir", str(root / "tables")]
     for script, source, name in (
         ("build_embedding_atlas.py", atlas, "embedding-atlas.html"),
-        ("build_explorer.py", explorer, "explorer.html"),
     ):
         proc = fixture.command(
             root, script, "--input", str(source), "--output", str(pages / name), *scope
         )
         assert proc.returncode == 0, proc.stdout + proc.stderr
-    # The crown-first atlas is the same builder; its encoder names the page.
-    crown = root / "crown.json"
-    crown.write_text(
-        json.dumps(
-            {"points": [{"key": "a.JPG"}], "provenance": {"encoder": "Crownfirst"}}
-        )
-    )
-    proc = fixture.command(
-        root,
-        "build_embedding_atlas.py",
-        "--input",
-        str(crown),
-        "--output",
-        str(pages / "crownfirst-atlas.html"),
-        *scope,
-    )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
     for script, name in (
         ("build_external.py", "model_health_dashboard.html"),
         ("build_internal.py", "label_queue_dashboard.html"),
@@ -332,9 +311,7 @@ def public_site(public_snapshot):
 PUBLIC_PAGES = {
     "index.html",
     "about.html",
-    "explorer.html",
     "embedding-atlas.html",
-    "crownfirst-atlas.html",
     "model_health_dashboard.html",
     "label_queue_dashboard.html",
 }
@@ -356,6 +333,12 @@ def test_every_public_page_states_the_scope_from_the_scope_table(public_site):
         assert 'href="embedding-atlas.html#view=locations">See the map' in page, name
     # About holds the full sentence the byline links to.
     assert '<h2 id="scope">Data scope</h2>' in public_site["about.html"]
+
+
+def test_no_built_page_links_the_retired_explorer_or_crownfirst_atlas(public_site):
+    for name, page in public_site.items():
+        assert not re.search(r'href="(?:explorer\.html|crownfirst-atlas)', page), name
+    assert 'href="tree-map.html"' in public_site["index.html"]
 
 
 def test_every_public_page_defines_each_glossary_term_at_its_first_use(public_site):
