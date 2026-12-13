@@ -246,6 +246,21 @@ def test_a_typed_address_goes_to_google_as_the_hint_and_without_one_google_lists
 
 
 @pytestmark_node
+def test_the_link_the_reader_came_in_on_survives_signing_in_by_google_or_by_email():
+    google = (SIGNIN_JS + MEMBER_JS
+              + "\nlet replaced;const localStorage={signinIdp:'sid',signinHash:'#species=Ceiba'},history={replaceState:(a,b,u)=>{replaced=u;}},"
+              "location={search:'',pathname:'/m.html',hash:'#id_token=x&state=s',href:'https://x.test/m.html#id_token=x&state=s'};"
+              "const fetch=async()=>({ok:true,json:async()=>({idToken:'in',refreshToken:'keep',fields:{data:{stringValue:'d'}}})});"
+              "member().then(()=>console.log(JSON.stringify([replaced,'signinHash' in localStorage])));")
+    assert json.loads(subprocess.run([NODE, "-e", google], check=True, capture_output=True, text=True).stdout) == ["/m.html#species=Ceiba", False]
+    email = (SIGNIN_JS + MEMBER_JS
+             + "\nlet replaced;const localStorage={signinHash:'#tree=t1'},history={replaceState:(a,b,u)=>{replaced=u;}},"
+             "location={search:'?oobCode=c',pathname:'/m.html',hash:'',href:'https://x.test/m.html?oobCode=c'};"
+             "const fetch=async()=>{};member().then(()=>console.log(JSON.stringify(replaced)));")
+    assert json.loads(subprocess.run([NODE, "-e", email], check=True, capture_output=True, text=True).stdout) == "/m.html#tree=t1"
+
+
+@pytestmark_node
 def test_an_emailed_link_opened_without_a_kept_address_waits_for_the_address_and_spends_nothing():
     script = (SIGNIN_JS + MEMBER_JS
               + "\nlet calls=0;const localStorage={},history={replaceState:()=>{}},location={search:'?oobCode=c',pathname:'/m.html',hash:'',href:'https://x.test/m.html?oobCode=c'};"
