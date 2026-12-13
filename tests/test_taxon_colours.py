@@ -4,7 +4,7 @@ import csv
 import re
 import sys
 
-from test_explorer_browser import ROOT
+from conftest import REPO as ROOT
 
 sys.path.insert(0, str(ROOT / "dashboard"))
 from taxon_colours import tree_colours

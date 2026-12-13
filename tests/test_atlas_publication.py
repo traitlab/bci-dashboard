@@ -1,4 +1,4 @@
-"""The offline publication path includes the catalogue browser, not its raw data."""
+"""The offline publication path includes the embedding atlas, not its raw data."""
 
 import shutil
 import subprocess
@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.mark.parametrize("already_published", [False, True])
-def test_publication_keeps_explorers_discoverable_without_raw_exports(tmp_path, already_published):
+def test_publication_keeps_the_atlas_discoverable_without_raw_exports(tmp_path, already_published):
     (tmp_path / "bin").mkdir()
     # build_index marks glossary first uses with page.py, so it needs the package.
     shutil.copytree(ROOT / "dashboard", tmp_path / "dashboard", ignore=shutil.ignore_patterns("__pycache__"))
@@ -22,7 +22,7 @@ def test_publication_keeps_explorers_discoverable_without_raw_exports(tmp_path, 
     docs.mkdir()
     shutil.copy2(ROOT / "bin/publish_pages.sh", tmp_path / "bin/publish_pages.sh")
     operational = ["model_health_dashboard.html", "label_queue_dashboard.html", "label_queue_team.html"]
-    explorers = ["explorer.html", "embedding-atlas.html", "crownfirst-atlas.html"]
+    explorers = ["embedding-atlas.html"]
     expected = {name: "<!doctype html><h1>" + name + "</h1>" for name in operational + explorers}
     for name, content in expected.items():
         destination = docs if already_published and name in explorers else build
@@ -38,6 +38,7 @@ def test_publication_keeps_explorers_discoverable_without_raw_exports(tmp_path, 
     assert not (docs / "explorer.json").exists()
     assert not (docs / "embeddings.npz").exists()
     index = (docs / "index.html").read_text()
-    assert index.index('href="explorer.html"') < index.index('href="model_health_dashboard.html"')
+    assert index.index('href="tree-map.html"') < index.index('href="model_health_dashboard.html"')
+    assert "explorer.html" not in index
     assert 'href="embedding-atlas.html#view=photos"' in index
-    assert 'href="crownfirst-atlas.html#view=models"' in (docs / "about.html").read_text()
+    assert "crownfirst" not in (docs / "about.html").read_text()

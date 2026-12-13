@@ -8,7 +8,6 @@ from pathlib import Path
 
 import pytest
 from test_atlas_mission_view import photo, run_atlas
-from test_explorer_browser import run_browser
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY = "comb_a/b c#1 !'()*é.JPG"
@@ -17,32 +16,6 @@ KEY = "comb_a/b c#1 !'()*é.JPG"
 def thumb_fn(page):
     html = runpy.run_path(ROOT / "dashboard" / page)["HTML"]
     return re.search(r"function thumbSrc\(p\)\{[^\n]*\}", html).group()
-
-
-def test_explorer_cards_use_thumbnail_lazily_and_report_a_miss():
-    run_browser(r"""
-const grid=$('gallery').children[0].children[0].children[1];
-assert.equal(grid.src,'thumbs/480/'+encodeURIComponent('a & ä /?.JPG')+'.webp');
-assert.equal(grid.loading,'lazy');assert.equal(grid.decoding,'async');assert.equal(grid.width,480);assert.equal(grid.height,360);
-grid.onerror();assert.equal(grid.hidden,true);assert.equal(grid.src,'thumbs/480/'+encodeURIComponent('a & ä /?.JPG')+'.webp');
-setState({frame:'b'});const sel=$('selectedImage');assert.equal(sel.src,'thumbs/480/b.webp');
-sel.onerror();assert.equal(sel.hidden,true);assert.equal($('selectedImageStatus').textContent,'Photo unavailable');
-
-""")
-
-
-def test_explorer_table_thumbnail_uses_thumbnail_and_reports_a_miss():
-    run_browser(r"""
-const t=$('evidenceRows').children[0].children[0].children[0].children[1];
-assert.equal(t.src,'thumbs/480/'+encodeURIComponent('a & ä /?.JPG')+'.webp');assert.equal(t.loading,'lazy');assert.equal(t.height,360);
-t.onerror();assert.equal(t.hidden,true);
-""", initial_hash='#layout=table')
-
-
-def test_explorer_loads_no_full_resolution_photo():
-    html = runpy.run_path(ROOT / "dashboard/explorer_assets.py")["HTML"]
-    assert html.count("src=thumbSrc(p)") == 5
-    assert "p.image" not in html and "Open full" not in html
 
 
 def test_atlas_cards_strip_and_shared_use_thumbnail_and_report_a_miss():
@@ -69,12 +42,12 @@ assert.deepEqual(cropImageFootprint({width:4000,height:3000,side:600,x:1,y:1},48
 """)
 
 
-@pytest.mark.parametrize("page", ["explorer_assets.py", "embedding_atlas_assets.py"])
+@pytest.mark.parametrize("page", ["embedding_atlas_assets.py"])
 def test_page_templates_name_no_legacy_photo_host(page):
     assert "computecanada" not in runpy.run_path(ROOT / "dashboard" / page)["HTML"]
 
 
-@pytest.mark.parametrize("page", ["explorer_assets.py", "embedding_atlas_assets.py"])
+@pytest.mark.parametrize("page", ["embedding_atlas_assets.py"])
 def test_thumb_src_matches_the_script_file_name(page):
     if not shutil.which("node"):
         pytest.skip("Node is needed to run thumbSrc")

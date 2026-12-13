@@ -10,9 +10,9 @@ from __future__ import annotations
 
 import assess_panels as ap
 import core as hc
-from assets import (cap, esc, explorer_link, filterable_table, hero, more, num_cell, panel,
+from assets import (cap, esc, filterable_table, hero, more, num_cell, panel,
                     pctf, scroll_region, source_note, status_legend, status_tag,
-                    svg_hbar, table)
+                    svg_hbar, table, tree_map_link)
 from crop_overlap import CROP_SIZE, FRAME_H, FRAME_W
 from explain import CONF_BAND_WORDS, method_panel, weighting_panel
 from figures import conf, top1
@@ -160,7 +160,7 @@ def _project_split(cov):
 # The photo link comes before the long frame name, so it is reachable on a phone
 # without scrolling past it.
 # Photo first: on a phone it is the one column sure to be on screen.
-REVIEW_COLUMNS = [("photo", False), ("botanist label", False),
+REVIEW_COLUMNS = [("photo", False), ("named by a person", False),
                   ("Pl@ntNet's top prediction", False), ("confidence", True), ("frame", False)]
 
 
@@ -206,8 +206,8 @@ def _review_table(c, groups, urls):
                      f'aria-label="{esc("Frame " + key + " in Labelbox, opens in a new tab")}">'
                      f'{esc(key)}</a>') if key in urls else esc(key)
             # Row headers, so a screen reader reads the pair with each of its frames.
-            pair = (f'<th scope="rowgroup" class="pair"{span}><span class="sp">{explorer_link(c, gt, "recorded", esc(cap(gt)))}</span></th>'
-                    f'<th scope="rowgroup" class="pair"{span}><span class="sp">{explorer_link(c, pr, "prediction", esc(cap(pr)))}</span>'
+            pair = (f'<th scope="rowgroup" class="pair"{span}><span class="sp">{tree_map_link(c, gt, esc(cap(gt)))}</span></th>'
+                    f'<th scope="rowgroup" class="pair"{span}><span class="sp">{tree_map_link(c, pr, esc(cap(pr)))}</span>'
                     f'{tally}</th>') if i == 0 else ""
             out.append(f'<tr{first if i == 0 else ""}><td>{_photo_link(key)}</td>{pair}'
                        f'<td class="num">{conf(r):.2f}</td><td>{frame}</td></tr>')
@@ -428,7 +428,7 @@ def p_species(c):
     for d in c.per_species:
         sp, st = d["species"], c.status[d["species"]]
         sp_rows.append([
-            explorer_link(c, sp, "recorded", esc(cap(sp))),
+            tree_map_link(c, sp, esc(cap(sp))),
             num_cell(d["n_labelled_frames"], f'{d["n_labelled_frames"]:,}'),
             num_cell(d["top1_accuracy"], pctf(d["top1_accuracy"])),
             num_cell(d["top5_accuracy"], pctf(d["top5_accuracy"])),
@@ -477,7 +477,7 @@ def p_species(c):
         # Every heading a reader can misread carries its own definition as a
         # tooltip, so the common case needs neither the block nor a scroll back.
         [("Species", False),
-         (_hint("Labelled frames", "Frames a botanist labelled this species."), True),
+         (_hint("Labelled photos", "Photos a person named as this species."), True),
          (_hint("Top-1 accuracy (recall)",
                 "Of the frames a botanist labelled this species, the share the "
                 "top prediction got right."), True),
@@ -569,7 +569,7 @@ def p_ceiling(c):
     n, gn = c.n, c.gn
 
     def sp_table(rows):
-        return table([("Species", False), ("Labelled frames", True)],
+        return table([("Species", False), ("Labelled photos", True)],
                      [[f'<span class="sp">{esc(cap(d["species"]))}</span>',
                        f'{d["n_labelled_frames"]:,}'] for d in rows],
                      source="per_species_health.csv")
@@ -751,7 +751,7 @@ def p_coverage(c):
     drop = c.coverage_dropped
     dropped = c.n - lo["n_admitted"]
     body = (
-        table([("The label must cover", False), ("Labelled frames", True),
+        table([("The label must cover", False), ("Labelled photos", True),
                ("Right, per frame", True), ("Right, per species", True),
                ("Species", True)],
               [[_coverage_words(r["min_coverage"]), f'{r["n_admitted"]:,}',

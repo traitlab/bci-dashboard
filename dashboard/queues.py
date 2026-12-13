@@ -68,8 +68,8 @@ SEND_BATCH_LOOKUP_COLUMNS = ["how_new_it_looks"]
 # output to the file column by column. The header is the two lists joined.
 #
 # `s3_uri` names where the whole frame sits on private Arbutus (built from the
-# inventory URL by `mission_buckets`); it opens only with storage credentials,
-# the photo page for anyone else is the explorer. `labelbox_url` is the only
+# inventory URL by `mission_buckets`); it opens only with storage credentials.
+# `labelbox_url` is the only
 # link that shows which crown is asked about.
 #
 # `data_row_id` is the id inside `labelbox_url`, parsed by `core.data_row_id`,

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import re
 import shutil
@@ -14,27 +13,22 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from assets import css_for, strip_comments
-from atlas_inventory import join_photo_inventory
 from build_index import build as build_index, build_about
 from embedding_atlas_assets import HTML as ATLAS_HTML
-from explorer_assets import HTML as EXPLORER_HTML
 from page import scoped_photo_page
 from site_navigation import CSS as SITE_CSS, FAVICON
 from site_navigation import navigation, recorded_stamp
 from style import CSS as REPORT_CSS
 
 PHOTO_PAGES = {
-    "explorer.html": ("explorer-data", EXPLORER_HTML, "__EXPLORER_DATA__"),
     "embedding-atlas.html": ("atlas-data", ATLAS_HTML, "__ATLAS_DATA__"),
-    "crownfirst-atlas.html": ("atlas-data", ATLAS_HTML, "__ATLAS_DATA__"),
 }
 UNREFRESHED_PAGES = ("crown-map.html", "tree-map.html")
 REPORT_PAGES = ("model_health_dashboard.html", "label_queue_dashboard.html")
 
 
 def refresh_page(
-    name: str, original: str, available: set[str], catalogue: dict | None = None,
-    catalogue_source: dict | None = None, scope_dir: str = "",
+    name: str, original: str, available: set[str], scope_dir: str = "",
 ) -> str:
     """Replace presentation while retaining the recorded data and report body."""
     if name in PHOTO_PAGES:
@@ -46,17 +40,14 @@ def refresh_page(
         if payload is None:
             raise ValueError(f"{name}: embedded {data_id} is missing")
         data = json.loads(payload.group(1))
-        population = "photos" if name == "explorer.html" else "points"
-        if not isinstance(data, dict) or not isinstance(data.get(population), list):
-            raise ValueError(f"{name}: recorded {population} must be a list")
+        if not isinstance(data, dict) or not isinstance(data.get("points"), list):
+            raise ValueError(f"{name}: recorded points must be a list")
         recorded_payload = payload.group(1)
         # Full-resolution photos are in private storage, so a page records no link to one.
-        linked = [row.pop("image") for row in data[population] if "image" in row]
-        if population == "points" and catalogue is not None:
-            data = join_photo_inventory(data, catalogue, catalogue_source or {})
-        if linked or (population == "points" and catalogue is not None):
+        linked = [row.pop("image") for row in data["points"] if "image" in row]
+        if linked:
             recorded_payload = json.dumps(data, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
-        if population == "points" and not data["points"]:
+        if not data["points"]:
             raise ValueError(f"{name}: atlas requires at least one positioned photo; recorded pages retained")
         template = scoped_photo_page(template, scope_dir, available)
         return (template.replace("__SITE_CSS__", SITE_CSS)
@@ -106,17 +97,8 @@ def refresh_site(source: Path, output: Path) -> None:
     # The crown and tree maps are built elsewhere and only copied, so they join the nav when the site holds them.
     available = set(names) | {"index.html", "about.html"} | {
         name for name in UNREFRESHED_PAGES if (source / name).is_file()}
-    catalogue = None
-    catalogue_source = None
-    if "explorer.html" in names:
-        text = (source / "explorer.html").read_text(encoding="utf-8")
-        match = re.search(r'<script id="explorer-data" type="application/json">(.*?)</script>', text, re.DOTALL)
-        if match is None:
-            raise ValueError("explorer.html: embedded explorer-data is missing")
-        catalogue = json.loads(match.group(1))
-        catalogue_source = {"file": "explorer.html#explorer-data", "sha256": hashlib.sha256(match.group(1).encode()).hexdigest()}
     pages = {name: refresh_page(name, (source / name).read_text(encoding="utf-8"), available,
-                                catalogue, catalogue_source, str(source)) for name in names}
+                                str(source)) for name in names}
     # Home derives each date from its own page rather than a fresh UI build date.
     with tempfile.TemporaryDirectory(prefix="bci-site-ui-") as folder:
         stage = Path(folder)

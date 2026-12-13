@@ -1,4 +1,4 @@
-"""Status buttons wait for the table they drive; species names open the explorer."""
+"""Status buttons wait for the table they drive; species names open the tree map."""
 import json
 import subprocess
 from types import SimpleNamespace
@@ -36,19 +36,19 @@ def test_status_buttons_filter_the_table_that_comes_after_them(panels):
     assert json.loads(out.stdout) == {"value": key, "changed": 1}
 
 
-def test_explorer_link_encodes_the_name_and_needs_the_explorer(assets):
-    c = SimpleNamespace(available_pages={"explorer.html"})
-    html = assets.explorer_link(c, "Ficus a&b/c d", "recorded", "label")
-    assert html == '<a href="explorer.html#source=recorded&amp;search=Ficus%20a%26b%2Fc%20d">label</a>'
-    assert assets.explorer_link(SimpleNamespace(), "x", "recorded", "label") == "label"
+def test_tree_map_link_encodes_the_name_and_needs_the_tree_map(assets):
+    c = SimpleNamespace(available_pages={"tree-map.html"})
+    html = assets.tree_map_link(c, "ficus a&b/c d", "label")
+    assert html == '<a href="tree-map.html#species=Ficus%20a%26b%2Fc%20d">label</a>'
+    assert assets.tree_map_link(SimpleNamespace(), "x", "label") == "label"
 
 
 def test_review_table_links_both_names(panels):
     r = {"gt": "ficus insipida", "ranked": [("ficus maxima", 0.9)], "global_key": "k"}
-    c = SimpleNamespace(available_pages={"explorer.html"}, forms={})
+    c = SimpleNamespace(available_pages={"tree-map.html"}, forms={})
     html = panels._review_table(c, [(("ficus insipida", "ficus maxima"), [r])], {})
-    assert 'href="explorer.html#source=recorded&amp;search=ficus%20insipida"' in html
-    assert 'href="explorer.html#source=prediction&amp;search=ficus%20maxima"' in html
+    assert 'href="tree-map.html#species=Ficus%20insipida"' in html
+    assert 'href="tree-map.html#species=Ficus%20maxima"' in html
 
 
 def test_review_table_links_the_sites_photo_without_labelbox(panels):
@@ -81,10 +81,11 @@ def test_review_table_tags_direction_and_heads_the_tree_and_liana_block(panels):
     assert 'scope="rowgroup"' in html and 'opens in a new tab">k1</a>' in html
 
 
-def test_queue_preview_links_the_guess_to_the_explorer(queue_panels, monkeypatch):
+def test_queue_preview_links_the_guess_to_the_tree_map(queue_panels, monkeypatch):
     monkeypatch.setattr(queue_panels.hc, "labelbox_urls", dict)
     c = SimpleNamespace(queue_rows=[("long_tail", "DJI_a.JPG", "species a", 0.1, 1, "0.500")],
                         support={}, selection_audit=None, n_batch1=1,
-                        available_pages={"explorer.html"})
+                        available_pages={"tree-map.html"})
     html = queue_panels.send_preview_table(c)
-    assert 'href="explorer.html#source=prediction&amp;search=species%20a"' in html
+    assert 'href="tree-map.html#species=Species%20a"' in html
+    assert "explorer.html" not in html

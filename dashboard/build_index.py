@@ -24,6 +24,8 @@ from site_navigation import CSS as NAVIGATION_CSS, FAVICON, navigation, recorded
 # A tile is (file, title, purpose, fragment, figure). The registry holds the
 # first four; the figure is read off the linked page when the index is built.
 PAGES = [
+    ("tree-map.html", "Tree map",
+     "Find a species among the mapped crowns, and see which trees a person named and which only Pl@ntNet predicted.", ""),
     ("label_queue_dashboard.html", "Labelling queue",
      "Choose the next batch for expert labelling and inspect why those photos come first.", ""),
     ("model_health_dashboard.html", "Model health",
@@ -31,16 +33,12 @@ PAGES = [
 ]
 
 OPTIONAL_PAGES = [
-    ("explorer.html", "Browse photos",
-     "Explore families, genera and species using Pl@ntNet top predictions or recorded labels.", ""),
     ("embedding-atlas.html", "Photo locations",
      "Find photos by drone photo location.", "#view=locations"),
     ("embedding-atlas.html", "Similar photos",
      "Compare a selected photo with Pl@ntNet\u2019s stored visual matches. Looking alike does not confirm the same species.",
      "#view=photos"),
 ]
-
-EXPERIMENT = "crownfirst-atlas.html"
 
 STYLE = """*{box-sizing:border-box;margin:0;padding:0}
 main{max-width:1168px;margin:auto;padding:36px 24px 48px}
@@ -299,7 +297,7 @@ def scope_byline(build_dir: str, present) -> str:
 
 def available_names(build_dir: str) -> set:
     """Pages the index may link: registry files present, plus index, About and the crown and tree maps, which live in docs/ and is never built."""
-    names = {page[0] for page in [*PAGES, *OPTIONAL_PAGES]} | {EXPERIMENT}
+    names = {page[0] for page in [*PAGES, *OPTIONAL_PAGES]}
     return {n for n in names if os.path.isfile(os.path.join(build_dir, n))} | {"index.html", "about.html", "crown-map.html", "tree-map.html"}
 
 
@@ -307,11 +305,11 @@ def build(build_dir: str, tables: str = "") -> str:
     """The landing page off the pages in build_dir; the scope line is counted off
     ``tables`` (the run's tables, where the private frames.csv is), else build_dir."""
     present = available_names(build_dir)
-    browse = [p for p in OPTIONAL_PAGES if p[0] == "explorer.html" and p[0] in present]
     tiles, recorded = [], []
-    for name, title, purpose, fragment in browse + PAGES:
-        with open(os.path.join(build_dir, name), encoding="utf-8") as fh:
-            text = fh.read()
+    for name, title, purpose, fragment in PAGES:
+        # The tree map is published from docs/, not built, so it may be absent here and carries no figure.
+        path = os.path.join(build_dir, name)
+        text = "" if name == "tree-map.html" and not os.path.isfile(path) else open(path, encoding="utf-8").read()
         tiles.append((name, title, purpose, fragment, build_figure(text), build_stamp(text)))
         recorded.append(recorded_stamp(text))
 
@@ -331,7 +329,7 @@ def build(build_dir: str, tables: str = "") -> str:
                    for name, title, _, fragment in OPTIONAL_PAGES
                    if name == "embedding-atlas.html" and name in present)
     head = _head("Panama canopy photos and labelling",
-                 "Drone photos of the Panama canopy with Pl@ntNet predictions and recorded labels: browse photos, choose the next labelling batch, check model health.", "index.html", present, min(filter(None, recorded), default=""))
+                 "Drone photos of the Panama canopy with Pl@ntNet predictions and the names people gave: find a species on the tree map, choose the next labelling batch, check model health.", "index.html", present, min(filter(None, recorded), default=""))
     main = ('<main id="main-content" tabindex="-1"><h1>Panama canopy</h1>'
             + '<p class="intro">Panama canopy drone photos and Pl@ntNet predictions, for the project leads and the labelling coordinator. '
               'Annotators label in Labelbox, where the predictions are hidden; the site does not yet suggest where to fly. '
@@ -358,21 +356,17 @@ def build_about(available, scope: str = "") -> str:
     """What each page is for, the caveats, and a glossary. Carries no data, so states no data date."""
     pages = "".join(
         f'<li><a href="{name}{fragment}">{html.escape(title)}</a>. {html.escape(purpose)}</li>'
-        for name, title, purpose, fragment in [*OPTIONAL_PAGES, *PAGES] if name in available)
-    experiment = (f'<h2>Experimental matching</h2><p>Pl@ntNet against the recorded PlantCLEF experiment '
-                  f'on the same photos: <a href="{EXPERIMENT}#view=models">Compare models (experimental)</a>.</p>'
-                  if EXPERIMENT in available else "")
+        for name, title, purpose, fragment in [*PAGES, *OPTIONAL_PAGES] if name in available)
     return (_head("About Panama canopy", "What each page of the Panama canopy site is for, how to read its numbers, and a glossary.", "about.html", available, "")
             + '<main id="main-content" tabindex="-1" class="about"><h1>About</h1>'
             + '<h2 id="audience">Who this is for</h2>' + AUDIENCE
             + '<h2>What each page is for</h2><ul>' + pages + '</ul>'
             + ('<h2 id="scope">Data scope</h2>' + _scope_html(scope, available) if scope else "")
             + '<h2>Read the numbers with care</h2>' + "".join(f"<p>{c}</p>" for c in CAVEATS)
-            + experiment
             + '<h2>Glossary</h2><dl>'
-              '<dt>Recorded label</dt><dd>The species name a botanist has recorded for a photo.</dd>'
+              '<dt>Named by a person</dt><dd>The species name a botanist gave a photo.</dd>'
               '<dt>Pl@ntNet top prediction</dt><dd>The species Pl@ntNet ranks first for a photo.</dd>'
-              '<dt>Labelled frame</dt><dd>A drone photo that carries a recorded label.</dd>'
+              '<dt>Labelled frame</dt><dd>A drone photo that a person named.</dd>'
               + "".join(f"<dt>{term}</dt><dd>{html.escape(meaning)}</dd>" for term, meaning in GLOSSARY)
               + '</dl>'
             + "</main></body></html>\n")

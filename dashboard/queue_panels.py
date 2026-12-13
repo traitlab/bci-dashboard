@@ -7,11 +7,10 @@ from __future__ import annotations
 
 import json
 import os
-from urllib.parse import quote
 
 import core as hc
 import queues
-from assets import cap, esc, explorer_link, more, panel, pctf, table
+from assets import cap, esc, more, panel, pctf, table, tree_map_link
 from panels import NAMING_IS, NAMING_NOTE
 from queue_filters import DISPATCH_CMD
 from selection_panels import _fmt_pct as sel_pct
@@ -205,7 +204,7 @@ def links_note(c) -> str:
     """What the two link columns in the send file reach, and what they do not.
 
     ``s3_uri`` is a storage address, not a link: it opens only with credentials
-    for the private bucket, so the note says that and points to the explorer.
+    for the private bucket, so the note says that.
 
     The standing rule is that a link column is never shipped silently half
     empty. The file has nowhere to say so, so the page says it for both columns
@@ -228,7 +227,7 @@ def links_note(c) -> str:
                 'yet.</p>' + gone)
     return (f'<p class="note"><strong>Two link columns, filled where we have one.</strong> '
             f'The first, s3_uri, names where the whole frame sits on private storage '
-            f'(it needs storage access; the explorer shows the photo), and it is '
+            f'(it needs storage access), and it is '
             f'filled on {n_img:,} of {len(keys):,} rows. '
             f'The second opens the frame in the project it was labelled '
             f'in, which is the only view that draws the crown being asked about, and it '
@@ -341,14 +340,10 @@ def send_preview_table(c):
     body = ""
     head = c.queue_rows[:SEND_PREVIEW]
     urls = hc.labelbox_urls()
-    explorer_available = "explorer.html" in getattr(c, "available_pages", ())
 
     def photo_links(stem):
         key = hc.GT_KEY_PREFIX + stem
         photo = f'<code class="key">{esc(stem)}</code>'
-        if explorer_available:
-            browse = f'explorer.html#frame={quote(key, safe="")}'
-            photo = f'<a href="{esc(browse)}">{photo}</a>'
         if key in urls:
             return (photo + f'<br><a href="{esc(urls[key])}" target="_blank" '
                     'rel="noopener noreferrer">Suggest label / correction in Labelbox</a>')
@@ -362,14 +357,11 @@ def send_preview_table(c):
              + '<p class="note">"How new it looks" is the distance to '
                'labelled photos only, so it falls down the table overall but not row '
                'by row. It is not evidence of a new species.</p>'
-             + ('<p class="note">Photo links open the catalogue, which carries its own '
-                'saved labels and predictions. Queue scores remain from the snapshot above.</p>'
-                if explorer_available else '')
              + table([("#", True), ("photo", False), ("Pl@ntNet's prediction", False),
                       ("confidence", True), ("frames that species has", True),
                       ("how new it looks", True)],
                      [[f"{i}", photo_links(stem),
-                       f'<span class="sp">{explorer_link(c, pred, "prediction", esc(cap(pred)))}</span>',
+                       f'<span class="sp">{tree_map_link(c, pred, esc(cap(pred)))}</span>',
                        f"{cf:.3f}",
                        f"{c.support.get(pred, 0):,}", esc(how_new)]
                       for i, (_, stem, pred, cf, _rank, how_new) in enumerate(head, 1)],

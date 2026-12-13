@@ -5,7 +5,6 @@ import json
 import pytest
 
 from test_atlas_mission_view import photo, run_atlas
-from test_explorer_browser import run_browser
 
 
 FLIGHTS = [
@@ -84,18 +83,6 @@ assert.match($('similarMissionHelp').textContent,/no recorded mission ID/);
 assert.equal(neighborMode,'other');assert.equal(photoPair.candidates.length,0);
 assert.match($('neighborSupport').textContent,/unavailable/);
 """, initial_hash="#frame=query&missions=other")
-
-
-@pytest.mark.parametrize("missions", ["other", "20251017_bciarmour_wptne_m3e", None])
-def test_catalogue_round_trip_keeps_the_selected_flight_scope(missions):
-    run_browser(r"""
-const M=__MISSIONS__;assert.equal(state.missions??null,M);
-setState({status:'compare'});
-assert.equal(new URLSearchParams(location.hash.slice(1)).get('missions'),M);
-for(const id of ['cameraMapTask','compareModelsTask','similarPhotosTask','cameraLocations','crownResearch']){
- assert.equal(new URLSearchParams(new URL($(id).href,'https://example.org').hash.slice(1)).get('missions'),M);
-}
-""".replace("__MISSIONS__", json.dumps(missions)), initial_hash="#frame=b" + (f"&missions={missions}" if missions else ""))
 
 
 def test_each_card_names_its_flight_and_marks_this_photos_flight():
