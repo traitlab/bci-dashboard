@@ -68,12 +68,12 @@ def test_second_run_skips(tmp_path, monkeypatch):
 PAGE = '<script id="{id}" type="application/json">{data}</script>'
 
 
-def write_pages(docs, explorer_keys, atlas_keys=()):
+def write_pages(docs, keys):
     docs.mkdir(exist_ok=True)
-    (docs / "explorer.html").write_text(PAGE.format(
-        id="explorer-data", data=json.dumps({"photos": [{"key": k} for k in explorer_keys]})))
     (docs / "embedding-atlas.html").write_text(PAGE.format(
-        id="atlas-data", data=json.dumps({"points": [{"key": k} for k in atlas_keys]})))
+        id="atlas-data", data=json.dumps({"points": [{"key": k} for k in keys]})))
+    # A retired page that now only forwards must not be read for photos.
+    (docs / "explorer.html").write_text("<meta http-equiv=refresh content=0>")
 
 
 def rows_file(tmp_path, keys):
@@ -83,7 +83,7 @@ def rows_file(tmp_path, keys):
 
 
 def test_page_keys_reads_every_page_present(tmp_path):
-    write_pages(tmp_path / "docs", ["a", "b"], ["b", "c"])
+    write_pages(tmp_path / "docs", ["a", "b", "b", "c"])
     assert fpt.page_keys(tmp_path / "docs") == {"a", "b", "c"}
     assert fpt.page_keys(tmp_path / "nothing") == set()
 

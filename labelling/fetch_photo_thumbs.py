@@ -46,9 +46,7 @@ from PIL import Image, ImageOps
 
 ROWS = REPO / "data" / "dataset_rows_combined.jsonl"
 # (page, script id, list name) of the data each built page embeds.
-PAGES = (("explorer.html", "explorer-data", "photos"),
-         ("embedding-atlas.html", "atlas-data", "points"),
-         ("crownfirst-atlas.html", "atlas-data", "points"))
+PAGES = (("embedding-atlas.html", "atlas-data", "points"),)
 RETRIES = 4
 TIMEOUT = 60
 MAX_FAIL_FRACTION = 0.01
