@@ -331,6 +331,8 @@ def build(build_dir: str, tables: str = "") -> str:
     more = "".join(f'<a href="{name}{fragment}">{html.escape(title)}</a>'
                    for name, title, _, fragment in OPTIONAL_PAGES
                    if name == "embedding-atlas.html" and name in present)
+    if "tree-map-workflow.html" in present:
+        more += '<a href="tree-map-workflow.html">How the map is built</a>'
     head = _head("Panama canopy photos and labelling",
                  "Drone photos of the Panama canopy with Pl@ntNet predictions and the names people gave: find a species on the tree map, choose the next labelling batch, check model health.", "index.html", present, min(filter(None, recorded), default=""))
     main = ('<main id="main-content" tabindex="-1"><h1>Panama canopy</h1>'
