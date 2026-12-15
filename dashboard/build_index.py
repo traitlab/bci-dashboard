@@ -25,7 +25,9 @@ from site_navigation import CSS as NAVIGATION_CSS, FAVICON, navigation, recorded
 # first four; the figure is read off the linked page when the index is built.
 PAGES = [
     ("tree-map.html", "Tree map",
-     "Find a species among the mapped crowns, and see which trees a person named and which only a crown model predicted.", ""),
+     ("Find a species among the mapped crowns, and see which trees a person named and which only a crown model predicted. "
+     "Crowns are outlined on the whole-island drone mosaic of 16 June 2025 and on plot mosaics, or drawn by labellers. "
+     "Members only, sign in."), ""),
     ("label_queue_dashboard.html", "Labelling queue",
      "Choose the next batch for expert labelling and inspect why those photos come first.", ""),
     ("model_health_dashboard.html", "Model health",
@@ -81,14 +83,15 @@ GLOSSARY = (
 
 
 def build_stamp(text: str) -> str:
-    """Keep label and page dates distinct, without copying evaluation figures."""
+    """Keep label and page dates distinct, without copying evaluation figures.
+    A page's "refreshed" is the day it was rebuilt, and the index says so."""
     found = re.search(r'<div class="subtitle">(.*?)</div>', text, re.S)
     if not found:
         return ""
     line = html.unescape(re.sub(r"<[^>]+>", "", found.group(1))).strip()
     dates = [field.strip() for field in line.split("\u00b7")
              if re.fullmatch(r"(?:built|snapshot|refreshed|labels as of|Labelbox labels merged) \d{4}-\d{2}-\d{2}", field.strip())]
-    return ". ".join(dates)
+    return ". ".join(dates).replace("refreshed", "Pages rebuilt")
 
 
 def build_figure(text: str) -> str:
@@ -331,8 +334,8 @@ def build(build_dir: str, tables: str = "") -> str:
     head = _head("Panama canopy photos and labelling",
                  "Drone photos of the Panama canopy with Pl@ntNet predictions and the names people gave: find a species on the tree map, choose the next labelling batch, check model health.", "index.html", present, min(filter(None, recorded), default=""))
     main = ('<main id="main-content" tabindex="-1"><h1>Panama canopy</h1>'
-            + '<p class="intro">Panama canopy drone photos and Pl@ntNet predictions, for the project leads and the labelling coordinator. '
-              'Annotators label in Labelbox, where the predictions are hidden; the site does not yet suggest where to fly. '
+            + '<p class="intro">Drone photos of the Panama canopy: how the labelling is going, how well Pl@ntNet names the trees, '
+              'and a tree crown map of Barro Colorado Island. Botanists label in Labelbox, where the predictions are hidden. '
               '<a href="about.html#audience">About</a></p>'
             + '<div class="tasks">' + "".join(card(*tile) for tile in tiles) + '</div>'
             + (f'<p class="more">{more}</p>' if more else "")
@@ -343,7 +346,7 @@ def build(build_dir: str, tables: str = "") -> str:
 
 
 def _map_link(present) -> str:
-    return (' <a href="embedding-atlas.html#view=locations">See the map</a>.'
+    return (' <a href="embedding-atlas.html#view=locations">See photo locations</a>.'
             if "embedding-atlas.html" in present else "")
 
 

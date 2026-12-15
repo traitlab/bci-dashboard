@@ -330,7 +330,9 @@ def test_every_public_page_states_the_scope_from_the_scope_table(public_site):
             name
         )
         # The atlas is built first, as in a refresh, so every page can link the map.
-        assert 'href="embedding-atlas.html#view=locations">See the map' in page, name
+        assert (
+            'href="embedding-atlas.html#view=locations">See photo locations' in page
+        ), name
     # About holds the full sentence the byline links to.
     assert '<h2 id="scope">Data scope</h2>' in public_site["about.html"]
 

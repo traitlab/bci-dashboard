@@ -160,7 +160,7 @@ def test_refreshed_measurement_keeps_the_older_label_date(build_index, tmp_path)
     out = build_index.build(fake_build(
         tmp_path, "refreshed 2026-10-16 &middot; labels as of 2026-08-27 &middot; "
                   "Pl@ntNet model unknown &middot; 2,554 frames scored"))
-    assert "refreshed 2026-10-16. labels as of 2026-08-27" in out
+    assert "Pages rebuilt 2026-10-16. labels as of 2026-08-27" in out
     assert "2,554 frames" not in out
 
 
@@ -293,7 +293,7 @@ def test_scope_breakdown_matches_the_target_wording_off_the_tables(build_index, 
     (tmp_path / "embedding-atlas.html").write_text("<html>Atlas</html>")
     about = build_index.build_about(build_index.available_names(str(tmp_path)), build_index.scope_breakdown(str(tmp_path)))
     assert '<h2 id="scope">Data scope</h2>' in about and s in about
-    assert 'href="embedding-atlas.html#view=locations">See the map' in about
+    assert 'href="embedding-atlas.html#view=locations">See photo locations' in about
     # Nested lists, not a table or a wall of text, so a phone reads them in order.
     assert about.count("<ul>") - build_index.build_about({"about.html"}).count("<ul>") == 5
     assert s not in build_index.build(str(tmp_path))
@@ -379,7 +379,7 @@ def test_scope_byline_links_each_count_to_its_table(build_index, tmp_path):
                     '<a href="scope.csv">36 frames</a> in the evaluation: <a href="scope.csv">17 labelled</a>, '
                     '<a href="per_species_health.csv">10 scored</a>. '
                     '<a href="send_batches.csv">3 photos</a> ready to send.'
-                    f' <a href="embedding-atlas.html#view=locations">See the map</a>.{full}</div>')
+                    f' <a href="embedding-atlas.html#view=locations">See photo locations</a>.{full}</div>')
     # No scored figure and one ready photo: each part is left out or singular on its own.
     (tmp_path / "per_species_health.csv").unlink()
     _write(tmp_path, "scope.csv", "mission,site,n_frames,n_labelled", ",,1,0")
@@ -406,12 +406,12 @@ def test_scope_breakdown_dates_come_from_capture_stamps_not_folder_names(build_i
     assert "flown" not in build_index.scope_breakdown(str(tmp_path))
 
 
-def test_intro_names_the_audience_and_the_limits(build_index, tmp_path):
+def test_intro_says_what_the_site_holds_without_naming_an_audience(build_index, tmp_path):
     out = build_index.build(fake_build(tmp_path))
     intro = out[out.index('<p class="intro">'):out.index("</p>", out.index('<p class="intro">'))]
-    assert "project leads and the labelling coordinator" in intro
-    assert "Annotators label in Labelbox, where the predictions are hidden" in intro
-    assert "does not yet suggest where to fly" in intro
+    assert "project leads" not in intro
+    assert "labelling" in intro and "Barro Colorado Island" in intro
+    assert "Botanists label in Labelbox, where the predictions are hidden" in intro
     assert intro.count(". ") <= 2 and 'href="about.html#audience"' in intro
     # The longer account sits on About, under the anchor the intro links.
     about = build_index.build_about({"about.html"})
