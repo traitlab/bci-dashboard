@@ -75,8 +75,10 @@ def test_every_class_a_builder_writes_has_a_rule_in_the_stylesheet(style):
         if name in ("style.py", "build_index.py"):
             continue
         # Standalone pages own their inline CSS; dashboard panels use style.py.
-        embedded = (re.search(r"<style>(.*?)</style>", src, re.DOTALL)
-                    if name in ("embedding_atlas_assets.py", "crown_map_assets.py") else None)
+        # The workflow page is written by its builder and styled in its assets file.
+        holder = {"build_tree_map_workflow.py": "tree_map_workflow_assets.py"}.get(name, name)
+        embedded = (re.search(r"<style>(.*?)</style>", _sources()[holder], re.DOTALL)
+                    if holder in ("embedding_atlas_assets.py", "crown_map_assets.py", "tree_map_workflow_assets.py") else None)
         page_css = (set(_CLASS_RE.findall(re.sub(r"\{[^}]*\}", "", embedded.group(1).replace("__SITE_CSS__", shared_css))))
                     if embedded else css)
         for m in _EMITTED_RE.finditer(src):

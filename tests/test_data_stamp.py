@@ -21,7 +21,7 @@ def test_the_nav_helper_writes_the_stamp_once_for_every_page_that_has_a_date(sit
     monkeypatch.setattr(site, "current_stamp", lambda: STAMP)
     for destination, _ in site.LINKS:
         page = destination.partition("#")[0]
-        assert stamped(site.navigation(page)) == (page not in ("crown-map.html", "tree-map.html")), page
+        assert stamped(site.navigation(page)) == (page not in site.UNDATED), page
 
 
 def test_the_index_states_the_pages_date_and_about_states_none(tmp_path):
