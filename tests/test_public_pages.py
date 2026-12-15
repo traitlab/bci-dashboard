@@ -198,6 +198,9 @@ def test_assembled_pages_link_only_to_available_html(tmp_path, optional_pages):
     # Published from docs/, never built, so the refresh copies them in beside the build.
     (output / "crown-map.html").write_text("<!doctype html><title>Crown map</title>")
     (output / "tree-map.html").write_text("<!doctype html><title>Tree map</title>")
+    (output / "tree-map-workflow.html").write_text(
+        "<!doctype html><title>How the map is built</title>"
+    )
     operational = ("model_health_dashboard.html", "label_queue_dashboard.html")
     for script, name in zip(("build_external.py", "build_internal.py"), operational):
         built = fixture.build(root, script, name)
