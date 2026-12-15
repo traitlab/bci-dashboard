@@ -70,13 +70,14 @@ NODES = (
      "<h4>What the build reads from the export</h4>"
      + _list("Each line of an export file is one photo. Labelbox calls this a data row.",
              "<code>data_row.id</code>: the id of the row. It is copied to the crown as <code>lb_data_row_id</code>.",
-             "<code>data_row.row_data</code>: the address of the photo. Only the file name at its end is used, because the rest of the address differs between exports.",
+             "<code>data_row.row_data</code>: the address of the photo. Only the file name at its end is used, because the rest of the address differs between the export and the photo list.",
              "<code>projects</code>: one entry per Labelbox project the photo is in, with the project id, its name and its labels. The project id is copied to the crown as <code>lb_project_id</code>.",
              "No species, label text or outline is read from the export here. The species of a close-up crown comes from the species table.")
      + "<h4>How a photo finds its crown</h4>"
      + _list(JOIN + " The photo file name in the export equals the file name at the end of <code>zoom_url</code> in the close-up photo list. That list gives the <code>canopyrs_object_id</code> of the crown.",
              "Only photos that are in the botanist labelling project are kept. When such a photo is also in another project, the crown gets the project that holds a label, and the botanist project when both or neither do.",
              DROP + " A photo file name that sits on two rows of the export, because there is no single row to open.",
+             DROP + " A row whose row id or project id holds anything other than letters, digits, <code>_</code> and <code>-</code>.",
              "A crown whose photos sit on two different rows gets no row id and no project id.",
              "The photo day is read from the photo file name in the photo list (<code>DJI_</code> followed by year, month, day), not from the export. A crown with photos from two days gets no photo day.",
              "3,103 of the 5,418 close-up crowns get a link, and each of them also has a photo day. No other source is linked.")),
@@ -157,7 +158,7 @@ EDGES = (
 # Which column joins which file: (box A, column, box B, column, box where they meet, rule). The boxes are those of NODES, and both must flow into the meeting box in EDGES.
 JOINS = (
     ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, species table", "crown-table", "Same id. " + DROP + " polygons without a species."),
-    ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, benchmark split table", "crown-table", "Same id. 2,945 crowns get a split and are marked as benchmark crowns."),
+    ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, benchmark split table", "crown-table", "Same id. The 2,945 crowns with a train, valid or test split are marked as benchmark crowns."),
     ("labelbox", "file name at the end of data_row.row_data", "closeup", "file name at the end of zoom_url, photo list", "crown-table", "Same file name, one Labelbox row per photo. 3,103 crowns get a link."),
     ("trail-2025", "tag", "plot-census", "Plot_tag", "crown-table", "Same tag number, within 30 m."),
     ("trail-2026", "tag", "plot-census", "Plot_tag", "crown-table", "Same tag number, within 30 m."),
@@ -205,10 +206,9 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 .node.people{background:var(--label-soft);border-color:var(--label-line)}.node.people span{color:#5f4a2c}.node.people .to{color:#3d5a2a}
 .node:hover{border-color:var(--green);background:var(--pale)}.node.people:hover{background:#f1e2c8}
 .node[aria-current]{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
-#diagram.tracing .node:not(.on){opacity:.6}#diagram.tracing .node:not(.on):hover,#diagram.tracing .node:not(.on):focus-visible{opacity:1}
 #diagram svg{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #diagram svg>path{fill:none;stroke:var(--edge);stroke-width:1.3;marker-end:url(#tip);transition:opacity .2s}#diagram svg>path.note{stroke-dasharray:5 4}
-#diagram.tracing svg>path:not(.on){opacity:.16}#diagram svg>path.on{stroke:var(--green);stroke-width:2.2;marker-end:url(#tip-on)}
+#diagram svg>path.on{stroke:var(--green);stroke-width:2.2;marker-end:url(#tip-on)}
 .key{color:var(--slate);font-size:13px;margin:12px 0 0;max-width:86ch}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line);vertical-align:-1px}.key .wide{display:none}
 #inspector{display:none}
 @media(min-width:760px){
@@ -216,6 +216,7 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
  #diagram h2{grid-row:1;grid-column:var(--c);margin:0}.node{grid-column:var(--c);grid-row:calc(var(--r) + 1)/span var(--s)}.node .to{display:none}
  #diagram svg{display:block}.key .wide{display:inline}}
 @media(min-width:1200px){
+ #diagram.tracing .node:not(.on){opacity:.6}#diagram.tracing .node:not(.on):hover,#diagram.tracing .node:not(.on):focus-visible{opacity:1}#diagram.tracing svg>path:not(.on){opacity:.16}
  .work{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
  #inspector{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;scrollbar-width:thin;scrollbar-color:#a8bdb0 transparent}
  #inspector:focus-visible{outline-offset:-3px}#inspector .ref{display:block;border:0;padding:0;margin:0}#inspector .back{display:none}#inspector header{margin-bottom:10px}#inspector table{font-size:13px;table-layout:fixed}#inspector td,#inspector th{padding:6px 8px 6px 0;overflow-wrap:anywhere}
@@ -276,7 +277,8 @@ const go=(id,focus)=>{history.replaceState(null,'',id?'#'+id:location.pathname);
 // with the inspector beside the diagram a box opens there; without it the link jumps to the same text further down
 D.addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&beside.matches){e.preventDefault();go(n.id.slice(2),e.detail===0);}});
 I.addEventListener('click',e=>{const a=e.target.closest('.flow a');if(a){e.preventDefault();go(a.hash.slice(1),true);}else if(e.target.closest('button'))leave();});
-function leave(){const was=node(chosen);go('');if(was)was.focus();}
+// a reader further down the page keeps their place: focus goes back to the box only when it was in the diagram or the panel
+function leave(){const was=node(chosen),near=D.contains(document.activeElement)||I.contains(document.activeElement);go('');if(was&&near)was.focus();}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&chosen)leave();});
 const fromHash=()=>choose(location.hash.slice(1).replace(/^n-/,''));addEventListener('hashchange',fromHash);fromHash();
 new ResizeObserver(draw).observe(D);draw();
