@@ -30,7 +30,7 @@ def _diagram():
                 continue
             to = "".join(f'<span class="to">to {escape(TITLES[b])}{f" ({note})" if note else ""}</span>' for a, b, note in assets.EDGES if a == key)
             boxes.append(f'<a class="node{" people" if people else ""}" id="n-{key}" href="#{key}" style="--c:{column};--r:{row};--s:{span}">'
-                         f'<b>{escape(title)}</b>' + "".join(f"<span>{escape(part)}</span>" for part in line.split("\n")) + to + "</a>")
+                         f'<b>{escape(title)}</b>' + "".join(f"<span>{escape(part)}</span>" for part in line.split("\n")).replace("date not recorded", '<i class="tag unknown">date not recorded</i>') + to + "</a>")
     return "".join(boxes)
 
 
@@ -52,6 +52,15 @@ def _reference():
     return "".join(stages)
 
 
+def _joins():
+    """Which column joins which file. Every box is named by its key, so its title and link are those of the diagram."""
+    def box(key):
+        return f'<a href="#{key}">{escape(TITLES[key])}</a>'
+
+    return assets._table(("File or layer", "Column", "File or layer", "Column", "Joined in", "Rule"),
+                         [(box(a), escape(column_a), box(b), escape(column_b), box(where), rule) for a, column_a, b, column_b, where, rule in assets.JOINS])
+
+
 def _items(lines):
     return "<ul>" + "".join(f"<li>{line}</li>" for line in lines) + "</ul>"
 
@@ -59,7 +68,7 @@ def _items(lines):
 def build(output):
     page = (assets.HTML.replace("__FAVICON__", site.FAVICON).replace("__SITE_CSS__", site.CSS).replace("__SITE_NAV__", site.navigation(PAGE))
             .replace("__BUILD__", assets.BUILD).replace("__DIAGRAM__", _diagram()).replace("__REFERENCE__", _reference())
-            .replace("__EDGES__", json.dumps(assets.EDGES)).replace("__NOT_RECORDED__", _items(assets.NOT_RECORDED)).replace("__ONE_DATE__", _items(assets.ONE_DATE)))
+            .replace("__JOINS__", _joins()).replace("__EDGES__", json.dumps(assets.EDGES)).replace("__NOT_RECORDED__", _items(assets.NOT_RECORDED)))
     destination = Path(output)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(page, encoding="utf-8")

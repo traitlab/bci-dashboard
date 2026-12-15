@@ -1,11 +1,13 @@
 """Content and template of the page that shows how the tree map is built: every input file, layer, rule and output of one build, and what flows where.
 
-The counts are those of the build named in BUILD. They are written here by hand from that build's log and tables, so a new build means a new read of this file."""
+The counts are those of the build named in BUILD. They are written here by hand from that build's log and tables, and only in this file, so a new build means a new read of this file."""
 
-BUILD = "build final21e · code 23b6a46 plus local changes · written 15 Dec 2026"
+BUILD = "Counts from <b>build final21e</b> · code 23b6a46 plus local changes · written 15 Dec 2026"
 
 JOIN, DROP, REFUSE = ('<b class="tag join">join</b>', '<b class="tag drop">drop</b>', '<b class="tag drop">refuse</b>')
 UNKNOWN = '<b class="tag unknown">date not recorded</b>'
+# The build file names the finished crown table only, so the exports behind it carry no date of their own.
+NO_EXPORT = "File name and export " + UNKNOWN + " in the build"
 
 # (stage, intro). A node names its stage by position in this list, counted from 1.
 STAGES = (
@@ -21,13 +23,13 @@ ENTRY = {
     "trail-2025": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 6,551 crowns without a species stay as outlines."),
     "trail-2026": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 3,793 crowns without a species stay as outlines."),
     "closeup": ("scientificName in the species table", DROP + " polygons without a label. 2,945 are marked as benchmark crowns (they have a train, valid or test split), 2,473 are the rest."),
-    "labelbox": ("Not used for species", "Only adds the photo link and photo day, matched on the photo file name. A crown with two photos or two days gets no link."),
+    "labelbox": ("Not used for species", "Only adds the photo link and photo day, matched on the photo file name. A crown whose photos sit on two Labelbox rows gets no link, and one whose photos are from two days gets no photo day."),
 }
 
 
-def _source(key, file, column, rows, imagery):
+def _source(key, file, version, column, rows, imagery):
     species, change = ENTRY[key]
-    return (("File", file), ("Key column", column), ("Rows", rows), ("Imagery", imagery), ("Species taken from", species), ("Dropped or changed", change))
+    return (("File", file), ("Version", version), ("Key column", column), ("Rows", rows), ("Imagery", imagery), ("Species taken from", species), ("Dropped or changed", change))
 
 
 def _table(head, rows):
@@ -43,31 +45,49 @@ def _list(*items):
 NODES = (
     ("island-seg", 1, 1, 1, "Island segmentation", "16 Jun 2025 mosaic · 220,744", False,
      "Crown outlines a model drew on the mosaic of the whole island.",
-     (("File", "<code>bci_whole_20250616.gpkg</code>"), ("Key column", "canopyrs_object_id"), ("Rows", "220,744"), ("Imagery", "Whole-island mosaic, 16 June 2025")), ""),
+     (("File", "<code>bci_whole_20250616.gpkg</code>"), ("Version", "<code>bci_whole_20250616.gpkg</code>, dated 16 June 2025 in the build file"), ("Key column", "canopyrs_object_id"), ("Rows", "220,744"), ("Imagery", "Whole-island mosaic, 16 June 2025")), ""),
     ("plot-seg", 1, 2, 1, "Plot-mosaic segmentation", "date not recorded · 73,876", False,
      "Crown outlines a model drew on the plot mosaics.",
-     (("File", "<code>v1/island_preds.gpkg</code>"), ("Key column", "canopyrs_object_id"), ("Rows", "73,876"), ("Imagery", "Plot mosaics " + UNKNOWN)), ""),
+     (("File", "<code>v1/island_preds.gpkg</code>"), ("Version", "<code>v1/island_preds.gpkg</code>, " + UNKNOWN), ("Key column", "canopyrs_object_id"), ("Rows", "73,876"), ("Imagery", "Plot mosaics " + UNKNOWN)), ""),
     ("plot-census", 1, 3, 1, "Plot census crown maps", "hand drawn · 5,266", True,
      "Crowns drawn by hand in the census plots.",
-     _source("plot-census", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>", "Global_id, Plot_tag", "5,266", "Set to 16 July 2024 for every plot"), ""),
+     _source("plot-census", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>, " + UNKNOWN + ". The year is in the file name only.", "Global_id, Plot_tag", "5,266", "Set to 16 July 2024 for every plot"), ""),
     ("trail-2025", 1, 4, 1, "Trail crowns, 2025 layer", "10,985, of which 4,434 named", True,
      "Crowns from the trail census, the layer with RTK positions.",
-     _source("trail-2025", "trail census layer (RTK)", "globalid, tag", "10,985, of which 4,434 named", "Day read from the tile path: 14 Oct 2024 on 9,191, none on 1,794"), ""),
+     _source("trail-2025", "trail census layer (RTK)", "Export of the layer <code>crowns_20m_cleaned</code>, one row per crown. " + NO_EXPORT + ".", "globalid, tag", "10,985, of which 4,434 named", "Day read from the tile path: 14 Oct 2024 on 9,191, none on 1,794"), ""),
     ("trail-2026", 1, 5, 1, "Trail crowns, 2026 layer", "6,189, of which 2,396 named", True,
      "Crowns from the trail census, the layer without RTK positions.",
-     _source("trail-2026", "trail census layer (no RTK)", "globalid, tag", "6,189, of which 2,396 named", "23 June 2026 on 5,552, none on 637"), ""),
+     _source("trail-2026", "trail census layer (no RTK)", "Export of the layer <code>no-rtk_polygons-2026</code>, one row per crown. " + NO_EXPORT + ".", "globalid, tag", "6,189, of which 2,396 named", "23 June 2026 on 5,552, none on 637"), ""),
     ("closeup", 1, 6, 1, "Close-up crowns + species table", "5,418 labelled polygons", True,
      "Crowns that have a species from a close-up photo.",
-     _source("closeup", "CanopyRS polygons plus a table of object id and species", "canopyrs_object_id", "5,418", "Not recorded per crown"), ""),
+     _source("closeup", "CanopyRS polygons, a table of object id and species, a list of object id and photo address, and a table of object id and benchmark split",
+             "Four files. " + NO_EXPORT + ".", "canopyrs_object_id", "5,418", "Not recorded per crown"), ""),
     ("labelbox", 1, 7, 1, "Labelbox export", "photo link for 3,103 crowns", False,
      "The export of the botanist labelling project.",
-     _source("labelbox", "export of the botanist labelling project", "photo file name", "3,103 linked", "Photo day from the file name"), ""),
+     _source("labelbox", "a folder of export files, one record per photo on each line",
+             "Export folder named for 9 Dec 2026. That folder is recorded for the two builds before this one. This build does not record which export it read.",
+             "photo file name", "3,103 linked", "Photo day from the file name"),
+     "<h4>What the build reads from the export</h4>"
+     + _list("Each line of an export file is one photo. Labelbox calls this a data row.",
+             "<code>data_row.id</code>: the id of the row. It is copied to the crown as <code>lb_data_row_id</code>.",
+             "<code>data_row.row_data</code>: the address of the photo. Only the file name at its end is used, because the rest of the address differs between exports.",
+             "<code>projects</code>: one entry per Labelbox project the photo is in, with the project id, its name and its labels. The project id is copied to the crown as <code>lb_project_id</code>.",
+             "No species, label text or outline is read from the export here. The species of a close-up crown comes from the species table.")
+     + "<h4>How a photo finds its crown</h4>"
+     + _list(JOIN + " The photo file name in the export equals the file name at the end of <code>zoom_url</code> in the close-up photo list. That list gives the <code>canopyrs_object_id</code> of the crown.",
+             "Only photos that are in the botanist labelling project are kept. When such a photo is also in another project, the crown gets the project that holds a label, and the botanist project when both or neither do.",
+             DROP + " A photo file name that sits on two rows of the export, because there is no single row to open.",
+             "A crown whose photos sit on two different rows gets no row id and no project id.",
+             "The photo day is read from the photo file name in the photo list (<code>DJI_</code> followed by year, month, day), not from the export. A crown with photos from two days gets no photo day.",
+             "3,103 of the 5,418 close-up crowns get a link, and each of them also has a photo day. No other source is linked.")),
     ("predictions", 1, 9, 1, "Model prediction files", "5 runs · 623,588 guesses", False,
      "The species each model run guessed for each outline.",
-     (("File", "3 files on island outlines, 2 on plot outlines"), ("Key column", "canopyrs_object_id"), ("Rows", "623,588"), ("Imagery", "Same as the outlines they name")), ""),
+     (("File", "3 files on island outlines, 2 on plot outlines"),
+      ("Version", "Run dates from the build file: <code>whole_preds.parquet</code>, <code>whole_ft_preds.parquet</code> and <code>whole_ft5T_preds.parquet</code> 24 Nov 2026, <code>r2/island_preds.gpkg</code> 27 Nov 2026, <code>v1/island_preds.gpkg</code> 1 Dec 2026"),
+      ("Key column", "canopyrs_object_id"), ("Rows", "623,588"), ("Imagery", "Same as the outlines they name")), ""),
     ("name-lists", 1, 10, 1, "Name lists", "species codes, synonyms, families", False,
      "The lists that turn a written name into a species code.",
-     (("File", "<code>bci_species.csv</code>, <code>bci_names.csv</code>, <code>tax_all.csv</code>"), ("Key column", "name, six-letter code")), ""),
+     (("File", "<code>bci_species.csv</code>, <code>bci_names.csv</code>, <code>tax_all.csv</code>"), ("Version", "Three files, " + UNKNOWN), ("Key column", "name, six-letter code")), ""),
 
     ("island-outlines", 2, 1, 1, "Island outlines", "the one dated layer", False,
      "The island segmentation as a layer of outlines. It is the one layer with a single known date.", (("Rows", "220,744"),), ""),
@@ -134,20 +154,30 @@ EDGES = (
     ("names", "pick", ""), ("link", "tree-db", ""), ("pick", "tree-db", ""), ("tree-db", "map-files", ""),
 )
 
+# Which column joins which file: (box A, column, box B, column, box where they meet, rule). The boxes are those of NODES, and both must flow into the meeting box in EDGES.
+JOINS = (
+    ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, species table", "crown-table", "Same id. " + DROP + " polygons without a species."),
+    ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, benchmark split table", "crown-table", "Same id. 2,945 crowns get a split and are marked as benchmark crowns."),
+    ("labelbox", "file name at the end of data_row.row_data", "closeup", "file name at the end of zoom_url, photo list", "crown-table", "Same file name, one Labelbox row per photo. 3,103 crowns get a link."),
+    ("trail-2025", "tag", "plot-census", "Plot_tag", "crown-table", "Same tag number, within 30 m."),
+    ("trail-2026", "tag", "plot-census", "Plot_tag", "crown-table", "Same tag number, within 30 m."),
+    ("predictions", "canopyrs_object_id, 3 files", "island-seg", "canopyrs_object_id", "tree-db", "Same id. Each guess stays on the outline it was made for."),
+    ("predictions", "canopyrs_object_id, 2 files", "plot-seg", "canopyrs_object_id", "tree-db", "Same id. Each guess stays on the outline it was made for."),
+    ("predictions", "top1_name", "name-lists", "name", "names", "Same written name, after synonyms, gives the six-letter code and the family."),
+    ("crown-table", "species_raw, sp6", "name-lists", "name, six-letter code", "names", "Plot census names first, then the species list, then synonyms."),
+    ("island-outlines", "no column: the outline itself", "plot-outlines", "no column: the outline itself", "link", "Overlap of half or more, best match first."),
+    ("crown-table", "no column: the outline itself", "island-outlines", "no column: the outline itself", "link", "Overlap of half or more, best match first."),
+    ("crown-table", "no column: the outline itself", "plot-outlines", "no column: the outline itself", "link", "Overlap of half or more, best match first."),
+)
+
 NOT_RECORDED = (
     "The date of the plot mosaics behind the plot-mosaic segmentation.",
     "Which mosaic each close-up crown polygon was drawn on.",
-    "Where the benchmark split table comes from. The code reads a table of object id and split, it does not read the Hugging Face dataset itself.",
+    "Where the benchmark split table comes from. The stated source of truth for the benchmark labels and polygons is the published Hugging Face dataset. The build does not read that dataset. It reads a table of object id and split, so the link between the two is not verified.",
+    "Which export of the trail layers, the close-up files and the Labelbox project went into the crown table. The build file names the finished crown table only.",
     "How the close-up species table was made from the Labelbox labels (which photo wins when a crown has several). That step sits before this pipeline.",
     "Which Labelbox export date the 27 Nov model trained on, and the code version of both December runs.",
     "What wrote the list of 32 refused tag joins.",
-)
-
-ONE_DATE = (
-    "Dropping the plot-mosaic segmentation removes 73,876 outlines and the 37,473 trees that exist only there. The count falls to about 228,600 trees.",
-    "The 27 Nov and 1 Dec predictions exist only on those plot outlines. On the island outlines the newest prediction is from 24 Nov. A one-date map needs a December run on the island outlines, or it shows June-model names.",
-    "Trail crowns drawn on the 14 Oct 2024 and 23 June 2026 mosaics, and plot census crowns on 16 July 2024, are not from 16 June 2025. Projecting their labels onto the June crowns is the half-overlap join in the linking rule. 5,840 labelled crowns do not pass it today.",
-    "Leaving out the 281 trees with two different species labels needs one new filter in the naming rule. Today the latest label wins without a flag.",
 )
 
 HTML = r'''<!doctype html>
@@ -155,11 +185,11 @@ HTML = r'''<!doctype html>
 <meta name="description" content="Every file that goes into the tree map of Barro Colorado Island, every rule that drops or joins something, and what comes out.">
 <title>How the tree map is built</title>__FAVICON__
 <style>__SITE_CSS__
-:root{--label:#7a4a12;--label-soft:#f6ecdc;--label-line:#b98a4b;--drop:#96301f;--drop-soft:#f8e6e1;--edge:#6d7d73}
+:root{--label:#7a4a12;--label-soft:#f6ecdc;--label-line:#9a6c2f;--drop:#96301f;--drop-soft:#f8e6e1;--edge:#6d7d73}
 ::selection{background:#cfe3d6}
 #main-content{padding:28px max(24px,calc((100% - 1552px)/2)) 64px}#main-content:focus{outline:0}
 h1{margin:0;text-wrap:balance}h2{font-size:19px;line-height:1.3;font-weight:650;margin:44px 0 6px;text-wrap:balance}h3{font-size:16px;line-height:1.3;font-weight:650;margin:0}h4{font-size:14px;margin:16px 0 6px}
-p{margin:0 0 10px;max-width:70ch;text-wrap:pretty}.lede{color:var(--slate);margin:6px 0 0}.build{color:var(--slate);font-size:13px;margin:4px 0 24px}
+p{margin:0 0 10px;max-width:70ch;text-wrap:pretty}.lede{color:var(--slate);margin:6px 0 0}.build{display:inline-block;max-width:none;color:var(--ink);font-size:14px;margin:10px 0 24px;padding:5px 10px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}
 code{font:13px ui-monospace,Menlo,monospace;background:var(--pale);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
 ul{margin:0 0 10px;padding-left:20px;max-width:74ch}li{margin-bottom:5px}
 .tag{display:inline-block;font-size:12px;font-weight:650;line-height:1.5;padding:0 7px;border-radius:10px;white-space:nowrap}.join{background:var(--pale);color:var(--green)}.drop{background:var(--drop-soft);color:var(--drop)}.unknown{background:var(--label-soft);color:var(--label)}
@@ -171,11 +201,11 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 #diagram{position:relative;display:grid;gap:10px}
 #diagram h2{font-size:13px;font-weight:650;color:var(--slate);margin:14px 0 0}#diagram h2:first-child{margin-top:0}
 .node{display:block;padding:9px 12px;min-height:44px;box-sizing:border-box;background:var(--paper);border:1px solid #7a8d82;border-radius:var(--radius);color:var(--ink);text-decoration:none;line-height:1.35;transition:opacity .2s,border-color .2s,background-color .2s}
-.node b{display:block;font-weight:650}.node span{display:block;font-size:13px;color:var(--slate);margin-top:2px}.node span+span{margin-top:6px}.node .to,.node .to+.to{margin-top:2px}.node .to{color:var(--green)}
+.node b{display:block;font-weight:650}.node span{display:block;font-size:13px;color:var(--slate);margin-top:2px}.node span+span{margin-top:6px}.node .to,.node .to+.to{margin-top:2px}.node .to{color:var(--green)}.node i{font-style:normal}
 .node.people{background:var(--label-soft);border-color:var(--label-line)}.node.people span{color:#5f4a2c}.node.people .to{color:#3d5a2a}
 .node:hover{border-color:var(--green);background:var(--pale)}.node.people:hover{background:#f1e2c8}
 .node[aria-current]{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
-#diagram.tracing .node:not(.on){opacity:.42}#diagram.tracing .node:not(.on):hover,#diagram.tracing .node:not(.on):focus-visible{opacity:1}
+#diagram.tracing .node:not(.on){opacity:.6}#diagram.tracing .node:not(.on):hover,#diagram.tracing .node:not(.on):focus-visible{opacity:1}
 #diagram svg{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #diagram svg>path{fill:none;stroke:var(--edge);stroke-width:1.3;marker-end:url(#tip);transition:opacity .2s}#diagram svg>path.note{stroke-dasharray:5 4}
 #diagram.tracing svg>path:not(.on){opacity:.16}#diagram svg>path.on{stroke:var(--green);stroke-width:2.2;marker-end:url(#tip-on)}
@@ -189,7 +219,8 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
  .work{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
  #inspector{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;scrollbar-width:thin;scrollbar-color:#a8bdb0 transparent}
  #inspector:focus-visible{outline-offset:-3px}#inspector .ref{display:block;border:0;padding:0;margin:0}#inspector .back{display:none}#inspector header{margin-bottom:10px}#inspector table{font-size:13px;table-layout:fixed}#inspector td,#inspector th{padding:6px 8px 6px 0;overflow-wrap:anywhere}
- #inspector button{min-height:36px;margin-top:8px;padding:4px 12px;border:1px solid var(--green);background:var(--paper);color:var(--green);font-size:14px;cursor:pointer}}
+ #inspector th{display:none}#inspector tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}#inspector td{display:block;padding:0;border:0}#inspector td:first-child{font-weight:650}
+ #inspector button{min-height:36px;margin-bottom:12px;padding:4px 12px;border:1px solid var(--green);background:var(--paper);color:var(--green);font-size:14px;cursor:pointer}}
 @media(pointer:coarse){#inspector button{min-height:44px}}
 
 .stage{max-width:1080px}.stage>p{color:var(--slate)}
@@ -202,12 +233,12 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 .gaps{max-width:1080px;box-sizing:border-box;margin-top:44px;padding:16px 20px 8px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}.gaps h2{margin-top:0}
 @media(max-width:640px){#main-content{padding:22px 14px 40px}.facts{grid-template-columns:minmax(0,1fr)}.facts dt{padding-top:6px}}
 @media(prefers-reduced-motion:reduce){.node,#diagram svg>path{transition:none}}
-@media print{#inspector,.back{display:none}.work{display:block}}
+@media print{#inspector,.back,.site-nav,.site-skip{display:none}.work{display:block}.ref,.node,tr{break-inside:avoid}}
 </style></head>
 <body>__SITE_NAV__
 <main id="main-content" tabindex="-1">
 <h1>How the tree map is built</h1>
-<p class="lede">Every file that goes in, every rule that drops or joins something, and what comes out. Counts are from the build that is live today.</p>
+<p class="lede">Every file that goes in, every rule that drops or joins something, and what comes out. Counts are from one build, named below. A later build can differ.</p>
 <p class="build">__BUILD__</p>
 <div class="work">
 <section aria-label="Diagram, from input files to the map">
@@ -215,12 +246,12 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 <svg aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="tip-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--green)"/></marker></defs></svg></div>
 <p class="key"><i></i> Brown boxes are crowns that carry a label from a person. Everything else is drawn or named by a model.<span class="wide"> Dashed arrows add information to a crown but never create or move one.</span> Choose a box to trace what feeds it and where it goes.</p>
 </section>
-<aside id="inspector" tabindex="-1" aria-live="polite" aria-label="The chosen box"></aside>
+<aside id="inspector" tabindex="-1" aria-label="The chosen box"></aside>
 </div>
 __REFERENCE__
+<section class="stage" id="joins"><h2>Which column joins which file</h2>
+<p>Every place where rows of two files or layers are matched. Where no column is named, the match is on the shape of the outline.</p>__JOINS__</section>
 <section class="gaps"><h2>Not recorded, or not in the code</h2>__NOT_RECORDED__</section>
-<section class="stage"><h2>What "one date, clean labels first" would change</h2>
-<p>A reading of the 15 Dec 2026 discussion against the build, not a decision.</p>__ONE_DATE__</section>
 </main>
 <script>
 'use strict';
@@ -240,7 +271,7 @@ let chosen='';
 function choose(id){if(!node(id))id='';chosen=id;const s=id?lineage(id):new Set();D.classList.toggle('tracing',!!id);
  for(const n of D.querySelectorAll('.node')){const k=n.id.slice(2);n.classList.toggle('on',s.has(k));k===id?n.setAttribute('aria-current','true'):n.removeAttribute('aria-current');}
  E.forEach(([a,b],i)=>paths[i].classList.toggle('on',s.has(a)&&s.has(b)));
- I.innerHTML=id?document.getElementById(id).outerHTML.replace(/ id="[^"]*"/,'')+'<button type="button">Show all boxes</button>':REST;}
+ I.innerHTML=id?'<button type="button">Show all boxes</button>'+document.getElementById(id).outerHTML.replace(/ id="[^"]*"/,''):REST;}
 const go=(id,focus)=>{history.replaceState(null,'',id?'#'+id:location.pathname);choose(id);if(focus)I.focus();};
 // with the inspector beside the diagram a box opens there; without it the link jumps to the same text further down
 D.addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&beside.matches){e.preventDefault();go(n.id.slice(2),e.detail===0);}});
