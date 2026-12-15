@@ -174,7 +174,7 @@ JOINS = (
 NOT_RECORDED = (
     "The date of the plot mosaics behind the plot-mosaic segmentation.",
     "Which mosaic each close-up crown polygon was drawn on.",
-    "Where the benchmark split table comes from. The stated source of truth for the benchmark labels and polygons is the published Hugging Face dataset. The build does not read that dataset. It reads a table of object id and split, so the link between the two is not verified.",
+    "Where the benchmark split table comes from. The benchmark labels and polygons are published as a Hugging Face dataset. The build does not read that dataset. It reads a table of object id and split, so the link between the two is not verified.",
     "Which export of the trail layers, the close-up files and the Labelbox project went into the crown table. The build file names the finished crown table only.",
     "How the close-up species table was made from the Labelbox labels (which photo wins when a crown has several). That step sits before this pipeline.",
     "Which Labelbox export date the 27 Nov model trained on, and the code version of both December runs.",
