@@ -63,7 +63,8 @@ a.card small{display:block;font-size:12px;color:var(--slate);margin-top:14px}
 # The landing page's two-sentence intro, in full.
 AUDIENCE = ('<p>Drone photos of the canopy on Barro Colorado Island and other Panama field sites. '
             'Pl@ntNet predicts a name for each photo. Botanists label the photos in Labelbox without seeing the prediction.</p>'
-            '<p>This site is a window into the current data for the project leads and the labelling coordinator. '
+            '<p>This site shows the current data: how the labelling is going, how well Pl@ntNet names the trees, '
+            'and a tree crown map of Barro Colorado Island. '
             'Annotators work in Labelbox, where model predictions are hidden on purpose so they do not bias identifications. '
             'It does not yet suggest where to fly the drone.</p>')
 
