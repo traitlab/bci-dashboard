@@ -55,14 +55,14 @@ a.card span{display:block;font-size:14px;max-width:52ch;color:var(--ink)}
 a.card small{display:block;font-size:12px;color:var(--slate);margin-top:14px}
 .more{margin-top:20px;font-size:14px}.more a{display:inline-block;padding:10px 0;margin-right:22px}
 .scope{font-size:13px;color:var(--slate);margin:26px 0 0;max-width:86ch;border-top:1px solid var(--line);padding-top:18px}
-.about h2{font-size:20px;margin:28px 0 8px}.about ul,.about dl{max-width:75ch;font-size:15px}.about li,.about dd{margin:6px 0 6px 18px}.about dt{font-weight:650;margin-top:10px}.about p{max-width:75ch;margin:8px 0}
+.about h2{font-size:20px;margin:28px 0 8px}.about ul,.about dl{max-width:75ch}.about li,.about dd{margin:6px 0 6px 18px}.about dt{font-weight:650;margin-top:10px}.about p{max-width:75ch;margin:8px 0}
 @media(max-width:900px){.tasks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){main{padding:24px 14px 36px}h1{font-size:27px}.tasks{grid-template-columns:1fr;gap:12px}a.card{padding:18px;min-height:0}a.card b{font-size:18px}}
 """
 
 # The landing page's two-sentence intro, in full.
 AUDIENCE = ('<p>Drone photos of the canopy on Barro Colorado Island and other Panama field sites. '
-            'Pl@ntNet predicts a name for each photo. Botanists label the photos in Labelbox without seeing the prediction.</p>'
+            'Pl@ntNet predicts a name for each photo. Botanists label the photos in Labelbox.</p>'
             '<p>This site shows the current data: how the labelling is going, how well Pl@ntNet names the trees, '
             'and a tree crown map of Barro Colorado Island. '
             'Annotators work in Labelbox, where model predictions are hidden on purpose so they do not bias identifications. '
@@ -365,7 +365,7 @@ def build_about(available, scope: str = "") -> str:
         for name, title, purpose, fragment in [*PAGES, *OPTIONAL_PAGES] if name in available)
     return (_head("About Panama canopy", "What each page of the Panama canopy site is for, how to read its numbers, and a glossary.", "about.html", available, "")
             + '<main id="main-content" tabindex="-1" class="about"><h1>About</h1>'
-            + '<h2 id="audience">Who this is for</h2>' + AUDIENCE
+            + '<h2 id="audience">What this is</h2>' + AUDIENCE
             + '<h2>What each page is for</h2><ul>' + pages + '</ul>'
             + ('<h2 id="scope">Data scope</h2>' + _scope_html(scope, available) if scope else "")
             + '<h2>Read the numbers with care</h2>' + "".join(f"<p>{c}</p>" for c in CAVEATS)
