@@ -1,0 +1,286 @@
+"""Content and template of the page that shows how the tree map is built: every input file, layer, rule and output of one build, and what flows where.
+
+The counts are those of the build named in BUILD. They are written here by hand from that build's log and tables, and only in this file, so a new build means a new read of this file."""
+
+BUILD = "Counts from <b>build final21e</b> · code 23b6a46 plus local changes · written 15 Dec 2026"
+
+JOIN, DROP, REFUSE = ('<b class="tag join">join</b>', '<b class="tag drop">drop</b>', '<b class="tag drop">refuse</b>')
+UNKNOWN = '<b class="tag unknown">date not recorded</b>'
+# The build file names the finished crown table only, so the exports behind it carry no date of their own.
+NO_EXPORT = "File name and export " + UNKNOWN + " in the build"
+
+# (stage, intro). A node names its stage by position in this list, counted from 1.
+STAGES = (
+    ("Input files", "Nine inputs. The key column is what the build uses to recognise a row; nothing is matched by position in the file."),
+    ("Layers", "Every input lands in one of three outline layers or in the table of names."),
+    ("Rules", "Outlines are linked into trees by overlap and tag, then one name is picked per tree."),
+    ("Output", "The tree database, and the map files written from it."),
+)
+
+# What each labelled source brings to the crown table: (species taken from, what is dropped or changed). Shown on the source and in the crown table.
+ENTRY = {
+    "plot-census": ("SpeciesName and Sp6", DROP + " plots gigante and sherman. A code that is not six characters is left empty."),
+    "trail-2025": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 6,551 crowns without a species stay as outlines."),
+    "trail-2026": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 3,793 crowns without a species stay as outlines."),
+    "closeup": ("scientificName in the species table", DROP + " polygons without a label. 2,945 are marked as benchmark crowns (they have a train, valid or test split), 2,473 are the rest."),
+    "labelbox": ("Not used for species", "Only adds the photo link and photo day, matched on the photo file name. A crown whose photos sit on two Labelbox rows gets no link, and one whose photos are from two days gets no photo day."),
+}
+
+
+def _source(key, file, version, column, rows, imagery):
+    species, change = ENTRY[key]
+    return (("File", file), ("Version", version), ("Key column", column), ("Rows", rows), ("Imagery", imagery), ("Species taken from", species), ("Dropped or changed", change))
+
+
+def _table(head, rows):
+    return ('<div class="tbl"><table><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr>"
+            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows) + "</table></div>")
+
+
+def _list(*items):
+    return "<ul>" + "".join(f"<li>{item}</li>" for item in items) + "</ul>"
+
+
+# One box of the diagram: id, stage, first row and rows spanned in the diagram, title, the lines under it (one per \n), labelled by a person, what it is, facts, body.
+NODES = (
+    ("island-seg", 1, 1, 1, "Island segmentation", "16 Jun 2025 mosaic · 220,744", False,
+     "Crown outlines a model drew on the mosaic of the whole island.",
+     (("File", "<code>bci_whole_20250616.gpkg</code>"), ("Version", "<code>bci_whole_20250616.gpkg</code>, dated 16 June 2025 in the build file"), ("Key column", "canopyrs_object_id"), ("Rows", "220,744"), ("Imagery", "Whole-island mosaic, 16 June 2025")), ""),
+    ("plot-seg", 1, 2, 1, "Plot-mosaic segmentation", "date not recorded · 73,876", False,
+     "Crown outlines a model drew on the plot mosaics.",
+     (("File", "<code>v1/island_preds.gpkg</code>"), ("Version", "<code>v1/island_preds.gpkg</code>, " + UNKNOWN), ("Key column", "canopyrs_object_id"), ("Rows", "73,876"), ("Imagery", "Plot mosaics " + UNKNOWN)), ""),
+    ("plot-census", 1, 3, 1, "Plot census crown maps", "hand drawn · 5,266", True,
+     "Crowns drawn by hand in the census plots.",
+     _source("plot-census", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>, " + UNKNOWN + ". The year is in the file name only.", "Global_id, Plot_tag", "5,266", "Set to 16 July 2024 for every plot"), ""),
+    ("trail-2025", 1, 4, 1, "Trail crowns, 2025 layer", "10,985, of which 4,434 named", True,
+     "Crowns from the trail census, the layer with RTK positions.",
+     _source("trail-2025", "trail census layer (RTK)", "Export of the layer <code>crowns_20m_cleaned</code>, one row per crown. " + NO_EXPORT + ".", "globalid, tag", "10,985, of which 4,434 named", "Day read from the tile path: 14 Oct 2024 on 9,191, none on 1,794"), ""),
+    ("trail-2026", 1, 5, 1, "Trail crowns, 2026 layer", "6,189, of which 2,396 named", True,
+     "Crowns from the trail census, the layer without RTK positions.",
+     _source("trail-2026", "trail census layer (no RTK)", "Export of the layer <code>no-rtk_polygons-2026</code>, one row per crown. " + NO_EXPORT + ".", "globalid, tag", "6,189, of which 2,396 named", "23 June 2026 on 5,552, none on 637"), ""),
+    ("closeup", 1, 6, 1, "Close-up crowns + species table", "5,418 labelled polygons", True,
+     "Crowns that have a species from a close-up photo.",
+     _source("closeup", "CanopyRS polygons, a table of object id and species, a list of object id and photo address, and a table of object id and benchmark split",
+             "Four files. " + NO_EXPORT + ".", "canopyrs_object_id", "5,418", "Not recorded per crown"), ""),
+    ("labelbox", 1, 7, 1, "Labelbox export", "photo link for 3,103 crowns", False,
+     "The export of the botanist labelling project.",
+     _source("labelbox", "a folder of export files, one record per photo on each line",
+             "Export folder named for 9 Dec 2026. That folder is recorded for the two builds before this one. This build does not record which export it read.",
+             "photo file name", "3,103 linked", "Photo day from the file name"),
+     "<h4>What the build reads from the export</h4>"
+     + _list("Each line of an export file is one photo. Labelbox calls this a data row.",
+             "<code>data_row.id</code>: the id of the row. It is copied to the crown as <code>lb_data_row_id</code>.",
+             "<code>data_row.row_data</code>: the address of the photo. Only the file name at its end is used, because the rest of the address differs between the export and the photo list.",
+             "<code>projects</code>: one entry per Labelbox project the photo is in, with the project id, its name and its labels. The project id is copied to the crown as <code>lb_project_id</code>.",
+             "No species, label text or outline is read from the export here. The species of a close-up crown comes from the species table.")
+     + "<h4>How a photo finds its crown</h4>"
+     + _list(JOIN + " The photo file name in the export equals the file name at the end of <code>zoom_url</code> in the close-up photo list. That list gives the <code>canopyrs_object_id</code> of the crown.",
+             "Only photos that are in the botanist labelling project are kept. When such a photo is also in another project, the crown gets the project that holds a label, and the botanist project when both or neither do.",
+             DROP + " A photo file name that sits on two rows of the export, because there is no single row to open.",
+             DROP + " A row whose row id or project id holds anything other than letters, digits, <code>_</code> and <code>-</code>.",
+             "A crown whose photos sit on two different rows gets no row id and no project id.",
+             "The photo day is read from the photo file name in the photo list (<code>DJI_</code> followed by year, month, day), not from the export. A crown with photos from two days gets no photo day.",
+             "3,103 of the 5,418 close-up crowns get a link, and each of them also has a photo day. No other source is linked.")),
+    ("predictions", 1, 9, 1, "Model prediction files", "5 runs · 623,588 guesses", False,
+     "The species each model run guessed for each outline.",
+     (("File", "3 files on island outlines, 2 on plot outlines"),
+      ("Version", "Run dates from the build file: <code>whole_preds.parquet</code>, <code>whole_ft_preds.parquet</code> and <code>whole_ft5T_preds.parquet</code> 24 Nov 2026, <code>r2/island_preds.gpkg</code> 27 Nov 2026, <code>v1/island_preds.gpkg</code> 1 Dec 2026"),
+      ("Key column", "canopyrs_object_id"), ("Rows", "623,588"), ("Imagery", "Same as the outlines they name")), ""),
+    ("name-lists", 1, 10, 1, "Name lists", "species codes, synonyms, families", False,
+     "The lists that turn a written name into a species code.",
+     (("File", "<code>bci_species.csv</code>, <code>bci_names.csv</code>, <code>tax_all.csv</code>"), ("Version", "Three files, " + UNKNOWN), ("Key column", "name, six-letter code")), ""),
+
+    ("island-outlines", 2, 1, 1, "Island outlines", "the one dated layer", False,
+     "The island segmentation as a layer of outlines. It is the one layer with a single known date.", (("Rows", "220,744"),), ""),
+    ("plot-outlines", 2, 2, 1, "Plot outlines", "second model segmentation", False,
+     "The plot-mosaic segmentation as a second layer of model outlines.", (("Rows", "73,876"),), ""),
+    ("crown-table", 2, 3, 5, "Crown table", "27,858 labelled-source crowns\nOne row per crown, with source, tag, species, date, mosaic, photo link\nFirst join: crowns of different sources into one tree", True,
+     "All crowns that come from people. The four labelled sources are put in one table, one row per crown. This is where the first joins and the first drops happen.",
+     (("Rows", "27,858"), ("Columns", "source, tag, species, date, mosaic, photo link")),
+     _table(("Source", "Species taken from", "What is dropped or changed"),
+            [(name, *ENTRY[key]) for name, key in (("Plot census", "plot-census"), ("Trail, 2025 layer", "trail-2025"), ("Trail, 2026 layer", "trail-2026"), ("Close-up", "closeup"), ("Labelbox", "labelbox"))])
+     + "<h4>First join, inside the crown table</h4>"
+     + _list(JOIN + " A trail crown joins the plot crown with the same tag number when they are within 30 m.",
+             JOIN + " Crowns from different sources join when they overlap by half or more. Overlap is measured against the smaller crown, or against the combined area when one of them is a close-up.",
+             REFUSE + " A join that would put two different tag numbers in one tree. 32 pairs were refused.",
+             REFUSE + " A join that would put two crowns of the same source in one tree, unless they share a plot tag.")),
+    ("names", 2, 9, 2, "Names per outline", "641,101 observations: guess (model) or label (person). No-name rows dropped.", False,
+     "Every name given to an outline, one row per name: a guess from a model or a label from a person.",
+     (("Rows", "641,101"),),
+     _list("Every name is turned into a six-letter code: plot census names first, then the species list, then synonyms. A synonym with an unknown code stops the build.",
+           DROP + " \"Unknown\" and \"Sin_Identificar\" count as no name, and rows with no name are left out.")
+     + _table(("Name source", "Kind", "On which outlines", "Rows"), (
+         ("Plot census", "label", "crown table", "5,265"), ("Close-up photo", "label", "crown table", "5,418"),
+         ("Trail census 2025", "label", "crown table", "4,434"), ("Trail census 2026", "label", "crown table", "2,396"),
+         ("June model, from drone photos (24 Nov)", "prediction", "island", "34,348"),
+         ("June model, retrained on the island mosaic (24 Nov)", "prediction", "island", "220,744"),
+         ("June model, five retrained runs combined (24 Nov)", "prediction", "island", "220,744"),
+         ("Release 2 (27 Nov)", "prediction", "plot outlines", "73,876"), ("v1.0-kd (1 Dec)", "prediction", "plot outlines", "73,876")))),
+
+    ("link", 3, 1, 7, "Link outlines into trees", "1. Same tree in crown table\n2. Same tag, within 30 m\n3. Overlap of half or more between different layers\nRefused when it would put two tags, or two crowns of one label source, in a tree\n3,590 cases set aside for review", False,
+     "Three layers go in: island outlines, plot outlines and the crown table. A tree is a group of outlines that the rules say are the same crown.", (),
+     _list(JOIN + " Outlines already in one tree in the crown table stay together.",
+           JOIN + " Outlines with the same tag join, whatever the overlap, if within 30 m of each other.",
+           JOIN + " Outlines from different layers join at an overlap (intersection over union) of 0.5 or more, best match first. The order of the layers does not matter.",
+           REFUSE + " Same refusals as in the crown table, plus: a close-up crown only joins a labelled crown at 0.5 or more.",
+           "Tree ids are kept from the previous build where a crown still matches, so a link to a tree stays valid. Crowns that drift over 30 m are split. Two trees were merged by hand (<code>merges.csv</code>); these are the 2 trees the map does not draw.",
+           "Status is alive for 265,564 trees and \"possibly dead\" for 500 (a later layer covers the spot and does not show the tree). Death is never inferred.",
+           "3,590 cases are set aside for review.")
+     + _table(("Tree is made of", "Trees", "Reading"), (
+         ("Island outline only", "177,178", "Model crown, no label"),
+         ("Plot outline only", "37,473", "Second model crown that found no island partner. Likely double counts inside the plots."),
+         ("Island + plot outline", "25,633", "Both segmentations agree"), ("Island + labelled crown", "9,171", ""),
+         ("Island + plot + labelled crown", "8,760", ""), ("Labelled crown only", "5,840", "Label that found no model crown at half overlap"),
+         ("Plot + labelled crown", "2,011", ""), ("<strong>All trees</strong>", "<strong>266,066</strong>", "220,742 of them have an island outline")))),
+    ("pick", 3, 9, 2, "One name per tree", "Label beats guess. Latest label wins, no rank between sources. Lianas kept apart.", False,
+     "Of all the names on a tree's outlines, one is shown on the map.", (),
+     _list("Label on a tree: the latest dated label that is not a liana. All label sources count the same, there is no ranking between plot census, trail and close-up.",
+           "Prediction on a tree: from the newest run that has one.",
+           "Name on the map: the label if there is one, otherwise the prediction.",
+           "Lianas are not dropped. A liana name is kept on the tree in its own field and does not compete with the tree's species.")),
+
+    ("tree-db", 4, 1, 7, "Tree database", "266,066 trees, 322,478 outlines, each with full history", False,
+     "Trees, outlines, observations and a history of id changes, as parquet files.", (("Rows", "266,066 trees, 322,478 outlines"),), ""),
+    ("map-files", 4, 9, 2, "Map files", "266,064 trees drawn: tiles, search index, history per tree, counts", False,
+     "What the map reads: vector tiles of 266,064 trees, a search index by tag and tree id, one history file per group of trees, species list and counts.",
+     (("Rows", "266,064 trees drawn"),), '<p>The dashboard shows the <a href="tree-map.html">tree map</a> to signed-in members.</p>'),
+)
+
+# (from, to, note). An edge with a note adds information to a crown but never creates or moves one, and is drawn dashed.
+EDGES = (
+    ("island-seg", "island-outlines", ""), ("plot-seg", "plot-outlines", ""),
+    ("plot-census", "crown-table", ""), ("trail-2025", "crown-table", ""), ("trail-2026", "crown-table", ""), ("closeup", "crown-table", ""),
+    ("labelbox", "crown-table", "photo link only"), ("predictions", "names", ""), ("name-lists", "names", ""),
+    ("island-outlines", "link", ""), ("plot-outlines", "link", ""), ("crown-table", "link", ""), ("crown-table", "names", "species per crown"),
+    ("names", "pick", ""), ("link", "tree-db", ""), ("pick", "tree-db", ""), ("tree-db", "map-files", ""),
+)
+
+# Which column joins which file: (box A, column, box B, column, box where they meet, rule). The boxes are those of NODES, and both must flow into the meeting box in EDGES.
+JOINS = (
+    ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, species table", "crown-table", "Same id. " + DROP + " polygons without a species."),
+    ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, benchmark split table", "crown-table", "Same id. The 2,945 crowns with a train, valid or test split are marked as benchmark crowns."),
+    ("labelbox", "file name at the end of data_row.row_data", "closeup", "file name at the end of zoom_url, photo list", "crown-table", "Same file name, one Labelbox row per photo. 3,103 crowns get a link."),
+    ("trail-2025", "tag", "plot-census", "Plot_tag", "crown-table", "Same tag number, within 30 m."),
+    ("trail-2026", "tag", "plot-census", "Plot_tag", "crown-table", "Same tag number, within 30 m."),
+    ("predictions", "canopyrs_object_id, 3 files", "island-seg", "canopyrs_object_id", "tree-db", "Same id. Each guess stays on the outline it was made for."),
+    ("predictions", "canopyrs_object_id, 2 files", "plot-seg", "canopyrs_object_id", "tree-db", "Same id. Each guess stays on the outline it was made for."),
+    ("predictions", "top1_name", "name-lists", "name", "names", "Same written name, after synonyms, gives the six-letter code and the family."),
+    ("crown-table", "species_raw, sp6", "name-lists", "name, six-letter code", "names", "Plot census names first, then the species list, then synonyms."),
+    ("island-outlines", "no column: the outline itself", "plot-outlines", "no column: the outline itself", "link", "Overlap of half or more, best match first."),
+    ("crown-table", "no column: the outline itself", "island-outlines", "no column: the outline itself", "link", "Overlap of half or more, best match first."),
+    ("crown-table", "no column: the outline itself", "plot-outlines", "no column: the outline itself", "link", "Overlap of half or more, best match first."),
+)
+
+NOT_RECORDED = (
+    "The date of the plot mosaics behind the plot-mosaic segmentation.",
+    "Which mosaic each close-up crown polygon was drawn on.",
+    "Where the benchmark split table comes from. The benchmark labels and polygons are published as a Hugging Face dataset. The build does not read that dataset. It reads a table of object id and split, so the link between the two is not verified.",
+    "Which export of the trail layers, the close-up files and the Labelbox project went into the crown table. The build file names the finished crown table only.",
+    "How the close-up species table was made from the Labelbox labels (which photo wins when a crown has several). That step sits before this pipeline.",
+    "Which Labelbox export date the 27 Nov model trained on, and the code version of both December runs.",
+    "What wrote the list of 32 refused tag joins.",
+)
+
+HTML = r'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Every file that goes into the tree map of Barro Colorado Island, every rule that drops or joins something, and what comes out.">
+<title>How the tree map is built</title>__FAVICON__
+<style>__SITE_CSS__
+:root{--label:#7a4a12;--label-soft:#f6ecdc;--label-line:#9a6c2f;--drop:#96301f;--drop-soft:#f8e6e1;--edge:#6d7d73}
+::selection{background:#cfe3d6}
+#main-content{padding:28px max(24px,calc((100% - 1552px)/2)) 64px}#main-content:focus{outline:0}
+h1{margin:0;text-wrap:balance}h2{font-size:19px;line-height:1.3;font-weight:650;margin:44px 0 6px;text-wrap:balance}h3{font-size:16px;line-height:1.3;font-weight:650;margin:0}h4{font-size:14px;margin:16px 0 6px}
+p{margin:0 0 10px;max-width:70ch;text-wrap:pretty}.lede{color:var(--slate);margin:6px 0 0}.build{display:inline-block;max-width:none;color:var(--ink);font-size:14px;margin:10px 0 24px;padding:5px 10px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}
+code{font:13px ui-monospace,Menlo,monospace;background:var(--pale);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+ul{margin:0 0 10px;padding-left:20px;max-width:74ch}li{margin-bottom:5px}
+.tag{display:inline-block;font-size:12px;font-weight:650;line-height:1.5;padding:0 7px;border-radius:10px;white-space:nowrap}.join{background:var(--pale);color:var(--green)}.drop{background:var(--drop-soft);color:var(--drop)}.unknown{background:var(--label-soft);color:var(--label)}
+.tbl{overflow-x:auto;margin:8px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;font-weight:650;color:var(--slate)}
+td:last-child:not(:first-child),th:last-child{min-width:9ch}
+
+.work{display:grid;gap:24px}
+#diagram{position:relative;display:grid;gap:10px}
+#diagram h2{font-size:13px;font-weight:650;color:var(--slate);margin:14px 0 0}#diagram h2:first-child{margin-top:0}
+.node{display:block;padding:9px 12px;min-height:44px;box-sizing:border-box;background:var(--paper);border:1px solid #7a8d82;border-radius:var(--radius);color:var(--ink);text-decoration:none;line-height:1.35;transition:opacity .2s,border-color .2s,background-color .2s}
+.node b{display:block;font-weight:650}.node span{display:block;font-size:13px;color:var(--slate);margin-top:2px}.node span+span{margin-top:6px}.node .to,.node .to+.to{margin-top:2px}.node .to{color:var(--green)}.node i{font-style:normal}
+.node.people{background:var(--label-soft);border-color:var(--label-line)}.node.people span{color:#5f4a2c}.node.people .to{color:#3d5a2a}
+.node:hover{border-color:var(--green);background:var(--pale)}.node.people:hover{background:#f1e2c8}
+.node[aria-current]{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+#diagram svg{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#diagram svg>path{fill:none;stroke:var(--edge);stroke-width:1.3;marker-end:url(#tip);transition:opacity .2s}#diagram svg>path.note{stroke-dasharray:5 4}
+#diagram svg>path.on{stroke:var(--green);stroke-width:2.2;marker-end:url(#tip-on)}
+.key{color:var(--slate);font-size:13px;margin:12px 0 0;max-width:86ch}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line);vertical-align:-1px}.key .wide{display:none}
+#inspector{display:none}
+@media(min-width:760px){
+ #diagram{grid-template-columns:1.2fr 1fr 1fr .9fr;gap:10px 46px;grid-template-rows:auto repeat(7,auto) 26px auto auto}
+ #diagram h2{grid-row:1;grid-column:var(--c);margin:0}.node{grid-column:var(--c);grid-row:calc(var(--r) + 1)/span var(--s)}.node .to{display:none}
+ #diagram svg{display:block}.key .wide{display:inline}}
+@media(min-width:1200px){
+ #diagram.tracing .node:not(.on){opacity:.6}#diagram.tracing .node:not(.on):hover,#diagram.tracing .node:not(.on):focus-visible{opacity:1}#diagram.tracing svg>path:not(.on){opacity:.16}
+ .work{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+ #inspector{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;scrollbar-width:thin;scrollbar-color:#a8bdb0 transparent}
+ #inspector:focus-visible{outline-offset:-3px}#inspector .ref{display:block;border:0;padding:0;margin:0}#inspector .back{display:none}#inspector header{margin-bottom:10px}#inspector table{font-size:13px;table-layout:fixed}#inspector td,#inspector th{padding:6px 8px 6px 0;overflow-wrap:anywhere}
+ #inspector th{display:none}#inspector tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}#inspector td{display:block;padding:0;border:0}#inspector td:first-child{font-weight:650}
+ #inspector button{min-height:36px;margin-bottom:12px;padding:4px 12px;border:1px solid var(--green);background:var(--paper);color:var(--green);font-size:14px;cursor:pointer}}
+@media(pointer:coarse){#inspector button{min-height:44px}}
+
+.stage{max-width:1080px}.stage>p{color:var(--slate)}
+.ref{border-top:1px solid var(--line);padding:16px 0 10px;scroll-margin-top:12px}.ref:target h3{color:var(--green)}
+.ref header p{color:var(--slate);font-size:13px;margin:2px 0 8px}.ref.people header p{color:var(--label)}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 10px;font-variant-numeric:tabular-nums}.facts dt{color:var(--slate);font-size:13px;padding-top:2px}.facts dd{margin:0}
+.flow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:0}.flow span{color:var(--slate);font-size:13px;min-width:74px}.flow a,.back{display:inline-block;padding:6px 0}.flow small{color:var(--slate);font-size:13px}
+.back{font-size:13px}
+@media(min-width:760px){.stage .ref{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 28px}}
+.gaps{max-width:1080px;box-sizing:border-box;margin-top:44px;padding:16px 20px 8px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}.gaps h2{margin-top:0}
+@media(max-width:640px){#main-content{padding:22px 14px 40px}.facts{grid-template-columns:minmax(0,1fr)}.facts dt{padding-top:6px}}
+@media(prefers-reduced-motion:reduce){.node,#diagram svg>path{transition:none}}
+@media print{#inspector,.back,.site-nav,.site-skip{display:none}.work{display:block}.ref,.node,tr{break-inside:avoid}}
+</style></head>
+<body>__SITE_NAV__
+<main id="main-content" tabindex="-1">
+<h1>How the tree map is built</h1>
+<p class="lede">Every file that goes in, every rule that drops or joins something, and what comes out. Counts are from one build, named below. A later build can differ.</p>
+<p class="build">__BUILD__</p>
+<div class="work">
+<section aria-label="Diagram, from input files to the map">
+<div id="diagram">__DIAGRAM__
+<svg aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--edge)"/></marker><marker id="tip-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--green)"/></marker></defs></svg></div>
+<p class="key"><i></i> Brown boxes are crowns that carry a label from a person. Everything else is drawn or named by a model.<span class="wide"> Dashed arrows add information to a crown but never create or move one.</span> Choose a box to trace what feeds it and where it goes.</p>
+</section>
+<aside id="inspector" tabindex="-1" aria-label="The chosen box"></aside>
+</div>
+__REFERENCE__
+<section class="stage" id="joins"><h2>Which column joins which file</h2>
+<p>Every place where rows of two files or layers are matched. Where no column is named, the match is on the shape of the outline.</p>__JOINS__</section>
+<section class="gaps"><h2>Not recorded, or not in the code</h2>__NOT_RECORDED__</section>
+</main>
+<script>
+'use strict';
+const D=document.getElementById('diagram'),S=D.querySelector('svg'),I=document.getElementById('inspector'),E=__EDGES__;
+const node=id=>document.getElementById('n-'+id),beside=matchMedia('(min-width:1200px)'),NS='http://www.w3.org/2000/svg';
+const REST='<h3>Nothing chosen</h3><p>Choose a box in the diagram to see its file, key column, row count, what is dropped or joined there, and where it flows next. Everything is also written out below the diagram.</p>';
+const paths=E.map(([a,b,note])=>{const p=S.appendChild(document.createElementNS(NS,'path'));if(note)p.classList.add('note');return p;});
+// arrows are measured off the boxes, so they follow any wrap of the text; several arrows into one box land spread along its side
+function draw(){if(!S.clientWidth)return;const o=D.getBoundingClientRect(),box=id=>{const r=node(id).getBoundingClientRect();return{l:r.left-o.left,r:r.right-o.left,t:r.top-o.top,b:r.bottom-o.top,m:(r.left+r.right)/2-o.left};};
+ E.forEach(([a,b],i)=>{const f=box(a),t=box(b);
+  if(Math.abs(f.l-t.l)<2)return paths[i].setAttribute('d',`M${f.m} ${f.b}V${t.t-1}`);
+  const into=E.filter(e=>e[1]===b&&Math.abs(box(e[0]).l-t.l)>=2),k=into.findIndex(e=>e[0]===a),y1=(f.t+f.b)/2,y2=t.t+(t.b-t.t)*(k+1)/(into.length+1),x=(f.r+t.l)/2;
+  paths[i].setAttribute('d',`M${f.r} ${y1}C${x} ${y1} ${x} ${y2} ${t.l-1} ${y2}`);});}
+// everything upstream and downstream of a box
+function lineage(id){const s=new Set([id]);for(const d of[0,1]){const q=[id];while(q.length){const n=q.pop();for(const e of E)if(e[d]===n&&!s.has(e[1-d])){s.add(e[1-d]);q.push(e[1-d]);}}}return s;}
+let chosen='';
+function choose(id){if(!node(id))id='';chosen=id;const s=id?lineage(id):new Set();D.classList.toggle('tracing',!!id);
+ for(const n of D.querySelectorAll('.node')){const k=n.id.slice(2);n.classList.toggle('on',s.has(k));k===id?n.setAttribute('aria-current','true'):n.removeAttribute('aria-current');}
+ E.forEach(([a,b],i)=>paths[i].classList.toggle('on',s.has(a)&&s.has(b)));
+ I.innerHTML=id?'<button type="button">Show all boxes</button>'+document.getElementById(id).outerHTML.replace(/ id="[^"]*"/,''):REST;}
+const go=(id,focus)=>{history.replaceState(null,'',id?'#'+id:location.pathname);choose(id);if(focus)I.focus();};
+// with the inspector beside the diagram a box opens there; without it the link jumps to the same text further down
+D.addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&beside.matches){e.preventDefault();go(n.id.slice(2),e.detail===0);}});
+I.addEventListener('click',e=>{const a=e.target.closest('.flow a');if(a){e.preventDefault();go(a.hash.slice(1),true);}else if(e.target.closest('button'))leave();});
+// a reader further down the page keeps their place: focus goes back to the box only when it was in the diagram or the panel
+function leave(){const was=node(chosen),near=D.contains(document.activeElement)||I.contains(document.activeElement);go('');if(was&&near)was.focus();}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&chosen)leave();});
+const fromHash=()=>choose(location.hash.slice(1).replace(/^n-/,''));addEventListener('hashchange',fromHash);fromHash();
+new ResizeObserver(draw).observe(D);draw();
+</script></body></html>
+'''

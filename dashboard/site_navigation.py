@@ -7,6 +7,7 @@ FAVICON = '''<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3
 
 LINKS = (
     ("tree-map.html", "Tree map"),
+    ("tree-map-workflow.html", "How the map is built"),
     ("model_health_dashboard.html", "Model health"),
     ("label_queue_dashboard.html", "Labelling queue"),
     ("embedding-atlas.html#view=photos", "Similar photos"),
@@ -58,7 +59,8 @@ body[data-workspace=reports] main{padding:0;max-width:none}}
 
 DATE = r"\d{4}-\d{2}-\d{2}"
 # The crown map and the tree map show data that arrives after sign-in, so no date can be stated for them.
-UNDATED = ("crown-map.html", "tree-map.html")
+# The workflow page states the build it describes, which is not the day the labels were merged.
+UNDATED = ("crown-map.html", "tree-map.html", "tree-map-workflow.html")
 
 
 def data_stamp(merged):
