@@ -23,7 +23,7 @@ ENTRY = {
     "trail-2025": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 6,551 crowns without a species stay as outlines."),
     "trail-2026": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 3,793 crowns without a species stay as outlines."),
     "closeup": ("scientificName in the species table", DROP + " polygons without a label. 2,945 are marked as benchmark crowns (they have a train, valid or test split), 2,473 are the rest."),
-    "labelbox": ("Not used for species", "Only adds the photo link and photo day, matched on the photo file name. A crown whose photos sit on two Labelbox rows gets no link, and one whose photos are from two days gets no photo day."),
+    "labelbox": ("Not used for species", "Only adds the photo link, the photo day and the label days, matched on the photo file name. A crown whose photos sit on two Labelbox rows gets no link, and one whose photos are from two days gets no photo day."),
 }
 
 
@@ -55,17 +55,17 @@ NODES = (
      + (("Label date", "Census_date_2025, the day of the field check. When an outline was drawn is not recorded."),), ""),
     ("trail-2025", 1, 4, 1, "Trail crowns, 2025 layer", "10,985, of which 4,434 named", True,
      "Crowns from the trail census, the layer with RTK positions.",
-     _source("trail-2025", "trail census layer (RTK)", "Export of the layer <code>crowns_20m_cleaned</code>, one row per crown. " + NO_EXPORT + ".", "globalid, tag", "10,985, of which 4,434 named", "Day read from the tile path: 14 Oct 2024 on 9,191, none on 1,794")
-     + (("Label date", "The column <code>dated</code>, filled on 4,453 of the 10,985 crowns and taken as the day of the field visit. <code>CreationDate</code> is not used: it is the day a row was loaded into the layer, 7 Oct 2025 for 9,250 of them. The layer was exported on 9 Dec 2026."),), ""),
+     _source("trail-2025", "trail census layer (RTK)", "Export of the layer <code>crowns_20m_cleaned</code>, one row per crown. " + NO_EXPORT + ".", "globalid, tag", "10,985, of which 4,434 named", "Day read from the tile path: 14 Oct 2024 on 9,191, none on 1,794. The team that keeps the layer states that all its outlines were drawn on the island mosaic of 16 June 2025, <code>20250616_bciwhole_rx1rii</code>. The map still shows the day from the tile path.")
+     + (("Label date", "The column <code>dated</code>, filled on 4,453 of the 10,985 crowns and taken as the day of the field visit. <code>CreationDate</code> and <code>EditDate</code> are not used. ArcGIS sets them: the first is the day a row was added to the layer, 7 Oct 2025 for 9,250 of them, and the second changes with any edit of a row. The layer was exported on 9 Dec 2026."),), ""),
     ("trail-2026", 1, 5, 1, "Trail crowns, 2026 layer", "6,189, of which 2,396 named", True,
      "Crowns from the trail census, the layer without RTK positions.",
-     _source("trail-2026", "trail census layer (no RTK)", "Export of the layer <code>no-rtk_polygons-2026</code>, one row per crown. " + NO_EXPORT + ".", "globalid, tag", "6,189, of which 2,396 named", "23 June 2026 on 5,552, none on 637")
-     + (("Label date", "The column <code>census_date</code>, filled on 2,474 of the 6,189 crowns and taken as the day of the field visit. <code>CreationDate</code> is not used: it is the day a row was loaded into the layer, 6 Jul 2026 for 5,552 of them. The layer was exported on 9 Dec 2026."),), ""),
+     _source("trail-2026", "trail census layer (no RTK)", "Export of the layer <code>no-rtk_polygons-2026</code>, one row per crown. " + NO_EXPORT + ".", "globalid, tag", "6,189, of which 2,396 named", "23 June 2026 on 5,552, none on 637. The team that keeps the layer states that all its outlines were drawn on the island mosaic of 23 June 2026, <code>20260623_bciwhole_rx1rii</code>, so the 637 belong to that day too. The map does not show it on them yet.")
+     + (("Label date", "The column <code>census_date</code>, filled on 2,474 of the 6,189 crowns and taken as the day of the field visit. <code>CreationDate</code> and <code>EditDate</code> are not used. ArcGIS sets them: the first is the day a row was added to the layer, 6 Jul 2026 for 5,552 of them, and the second changes with any edit of a row. The layer was exported on 9 Dec 2026."),), ""),
     ("closeup", 1, 6, 1, "Close-up crowns + species table", "5,418 labelled polygons", True,
      "Crowns that have a species from a close-up photo.",
      _source("closeup", "CanopyRS polygons, a table of object id and species, a list of object id and photo address, and a table of object id and benchmark split",
              "Four files. " + NO_EXPORT + ". The photo list is taken from the file of the plot-mosaic segmentation, <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>, which names one photo per crown.", "canopyrs_object_id", "5,418", "No mosaic: the species was read from a close-up photo. The day of that photo is known for all 5,418 crowns, from its file name: 52 days between 11 Sep 2024 and 14 Jan 2026")
-     + (("Label date", "Not recorded. The species table has no date. The Labelbox export holds the day each photo was labelled, which this build does not read."),), ""),
+     + (("Label date", "Shown as a list of days. The species table has no date, so the days come from Labelbox. For each close-up photo, the exports of all projects are read, and the label row lists each day on which a label of that photo was recorded (<code>created_at</code>), and <code>original_datetime</code> where a row was imported with its labels. All 5,418 close-up crowns have at least one day and 4,714 have more than one. The first day lies between 3 Feb 2025 and 12 Mar 2026 and is never before the photo day. A day can be the day a label was copied into a newer project: 29 Mar 2026 is in the list of 4,613 crowns for that reason. The list is not the full history of labelling and review."),), ""),
     ("labelbox", 1, 7, 1, "Labelbox export", "photo link for all 5,418 close-up crowns", False,
      "The export of the botanist labelling project.",
      _source("labelbox", "a folder of export files, one record per photo on each line",
@@ -85,7 +85,8 @@ NODES = (
              "A crown whose photos sit on two different rows gets no row id and no project id.",
              "The photo day is read from the photo file name in the photo list (<code>DJI_</code> followed by year, month, day), not from the export. A crown with photos from two days gets no photo day.",
              "The mission name of a photo is not used for the day. For 1,975 of the 10,429 photos in the export it gives another day than the file name, up to 236 days apart, because one mission can hold photos of several flights.",
-             "All 5,418 close-up crowns get a link and a photo day. No other source is linked.")
+             "The label days are read from the exports of all projects, taken on 16 Dec 2026. A photo is found in another project by its file name, which a copy keeps after a prefix.",
+             "All 5,418 close-up crowns get a link, a photo day and label days. No other source is linked.")
      + "<h4>How the link was checked</h4>"
      + _list("The photo list comes from the file of the plot-mosaic segmentation, <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>. It names one close-up photo for each of the 5,418 crowns, by <code>canopyrs_object_id</code>.",
              "The build before this one had a shorter list, with a photo for 3,103 crowns. It linked 2,293 more by where the photo was taken: a photo inside the outline of the crown, in a file of 10,376 photo positions.",
