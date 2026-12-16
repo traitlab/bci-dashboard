@@ -48,7 +48,7 @@ NODES = (
      (("File", "<code>bci_whole_20250616.gpkg</code>"), ("Version", "<code>bci_whole_20250616.gpkg</code>, dated 16 June 2025 in the build file"), ("Key column", "canopyrs_object_id"), ("Rows", "220,744"), ("Imagery", "Whole-island mosaic, 16 June 2025")), ""),
     ("plot-seg", 1, 2, 1, "Plot-mosaic segmentation", "date not recorded · 73,876", False,
      "Crown outlines a model drew on the plot mosaics.",
-     (("File", "<code>v1/island_preds.gpkg</code>"), ("Version", "<code>v1/island_preds.gpkg</code>, " + UNKNOWN), ("Key column", "canopyrs_object_id"), ("Rows", "73,876"), ("Imagery", "Plot mosaics " + UNKNOWN + ". The outlines were taken from <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>. The stamp in that name, 24 Feb 2026, is not a mosaic day, and the mosaic of each crown is not recorded.")), ""),
+     (("File", "<code>v1/island_preds.gpkg</code>"), ("Version", "<code>v1/island_preds.gpkg</code>, " + UNKNOWN), ("Key column", "canopyrs_object_id"), ("Rows", "73,876"), ("Imagery", "Plot mosaics " + UNKNOWN + ". The outlines were taken from <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>. The stamp in that name, 24 Feb 2026, is not a mosaic day, and the mosaic of each crown is not recorded. The file does name one close-up photo for 6,198 of the 73,876 outlines: 5,418 of them are the close-up crowns, and the other 780 are not in the species table and show no photo on the map.")), ""),
     ("plot-census", 1, 3, 1, "Plot census crown maps", "field checked · 5,266", True,
      "Crowns a model drew on the island mosaic of 16 July 2024. Field crews checked each one in the census plots and redrew the wrong ones.",
      _source("plot-census", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>, " + UNKNOWN + ". The year is in the file name only. Described by the dataset AVUELO: Tropical Forest Crown Maps with Tree Species Names, Panama, version 1 (doi 10.3334/ORNLDAAC/2517).", "Global_id, Plot_tag", "5,266", "Island mosaic of 16 July 2024, 3.93 cm per pixel, for all seven plots on the island, as the dataset states")
@@ -64,13 +64,13 @@ NODES = (
     ("closeup", 1, 6, 1, "Close-up crowns + species table", "5,418 labelled polygons", True,
      "Crowns that have a species from a close-up photo.",
      _source("closeup", "CanopyRS polygons, a table of object id and species, a list of object id and photo address, and a table of object id and benchmark split",
-             "Four files. " + NO_EXPORT + ".", "canopyrs_object_id", "5,418", "No mosaic: the species was read from a close-up photo. The day of that photo is known for 3,103 crowns, from its file name")
+             "Four files. " + NO_EXPORT + ". The photo list is taken from the file of the plot-mosaic segmentation, <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>, which names one photo per crown.", "canopyrs_object_id", "5,418", "No mosaic: the species was read from a close-up photo. The day of that photo is known for all 5,418 crowns, from its file name: 52 days between 11 Sep 2024 and 14 Jan 2026")
      + (("Label date", "Not recorded. The species table has no date. The Labelbox export holds the day each photo was labelled, which this build does not read."),), ""),
-    ("labelbox", 1, 7, 1, "Labelbox export", "photo link for 3,103 crowns", False,
+    ("labelbox", 1, 7, 1, "Labelbox export", "photo link for all 5,418 close-up crowns", False,
      "The export of the botanist labelling project.",
      _source("labelbox", "a folder of export files, one record per photo on each line",
              "Export folder named for 9 Dec 2026. That folder is recorded for the two builds before this one. This build does not record which export it read.",
-             "photo file name", "3,103 linked", "Photo day from the file name"),
+             "photo file name", "5,418 linked", "Photo day from the file name"),
      "<h4>What the build reads from the export</h4>"
      + _list("Each line of an export file is one photo. Labelbox calls this a data row.",
              "<code>data_row.id</code>: the id of the row. It is copied to the crown as <code>lb_data_row_id</code>.",
@@ -85,13 +85,13 @@ NODES = (
              "A crown whose photos sit on two different rows gets no row id and no project id.",
              "The photo day is read from the photo file name in the photo list (<code>DJI_</code> followed by year, month, day), not from the export. A crown with photos from two days gets no photo day.",
              "The mission name of a photo is not used for the day. For 1,975 of the 10,429 photos in the export it gives another day than the file name, up to 236 days apart, because one mission can hold photos of several flights.",
-             "3,103 of the 5,418 close-up crowns get a link, and each of them also has a photo day. No other source is linked.")
-     + "<h4>A second link, by where the photo was taken</h4>"
-     + _list("A close-up crown with no link from the photo list is checked against a file of 10,376 photo positions. A photo taken inside the outline of the crown, and whose file name is in the export, gives the crown its link.",
-             "2,293 more crowns get a link this way, each with exactly one such photo. 22 crowns with several such photos get none.",
-             "The map keeps the two kinds apart: the view of photo-list links holds 3,103 trees, the view of all links 5,396.",
-             "These 2,293 crowns get no photo day in this build, although the file name of their photo holds one.",
-             "The file of photo positions is the layer <code>BCI_wpt</code>: 10,376 points from 88 missions, 11 Sep 2024 to 14 May 2026. The copy used is from 10 June 2026, so photos of later missions are not in it.")),
+             "All 5,418 close-up crowns get a link and a photo day. No other source is linked.")
+     + "<h4>How the link was checked</h4>"
+     + _list("The photo list comes from the file of the plot-mosaic segmentation, <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>. It names one close-up photo for each of the 5,418 crowns, by <code>canopyrs_object_id</code>.",
+             "The build before this one had a shorter list, with a photo for 3,103 crowns. It linked 2,293 more by where the photo was taken: a photo inside the outline of the crown, in a file of 10,376 photo positions.",
+             "The two ways agree. For all 2,293 crowns the list names the photo that the position gave, and for the 3,103 the link and the photo day are unchanged.",
+             "22 crowns had several photos inside their outline and no link. They now have the one photo the list names.",
+             "The file of photo positions is no longer read, and no link on the map comes from a position.")),
     ("predictions", 1, 9, 1, "Model prediction files", "5 runs · 623,588 predictions", False,
      "The species each model run predicted for each outline.",
      (("File", "3 files on island outlines, 2 on plot outlines"),
@@ -180,15 +180,14 @@ INPUT_VIEWS = {
     "trail-2025": ("sources", ["labels/trail_rtk_2025"], "10,984", "Only trees with a crown from the 2025 trail layer, named or not."),
     "trail-2026": ("sources", ["labels/trail_no_rtk_2026"], "6,170", "Only trees with a crown from the 2026 trail layer, named or not."),
     "closeup": ("sources", ["labels/closeup", "labels/closeup_benchmark"], "5,418", "Only trees with a close-up crown."),
-    "labelbox": ("lb", [], "3,103", "Only trees whose close-up crown has a photo link to Labelbox."),
-    "labelbox-all": ("lba", [], "5,396", "Every tree with a close-up crown that links to Labelbox: 3,103 by the photo list and 2,293 more because the photo was taken inside the crown, so some of these links come from the photo position."),
+    "labelbox": ("lb", [], "5,418", "Trees whose close-up crown has a photo link to Labelbox. Every close-up crown has one, so this view holds the same trees as the close-up crowns."),
     "predictions": ("layers", ["island-20250616", "plots"], "260,225", "Only trees with a prediction, which is every tree with an island or a plot outline. On the map, \"Show the predictions of\" narrows this to one run."),
 }
 
 # A view with no box of its own: the box it starts at, where the map links to the page.
-STEPS = {"labelbox-all": "labelbox"}
+STEPS = {}
 # A view is named after its box, except where the box names a file and not the trees the map then shows.
-VIEW_NAMES = {"plot-census": "Plot census crown maps, drawn on the 16 July 2024 mosaic", "closeup": "Close-up crowns", "labelbox": "Close-up crowns with a Labelbox photo link", "labelbox-all": "Trees with a record in Labelbox", "predictions": "Trees with a model prediction"}
+VIEW_NAMES = {"plot-census": "Plot census crown maps, drawn on the 16 July 2024 mosaic", "closeup": "Close-up crowns", "labelbox": "Close-up crowns with a Labelbox photo link", "predictions": "Trees with a model prediction"}
 # Map view -> the boxes it passes through, in order, each with its count there. The map shows this under the view and adds the view itself as the last line.
 PATHS = {
     "": (("island-outlines", "220,744 outlines"), ("plot-outlines", "73,876 outlines"), ("crown-table", "27,858 crowns"), ("link", "266,066 trees"), ("map-files", "266,064 trees drawn")),
@@ -201,8 +200,7 @@ PATHS = {
     "trail-2025": (("trail-2025", "10,985 crowns"), ("crown-table", ""), ("link", "")),
     "trail-2026": (("trail-2026", "6,189 crowns"), ("crown-table", ""), ("link", "")),
     "closeup": (("closeup", "5,418 crowns"), ("crown-table", ""), ("link", "")),
-    "labelbox": (("labelbox", "3,103 crowns linked"), ("crown-table", ""), ("link", "")),
-    "labelbox-all": (("labelbox", "5,396 crowns linked"), ("crown-table", ""), ("link", "")),
+    "labelbox": (("labelbox", "5,418 crowns linked"), ("crown-table", ""), ("link", "")),
     "predictions": (("predictions", "623,588 predictions"), ("names", ""), ("pick", "")),
 }
 
@@ -218,7 +216,7 @@ EDGES = (
 JOINS = (
     ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, species table", "crown-table", "Same id. " + DROP + " polygons without a species."),
     ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, benchmark split table", "crown-table", "Same id. The 2,945 crowns with a train, valid or test split are marked as benchmark crowns."),
-    ("labelbox", "file name at the end of data_row.row_data", "closeup", "file name at the end of zoom_url, photo list", "crown-table", "Same file name, one Labelbox row per photo. 3,103 crowns get a link."),
+    ("labelbox", "file name at the end of data_row.row_data", "closeup", "file name at the end of zoom_url, photo list", "crown-table", "Same file name, one Labelbox row per photo. All 5,418 crowns get a link."),
     ("trail-2025", "tag", "plot-census", "Plot_tag", "crown-table", "Same tag number, within 30 m."),
     ("trail-2026", "tag", "plot-census", "Plot_tag", "crown-table", "Same tag number, within 30 m."),
     ("predictions", "canopyrs_object_id, 3 files", "island-seg", "canopyrs_object_id", "tree-db", "Same id. Each prediction stays on the outline it was made for."),
