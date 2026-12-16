@@ -94,9 +94,9 @@ def test_two_boxes_name_the_trees_held_out_and_five_cards_open_the_map_in_a_view
     for key in ("disagree", "held"):
         assert f'id="n-{key}" href="#{key}"' in page and f'<article class="ref" id="{key}">' in page
     # the names are those of the View list on the map
-    links = {"map-files": ("tree-map.html", "Every known tree"), "island-seg": ("tree-map.html#view=one-date", "One segmentation date"),
-             "crown-table": ("tree-map.html#view=labelled", "Labelled trees only"), "disagree": ("tree-map.html#view=disagree", "Where labels disagree"),
-             "held": ("tree-map.html#view=held", "Held out")}
+    links = {"map-files": ("tree-map.html", "Every known tree"), "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025"),
+             "crown-table": ("tree-map.html#view=labelled", "Trees a person named"), "disagree": ("tree-map.html#view=disagree", "Trees that label sources name differently"),
+             "held": ("tree-map.html#view=held", "Held out of the 16 June 2025 view")}
     for key, (href, name) in links.items():
         card = page.split(f'<article class="ref" id="{key}">' if key in ("disagree", "held", "map-files", "island-seg") else f'<article class="ref people" id="{key}">')[1].split("</article>")[0]
         assert card.count(f'<a href="{href}">Open the map view "{name}"</a>') == 1, key

@@ -160,10 +160,10 @@ NODES = (
 # Box key -> (page of the map in that view, name of the view on the map, note beside the link). The map opens in the view named by the hash.
 VIEWS = {
     "map-files": ("tree-map.html", "Every known tree", "266,064 trees. A tree is a group of outlines that the build joined, so canopy that two segmentations outline differently is counted twice. The numbers are under <a href=\"#link\">Link outlines into trees</a>."),
-    "island-seg": ("tree-map.html#view=one-date", "One segmentation date", "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each. 322 of them are held out. The 2,640 trees that a person named and that have no island outline are not in this view."),
-    "crown-table": ("tree-map.html#view=labelled", "Labelled trees only", "15,188 trees. Of the 27,858 crowns in this table, 17,513 carry a species, and they sit on 15,188 trees."),
-    "disagree": ("tree-map.html#view=disagree", "Where labels disagree", "281 trees."),
-    "held": ("tree-map.html#view=held", "Held out", "351 trees. 322 of them have an island outline."),
+    "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025", "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each. 322 of them are held out. The 2,640 trees that a person named and that have no island outline are not in this view."),
+    "crown-table": ("tree-map.html#view=labelled", "Trees a person named", "15,188 trees. Of the 27,858 crowns in this table, 17,513 carry a species, and they sit on 15,188 trees."),
+    "disagree": ("tree-map.html#view=disagree", "Trees that label sources name differently", "281 trees."),
+    "held": ("tree-map.html#view=held", "Held out of the 16 June 2025 view", "351 trees. 322 of them have an island outline."),
 }
 
 # (from, to, note). An edge with a note adds information to a crown but never creates or moves one, and is drawn dashed.
