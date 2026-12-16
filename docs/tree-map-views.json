@@ -12,7 +12,7 @@
   },
   {
    "id": "plot-census",
-   "name": "Plot census crown maps",
+   "name": "Plot census crown maps, drawn on the 16 July 2024 mosaic",
    "step": "plot-census",
    "key": "sources",
    "ids": [

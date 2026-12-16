@@ -182,7 +182,7 @@ INPUT_VIEWS = {
 # A view with no box of its own: the box it starts at, where the map links to the page.
 STEPS = {"labelbox-all": "labelbox"}
 # A view is named after its box, except where the box names a file and not the trees the map then shows.
-VIEW_NAMES = {"closeup": "Close-up crowns", "labelbox": "Close-up crowns with a Labelbox photo link", "labelbox-all": "Trees with a record in Labelbox", "predictions": "Trees with a model prediction"}
+VIEW_NAMES = {"plot-census": "Plot census crown maps, drawn on the 16 July 2024 mosaic", "closeup": "Close-up crowns", "labelbox": "Close-up crowns with a Labelbox photo link", "labelbox-all": "Trees with a record in Labelbox", "predictions": "Trees with a model prediction"}
 # Map view -> the boxes it passes through, in order, each with its count there. The map shows this under the view and adds the view itself as the last line.
 PATHS = {
     "": (("island-outlines", "220,744 outlines"), ("plot-outlines", "73,876 outlines"), ("crown-table", "27,858 crowns"), ("link", "266,066 trees"), ("map-files", "266,064 trees drawn")),
