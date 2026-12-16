@@ -57,15 +57,7 @@
    "step": "labelbox",
    "key": "lb",
    "ids": [],
-   "note": "Only trees whose close-up crown has a photo link to Labelbox."
-  },
-  {
-   "id": "labelbox-all",
-   "name": "Trees with a record in Labelbox",
-   "step": "labelbox",
-   "key": "lba",
-   "ids": [],
-   "note": "Every tree with a close-up crown that links to Labelbox: 3,103 by the photo list and 2,293 more because the photo was taken inside the crown, so some of these links come from the photo position."
+   "note": "Trees whose close-up crown has a photo link to Labelbox. Every close-up crown has one, so this view holds the same trees as the close-up crowns."
   },
   {
    "id": "predictions",
@@ -265,24 +257,7 @@
    [
     "labelbox",
     "Labelbox export",
-    "3,103 crowns linked"
-   ],
-   [
-    "crown-table",
-    "Crown table",
-    ""
-   ],
-   [
-    "link",
-    "Link outlines into trees",
-    ""
-   ]
-  ],
-  "labelbox-all": [
-   [
-    "labelbox",
-    "Labelbox export",
-    "5,396 crowns linked"
+    "5,418 crowns linked"
    ],
    [
     "crown-table",

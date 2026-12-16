@@ -100,7 +100,7 @@ def test_two_boxes_name_the_trees_held_out_and_five_cards_open_the_map_in_a_view
     for key, (href, name) in links.items():
         card = page.split(f'<article class="ref" id="{key}">' if key in ("disagree", "held", "map-files", "island-seg") else f'<article class="ref people" id="{key}">')[1].split("</article>")[0]
         assert card.count(f'<a href="{href}">Open the map view "{name}"</a>') == 1, key
-    assert page.count("Open the map view") == 13  # five views of a step, every input but the name lists, and the second Labelbox view
+    assert page.count("Open the map view") == 12  # five views of a step, and every input but the name lists
     assert "No map view: these lists hold names, not trees." in page
     assert "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each." in page
 
