@@ -13,6 +13,15 @@ import tree_map_workflow_assets as assets
 
 PAGE = "tree-map-workflow.html"
 TITLES = {node[0]: node[4] for node in assets.NODES}
+# Box -> (page of the map in that view, name of the view, note): the views of a step, and one view per input, named as its box.
+NAMES = {key: assets.VIEW_NAMES.get(key, TITLES.get(key)) for key in assets.INPUT_VIEWS}
+VIEWS = assets.VIEWS | {key: (f"tree-map.html#view={key}", NAMES[key], f"{trees} trees. {note}") for key, (_, _, trees, note) in assets.INPUT_VIEWS.items()}
+
+
+def views():
+    """What the map reads: a view per input, and the boxes every view passes through."""
+    return {"views": [{"id": key, "name": NAMES[key], "step": assets.STEPS.get(key, key), "key": field, "ids": ids, "note": note} | ({"per": "tree"} if key == "predictions" else {}) for key, (field, ids, _, note) in assets.INPUT_VIEWS.items()],
+            "paths": {view: [[key, TITLES[key], count] for key, count in path] for view, path in assets.PATHS.items()}}
 
 
 def _flow(label, ends):
@@ -44,9 +53,12 @@ def _reference():
             kind = stage.removesuffix("s") + (", crowns labelled by a person" if people else "")
             boxes.append(
                 f'<article class="ref{" people" if people else ""}" id="{key}"><header><h3>{escape(title)}</h3><p>{kind}</p></header><div><p>{what}</p>'
-                + ('<dl class="facts">' + "".join(f"<dt>{name}</dt><dd>{value}</dd>" for name, value in facts) + "</dl>" if facts else "") + body
+                + ('<dl class="facts">' + "".join(f"<dt>{name}</dt><dd>{value}</dd>" for name, value in facts) + "</dl>" if facts else "")
+                + "".join('<p class="view"><a href="{}">Open the map view "{}"</a> {}</p>'.format(*VIEWS[view]) for view in (key, *(v for v, step in assets.STEPS.items() if step == key)) if view in VIEWS)
                 + _flow("Comes from", [(a, note) for a, b, note in assets.EDGES if b == key])
                 + _flow("Flows to", [(b, note) for a, b, note in assets.EDGES if a == key])
+                # the long text is open further down the page and folded in the panel beside the diagram
+                + (f'<details class="more" open><summary>Rules and detail</summary>{body}</details>' if body else "")
                 + f'<a class="back" href="#n-{key}">Show in the diagram</a></div></article>')
         stages.append(f'<section class="stage"><h2>{stage}</h2><p>{intro}</p>{"".join(boxes)}</section>')
     return "".join(stages)
@@ -72,6 +84,7 @@ def build(output):
     destination = Path(output)
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(page, encoding="utf-8")
+    (destination.parent / "tree-map-views.json").write_text(json.dumps(views(), indent=1) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

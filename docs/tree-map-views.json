@@ -1,0 +1,316 @@
+{
+ "views": [
+  {
+   "id": "plot-seg",
+   "name": "Plot-mosaic segmentation",
+   "step": "plot-seg",
+   "key": "layers",
+   "ids": [
+    "plots"
+   ],
+   "note": "Only trees with an outline from the plot-mosaic segmentation. Each of its outlines is one tree."
+  },
+  {
+   "id": "plot-census",
+   "name": "Plot census crown maps",
+   "step": "plot-census",
+   "key": "sources",
+   "ids": [
+    "labels/avuelo"
+   ],
+   "note": "Only trees with a crown from the plot census crown maps."
+  },
+  {
+   "id": "trail-2025",
+   "name": "Trail crowns, 2025 layer",
+   "step": "trail-2025",
+   "key": "sources",
+   "ids": [
+    "labels/trail_rtk_2025"
+   ],
+   "note": "Only trees with a crown from the 2025 trail layer, named or not."
+  },
+  {
+   "id": "trail-2026",
+   "name": "Trail crowns, 2026 layer",
+   "step": "trail-2026",
+   "key": "sources",
+   "ids": [
+    "labels/trail_no_rtk_2026"
+   ],
+   "note": "Only trees with a crown from the 2026 trail layer, named or not."
+  },
+  {
+   "id": "closeup",
+   "name": "Close-up crowns",
+   "step": "closeup",
+   "key": "sources",
+   "ids": [
+    "labels/closeup",
+    "labels/closeup_benchmark"
+   ],
+   "note": "Only trees with a close-up crown."
+  },
+  {
+   "id": "labelbox",
+   "name": "Close-up crowns with a Labelbox photo link",
+   "step": "labelbox",
+   "key": "lb",
+   "ids": [],
+   "note": "Only trees whose close-up crown has a photo link to Labelbox."
+  },
+  {
+   "id": "labelbox-all",
+   "name": "Trees with a record in Labelbox",
+   "step": "labelbox",
+   "key": "lba",
+   "ids": [],
+   "note": "Every tree with a close-up crown that links to Labelbox: 3,103 by the photo list and 2,293 more because the photo was taken inside the crown, so some of these links come from the photo position."
+  },
+  {
+   "id": "predictions",
+   "name": "Trees with a model prediction",
+   "step": "predictions",
+   "key": "layers",
+   "ids": [
+    "island-20250616",
+    "plots"
+   ],
+   "note": "Only trees with a prediction, which is every tree with an island or a plot outline. On the map, \"Show the predictions of\" narrows this to one run.",
+   "per": "tree"
+  }
+ ],
+ "paths": {
+  "": [
+   [
+    "island-outlines",
+    "Island outlines",
+    "220,744 outlines"
+   ],
+   [
+    "plot-outlines",
+    "Plot outlines",
+    "73,876 outlines"
+   ],
+   [
+    "crown-table",
+    "Crown table",
+    "27,858 crowns"
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    "266,066 trees"
+   ],
+   [
+    "map-files",
+    "Map files",
+    "266,064 trees drawn"
+   ]
+  ],
+  "one-date": [
+   [
+    "island-seg",
+    "Island segmentation",
+    "220,744 outlines"
+   ],
+   [
+    "island-outlines",
+    "Island outlines",
+    ""
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    "220,742 trees with an island outline"
+   ],
+   [
+    "held",
+    "Held out of the one-date view",
+    "322 of them held out"
+   ]
+  ],
+  "labelled": [
+   [
+    "crown-table",
+    "Crown table",
+    "27,858 crowns, 17,513 with a species"
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    ""
+   ]
+  ],
+  "disagree": [
+   [
+    "crown-table",
+    "Crown table",
+    "27,858 crowns"
+   ],
+   [
+    "names",
+    "Names per outline",
+    ""
+   ],
+   [
+    "pick",
+    "One name per tree",
+    ""
+   ],
+   [
+    "disagree",
+    "Label sources disagree",
+    ""
+   ]
+  ],
+  "held": [
+   [
+    "disagree",
+    "Label sources disagree",
+    "281 trees"
+   ],
+   [
+    "held",
+    "Held out of the one-date view",
+    ""
+   ]
+  ],
+  "plot-seg": [
+   [
+    "plot-seg",
+    "Plot-mosaic segmentation",
+    "73,876 outlines"
+   ],
+   [
+    "plot-outlines",
+    "Plot outlines",
+    ""
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    ""
+   ]
+  ],
+  "plot-census": [
+   [
+    "plot-census",
+    "Plot census crown maps",
+    "5,266 crowns"
+   ],
+   [
+    "crown-table",
+    "Crown table",
+    ""
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    ""
+   ]
+  ],
+  "trail-2025": [
+   [
+    "trail-2025",
+    "Trail crowns, 2025 layer",
+    "10,985 crowns"
+   ],
+   [
+    "crown-table",
+    "Crown table",
+    ""
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    ""
+   ]
+  ],
+  "trail-2026": [
+   [
+    "trail-2026",
+    "Trail crowns, 2026 layer",
+    "6,189 crowns"
+   ],
+   [
+    "crown-table",
+    "Crown table",
+    ""
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    ""
+   ]
+  ],
+  "closeup": [
+   [
+    "closeup",
+    "Close-up crowns + species table",
+    "5,418 crowns"
+   ],
+   [
+    "crown-table",
+    "Crown table",
+    ""
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    ""
+   ]
+  ],
+  "labelbox": [
+   [
+    "labelbox",
+    "Labelbox export",
+    "3,103 crowns linked"
+   ],
+   [
+    "crown-table",
+    "Crown table",
+    ""
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    ""
+   ]
+  ],
+  "labelbox-all": [
+   [
+    "labelbox",
+    "Labelbox export",
+    "5,396 crowns linked"
+   ],
+   [
+    "crown-table",
+    "Crown table",
+    ""
+   ],
+   [
+    "link",
+    "Link outlines into trees",
+    ""
+   ]
+  ],
+  "predictions": [
+   [
+    "predictions",
+    "Model prediction files",
+    "623,588 predictions"
+   ],
+   [
+    "names",
+    "Names per outline",
+    ""
+   ],
+   [
+    "pick",
+    "One name per tree",
+    ""
+   ]
+  ]
+ }
+}

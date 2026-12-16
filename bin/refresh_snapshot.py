@@ -77,6 +77,7 @@ PUBLIC_FILES = frozenset(
         "send_first_queue.csv",
         "support_buckets.csv",
         "tree-map.html",
+        "tree-map-views.json",
         "tree-map-workflow.html",
     )
 )
@@ -565,7 +566,7 @@ def refresh(
             (published / name).write_text(redirect_page(), encoding="utf-8")
         # The two dashboards link only pages that sit beside them, so the crown and tree
         # maps and the page on how the map is built must be there before they are built.
-        for name in ("crown-map.html", "tree-map.html", "tree-map-workflow.html"):
+        for name in ("crown-map.html", "tree-map.html", "tree-map-workflow.html", "tree-map-views.json"):
             if (published / name).is_file():
                 shutil.copy2(published / name, rendered / name)
         for script, name in zip(("build_external.py", "build_internal.py"), PAGES):

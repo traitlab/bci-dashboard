@@ -1,5 +1,6 @@
 """The page that shows how the tree map is built: one box and one text per file, layer, rule and output, and no link out of the site."""
 
+import json
 import re
 
 import pytest
@@ -28,7 +29,7 @@ def test_the_page_has_the_nav_and_every_placeholder_is_filled(workflow_page):
 def test_every_box_has_a_link_in_the_diagram_and_its_text_below(builder, workflow_page):
     page = workflow_page
     nodes = [node[0] for node in builder.assets.NODES]
-    assert len(nodes) == len(set(nodes)) == 17
+    assert len(nodes) == len(set(nodes)) == 19
     for key in nodes:
         assert f'id="n-{key}" href="#{key}"' in page and '<article class="ref' in page and f'id="{key}"><header>' in page, key
     assert set(re.findall(r'href="#([a-z0-9-]+)"', page)) <= set(nodes) | {"n-" + key for key in nodes} | {"main-content"}
@@ -36,7 +37,7 @@ def test_every_box_has_a_link_in_the_diagram_and_its_text_below(builder, workflo
 
 def test_every_arrow_joins_two_boxes_and_every_input_file_reaches_the_map(builder):
     assets = builder.assets
-    stage = {node[0]: node[1] for node in assets.NODES}
+    stage = {node[0]: node[1] for node in builder.assets.NODES}
     assert all(a in stage and b in stage for a, b, _ in assets.EDGES)
 
     def reaches(key):
@@ -86,3 +87,33 @@ def test_the_page_calls_nothing_and_links_no_map_or_bucket(workflow_page):
     page = workflow_page
     assert set(re.findall(r"https?://([a-z0-9.]+)", page)) == {"www.w3.org"}
     assert "fetch(" not in page and "<iframe" not in page and "<img" not in page
+
+
+def test_two_boxes_name_the_trees_held_out_and_five_cards_open_the_map_in_a_view(workflow_page):
+    page = workflow_page
+    for key in ("disagree", "held"):
+        assert f'id="n-{key}" href="#{key}"' in page and f'<article class="ref" id="{key}">' in page
+    # the names are those of the View list on the map
+    links = {"map-files": ("tree-map.html", "Every known tree"), "island-seg": ("tree-map.html#view=one-date", "One segmentation date"),
+             "crown-table": ("tree-map.html#view=labelled", "Labelled trees only"), "disagree": ("tree-map.html#view=disagree", "Where labels disagree"),
+             "held": ("tree-map.html#view=held", "Held out")}
+    for key, (href, name) in links.items():
+        card = page.split(f'<article class="ref" id="{key}">' if key in ("disagree", "held", "map-files", "island-seg") else f'<article class="ref people" id="{key}">')[1].split("</article>")[0]
+        assert card.count(f'<a href="{href}">Open the map view "{name}"</a>') == 1, key
+    assert page.count("Open the map view") == 13  # five views of a step, every input but the name lists, and the second Labelbox view
+    assert "No map view: these lists hold names, not trees." in page
+    assert "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each." in page
+
+
+def test_the_map_reads_a_view_per_input_and_a_path_per_view(builder, tmp_path):
+    builder.build(tmp_path / "page.html")
+    page, flow = (tmp_path / "page.html").read_text(), json.loads((tmp_path / "tree-map-views.json").read_text())
+    boxes = {node[0]: node[4] for node in builder.assets.NODES}
+    inputs = {node[0] for node in builder.assets.NODES if node[1] == 1}
+    assert {view["id"] for view in flow["views"]} == (inputs | set(builder.assets.STEPS)) - {"island-seg", "name-lists"}  # the island file is the one-date view
+    for view in flow["views"]:
+        assert view["step"] == builder.assets.STEPS.get(view["id"], view["id"]) and view["name"] == builder.assets.VIEW_NAMES.get(view["id"], boxes.get(view["id"])) and view["key"] in ("layers", "sources", "lb", "lba")
+        assert (f'<a href="tree-map.html#view={view["id"]}">Open the map view "{view["name"]}"</a>' in page)  # a view without a box is linked from the card of the box it starts at
+    assert set(flow["paths"]) == {"", "one-date", "labelled", "disagree", "held"} | {view["id"] for view in flow["views"]}
+    for path in flow["paths"].values():
+        assert all(boxes[key] == title for key, title, _ in path)
