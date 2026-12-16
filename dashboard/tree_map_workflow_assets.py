@@ -143,8 +143,22 @@ NODES = (
      "Trees, outlines, observations and a history of id changes, as parquet files.", (("Rows", "266,066 trees, 322,478 outlines"),), ""),
     ("map-files", 4, 9, 2, "Map files", "266,064 trees drawn: tiles, search index, history per tree, counts", False,
      "What the map reads: vector tiles of 266,064 trees, a search index by tag and tree id, one history file per group of trees, species list and counts.",
-     (("Rows", "266,064 trees drawn"),), '<p>The dashboard shows the <a href="tree-map.html">tree map</a> to signed-in members.</p>'),
+     (("Rows", "266,064 trees drawn"),), '<p>The dashboard shows the tree map to signed-in members.</p>'),
+
+    ("disagree", 3, 11, 1, "Label sources disagree", "281 trees", False,
+     "281 trees carry labels from two sources that give different names. By crown overlap and tag numbers, 235 look like real disagreements, 33 are a genus against a species, and 13 are two different trees joined by mistake. Nobody has looked at the crowns to confirm that split. The map draws these trees with a dashed outline.", (("Trees", "281"),), ""),
+    ("held", 3, 12, 1, "Held out of the one-date view", "351 trees", False,
+     "The one-date view leaves out 351 trees: the 281 where label sources disagree and 70 close-up labels that name only a genus or family. They stay on the map in every other view.", (("Trees", "351"),), ""),
 )
+
+# Box key -> (page of the map in that view, note beside the link). The map opens in the view named by the hash.
+VIEWS = {
+    "map-files": ("tree-map.html", ""),
+    "island-seg": ("tree-map.html#view=one-date", "220,420 trees: the 220,742 trees of this segmentation minus 322 held out"),
+    "crown-table": ("tree-map.html#view=labelled", ""),
+    "disagree": ("tree-map.html#view=disagree", ""),
+    "held": ("tree-map.html#view=held", ""),
+}
 
 # (from, to, note). An edge with a note adds information to a crown but never creates or moves one, and is drawn dashed.
 EDGES = (
@@ -152,7 +166,7 @@ EDGES = (
     ("plot-census", "crown-table", ""), ("trail-2025", "crown-table", ""), ("trail-2026", "crown-table", ""), ("closeup", "crown-table", ""),
     ("labelbox", "crown-table", "photo link only"), ("predictions", "names", ""), ("name-lists", "names", ""),
     ("island-outlines", "link", ""), ("plot-outlines", "link", ""), ("crown-table", "link", ""), ("crown-table", "names", "species per crown"),
-    ("names", "pick", ""), ("link", "tree-db", ""), ("pick", "tree-db", ""), ("tree-db", "map-files", ""),
+    ("names", "pick", ""), ("pick", "disagree", ""), ("disagree", "held", ""), ("link", "tree-db", ""), ("pick", "tree-db", ""), ("tree-db", "map-files", ""),
 )
 
 # Which column joins which file: (box A, column, box B, column, box where they meet, rule). The boxes are those of NODES, and both must flow into the meeting box in EDGES.
@@ -213,7 +227,7 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 .key{color:var(--slate);font-size:13px;margin:12px 0 0;max-width:86ch}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line);vertical-align:-1px}.key .wide{display:none}
 #inspector{display:none}
 @media(min-width:760px){
- #diagram{grid-template-columns:1.2fr 1fr 1fr .9fr;gap:10px 46px;grid-template-rows:auto repeat(7,auto) 26px auto auto}
+ #diagram{grid-template-columns:1.2fr 1fr 1fr .9fr;gap:10px 46px;grid-template-rows:auto repeat(7,auto) 26px auto auto auto auto}
  #diagram h2{grid-row:1;grid-column:var(--c);margin:0}.node{grid-column:var(--c);grid-row:calc(var(--r) + 1)/span var(--s)}.node .to{display:none}
  #diagram svg{display:block}.key .wide{display:inline}}
 @media(min-width:1200px){

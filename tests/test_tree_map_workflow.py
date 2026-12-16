@@ -28,7 +28,7 @@ def test_the_page_has_the_nav_and_every_placeholder_is_filled(workflow_page):
 def test_every_box_has_a_link_in_the_diagram_and_its_text_below(builder, workflow_page):
     page = workflow_page
     nodes = [node[0] for node in builder.assets.NODES]
-    assert len(nodes) == len(set(nodes)) == 17
+    assert len(nodes) == len(set(nodes)) == 19
     for key in nodes:
         assert f'id="n-{key}" href="#{key}"' in page and '<article class="ref' in page and f'id="{key}"><header>' in page, key
     assert set(re.findall(r'href="#([a-z0-9-]+)"', page)) <= set(nodes) | {"n-" + key for key in nodes} | {"main-content"}
@@ -86,3 +86,16 @@ def test_the_page_calls_nothing_and_links_no_map_or_bucket(workflow_page):
     page = workflow_page
     assert set(re.findall(r"https?://([a-z0-9.]+)", page)) == {"www.w3.org"}
     assert "fetch(" not in page and "<iframe" not in page and "<img" not in page
+
+
+def test_two_boxes_name_the_trees_held_out_and_five_cards_open_the_map_in_a_view(workflow_page):
+    page = workflow_page
+    for key in ("disagree", "held"):
+        assert f'id="n-{key}" href="#{key}"' in page and f'<article class="ref" id="{key}">' in page
+    links = {"map-files": "tree-map.html", "island-seg": "tree-map.html#view=one-date", "crown-table": "tree-map.html#view=labelled",
+             "disagree": "tree-map.html#view=disagree", "held": "tree-map.html#view=held"}
+    for key, href in links.items():
+        card = page.split(f'<article class="ref" id="{key}">' if key in ("disagree", "held", "map-files", "island-seg") else f'<article class="ref people" id="{key}">')[1].split("</article>")[0]
+        assert card.count(f'<a href="{href}">Open this view on the map</a>') == 1, key
+    assert page.count("Open this view on the map") == 5
+    assert "220,420 trees: the 220,742 trees of this segmentation minus 322 held out" in page
