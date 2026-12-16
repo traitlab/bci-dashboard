@@ -125,12 +125,13 @@ NODES = (
            REFUSE + " Same refusals as in the crown table, plus: a close-up crown only joins a labelled crown at 0.5 or more.",
            "Tree ids are kept from the previous build where a crown still matches, so a link to a tree stays valid. Crowns that drift over 30 m are split. Two trees were merged by hand (<code>merges.csv</code>); these are the 2 trees the map does not draw.",
            "Status is alive for 265,564 trees and \"possibly dead\" for 500 (a later layer covers the spot and does not show the tree). Death is never inferred.",
-           "3,590 cases are set aside for review.")
+           "3,590 cases are set aside for review.",
+           "The tree count is a count of outline groups, not of distinct trees. Rule 3 compares the overlap with the combined area of both outlines, so a small outline inside a large one stays below half and becomes its own tree. About 22,000 plot outlines sit on canopy that an island outline already covers. Whether such a pair is one tree or several is not known: 10,448 of them share their island outline with another plot outline.")
      + _table(("Tree is made of", "Trees", "Reading"), (
          ("Island outline only", "177,178", "Model crown, no label"),
-         ("Plot outline only", "37,473", "Second model crown that found no island partner. Likely double counts inside the plots."),
+         ("Plot outline only", "37,473", "Second model crown that found no island partner. 19,548 lie at least half inside one island outline, 2,580 are at least half covered by several, 10,893 overlap island outlines by less than half and 4,452 touch none."),
          ("Island + plot outline", "25,633", "Both segmentations agree"), ("Island + labelled crown", "9,171", ""),
-         ("Island + plot + labelled crown", "8,760", ""), ("Labelled crown only", "5,840", "Label that found no model crown at half overlap"),
+         ("Island + plot + labelled crown", "8,760", ""), ("Labelled crown only", "5,840", "Label that found no model crown at half overlap. 2,084 lie at least half inside one island outline and 711 touch none."),
          ("Plot + labelled crown", "2,011", ""), ("<strong>All trees</strong>", "<strong>266,066</strong>", "220,742 of them have an island outline")))),
     ("pick", 3, 9, 2, "One name per tree", "Label beats prediction. Latest label wins, no rank between sources. Lianas kept apart.", False,
      "Of all the names on a tree's outlines, one is shown on the map.", (),
@@ -151,13 +152,13 @@ NODES = (
      "The one-date view leaves out 351 trees: the 281 where label sources disagree and 70 close-up labels that name only a genus or family. They stay on the map in every other view.", (("Trees", "351"),), ""),
 )
 
-# Box key -> (page of the map in that view, note beside the link). The map opens in the view named by the hash.
+# Box key -> (page of the map in that view, name of the view on the map, note beside the link). The map opens in the view named by the hash.
 VIEWS = {
-    "map-files": ("tree-map.html", ""),
-    "island-seg": ("tree-map.html#view=one-date", "220,420 trees: the 220,742 trees of this segmentation minus 322 held out"),
-    "crown-table": ("tree-map.html#view=labelled", ""),
-    "disagree": ("tree-map.html#view=disagree", ""),
-    "held": ("tree-map.html#view=held", ""),
+    "map-files": ("tree-map.html", "Every known tree", "266,064 trees. A tree is a group of outlines that the build joined, so canopy that two segmentations outline differently is counted twice. The numbers are under <a href=\"#link\">Link outlines into trees</a>."),
+    "island-seg": ("tree-map.html#view=one-date", "One segmentation date", "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each. 322 of them are held out. The 2,640 trees that a person named and that have no island outline are not in this view."),
+    "crown-table": ("tree-map.html#view=labelled", "Labelled trees only", "15,188 trees. Of the 27,858 crowns in this table, 17,513 carry a species, and they sit on 15,188 trees."),
+    "disagree": ("tree-map.html#view=disagree", "Where labels disagree", "281 trees."),
+    "held": ("tree-map.html#view=held", "Held out", "351 trees. 322 of them have an island outline."),
 }
 
 # (from, to, note). An edge with a note adds information to a crown but never creates or moves one, and is drawn dashed.

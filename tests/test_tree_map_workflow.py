@@ -92,10 +92,12 @@ def test_two_boxes_name_the_trees_held_out_and_five_cards_open_the_map_in_a_view
     page = workflow_page
     for key in ("disagree", "held"):
         assert f'id="n-{key}" href="#{key}"' in page and f'<article class="ref" id="{key}">' in page
-    links = {"map-files": "tree-map.html", "island-seg": "tree-map.html#view=one-date", "crown-table": "tree-map.html#view=labelled",
-             "disagree": "tree-map.html#view=disagree", "held": "tree-map.html#view=held"}
-    for key, href in links.items():
+    # the names are those of the View list on the map
+    links = {"map-files": ("tree-map.html", "Every known tree"), "island-seg": ("tree-map.html#view=one-date", "One segmentation date"),
+             "crown-table": ("tree-map.html#view=labelled", "Labelled trees only"), "disagree": ("tree-map.html#view=disagree", "Where labels disagree"),
+             "held": ("tree-map.html#view=held", "Held out")}
+    for key, (href, name) in links.items():
         card = page.split(f'<article class="ref" id="{key}">' if key in ("disagree", "held", "map-files", "island-seg") else f'<article class="ref people" id="{key}">')[1].split("</article>")[0]
-        assert card.count(f'<a href="{href}">Open this view on the map</a>') == 1, key
-    assert page.count("Open this view on the map") == 5
-    assert "220,420 trees: the 220,742 trees of this segmentation minus 322 held out" in page
+        assert card.count(f'<a href="{href}">Open the map view "{name}"</a>') == 1, key
+    assert page.count("Open the map view") == 5
+    assert "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each." in page

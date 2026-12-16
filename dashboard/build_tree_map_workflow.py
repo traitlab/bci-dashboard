@@ -45,7 +45,7 @@ def _reference():
             boxes.append(
                 f'<article class="ref{" people" if people else ""}" id="{key}"><header><h3>{escape(title)}</h3><p>{kind}</p></header><div><p>{what}</p>'
                 + ('<dl class="facts">' + "".join(f"<dt>{name}</dt><dd>{value}</dd>" for name, value in facts) + "</dl>" if facts else "") + body
-                + (f'<p><a href="{assets.VIEWS[key][0]}">Open this view on the map</a> {assets.VIEWS[key][1]}</p>' if key in assets.VIEWS else "")
+                + ('<p><a href="{}">Open the map view "{}"</a> {}</p>'.format(*assets.VIEWS[key]) if key in assets.VIEWS else "")
                 + _flow("Comes from", [(a, note) for a, b, note in assets.EDGES if b == key])
                 + _flow("Flows to", [(b, note) for a, b, note in assets.EDGES if a == key])
                 + f'<a class="back" href="#n-{key}">Show in the diagram</a></div></article>')
