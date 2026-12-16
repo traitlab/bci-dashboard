@@ -23,7 +23,7 @@ ENTRY = {
     "trail-2025": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 6,551 crowns without a species stay as outlines."),
     "trail-2026": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 3,793 crowns without a species stay as outlines."),
     "closeup": ("scientificName in the species table", DROP + " polygons without a label. 2,945 are marked as benchmark crowns (they have a train, valid or test split), 2,473 are the rest."),
-    "labelbox": ("Not used for species", "Only adds the photo link and photo day, matched on the photo file name. A crown whose photos sit on two Labelbox rows gets no link, and one whose photos are from two days gets no photo day."),
+    "labelbox": ("Not used for species", "Only adds the photo link, the photo day and the label days, matched on the photo file name. A crown whose photos sit on two Labelbox rows gets no link, and one whose photos are from two days gets no photo day."),
 }
 
 
@@ -65,7 +65,7 @@ NODES = (
      "Crowns that have a species from a close-up photo.",
      _source("closeup", "CanopyRS polygons, a table of object id and species, a list of object id and photo address, and a table of object id and benchmark split",
              "Four files. " + NO_EXPORT + ". The photo list is taken from the file of the plot-mosaic segmentation, <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>, which names one photo per crown.", "canopyrs_object_id", "5,418", "No mosaic: the species was read from a close-up photo. The day of that photo is known for all 5,418 crowns, from its file name: 52 days between 11 Sep 2024 and 14 Jan 2026")
-     + (("Label date", "Not shown. The species table has no date. The Labelbox export holds a day for each label, <code>created_at</code>, which this build does not read. That day is not the full history of a label: a label also has a day of first labelling and a day of review, and a label imported from a spreadsheet carries the day of the import."),), ""),
+     + (("Label date", "Shown as a list of days. The species table has no date, so the days come from Labelbox. For each close-up photo, the exports of all projects are read, and the label row lists each day on which a label of that photo was recorded (<code>created_at</code>), and <code>original_datetime</code> where a row was imported with its labels. All 5,418 close-up crowns have at least one day and 4,714 have more than one. The first day lies between 3 Feb 2025 and 12 Mar 2026 and is never before the photo day. A day can be the day a label was copied into a newer project: 29 Mar 2026 is in the list of 4,613 crowns for that reason. The list is not the full history of labelling and review."),), ""),
     ("labelbox", 1, 7, 1, "Labelbox export", "photo link for all 5,418 close-up crowns", False,
      "The export of the botanist labelling project.",
      _source("labelbox", "a folder of export files, one record per photo on each line",
@@ -85,7 +85,8 @@ NODES = (
              "A crown whose photos sit on two different rows gets no row id and no project id.",
              "The photo day is read from the photo file name in the photo list (<code>DJI_</code> followed by year, month, day), not from the export. A crown with photos from two days gets no photo day.",
              "The mission name of a photo is not used for the day. For 1,975 of the 10,429 photos in the export it gives another day than the file name, up to 236 days apart, because one mission can hold photos of several flights.",
-             "All 5,418 close-up crowns get a link and a photo day. No other source is linked.")
+             "The label days are read from the exports of all projects, taken on 16 Dec 2026. A photo is found in another project by its file name, which a copy keeps after a prefix.",
+             "All 5,418 close-up crowns get a link, a photo day and label days. No other source is linked.")
      + "<h4>How the link was checked</h4>"
      + _list("The photo list comes from the file of the plot-mosaic segmentation, <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>. It names one close-up photo for each of the 5,418 crowns, by <code>canopyrs_object_id</code>.",
              "The build before this one had a shorter list, with a photo for 3,103 crowns. It linked 2,293 more by where the photo was taken: a photo inside the outline of the crown, in a file of 10,376 photo positions.",
