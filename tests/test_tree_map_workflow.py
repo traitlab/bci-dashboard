@@ -1,5 +1,6 @@
 """The page that shows how the tree map is built: one box and one text per file, layer, rule and output, and no link out of the site."""
 
+import json
 import re
 
 import pytest
@@ -36,7 +37,7 @@ def test_every_box_has_a_link_in_the_diagram_and_its_text_below(builder, workflo
 
 def test_every_arrow_joins_two_boxes_and_every_input_file_reaches_the_map(builder):
     assets = builder.assets
-    stage = {node[0]: node[1] for node in assets.NODES}
+    stage = {node[0]: node[1] for node in builder.assets.NODES}
     assert all(a in stage and b in stage for a, b, _ in assets.EDGES)
 
     def reaches(key):
@@ -99,5 +100,20 @@ def test_two_boxes_name_the_trees_held_out_and_five_cards_open_the_map_in_a_view
     for key, (href, name) in links.items():
         card = page.split(f'<article class="ref" id="{key}">' if key in ("disagree", "held", "map-files", "island-seg") else f'<article class="ref people" id="{key}">')[1].split("</article>")[0]
         assert card.count(f'<a href="{href}">Open the map view "{name}"</a>') == 1, key
-    assert page.count("Open the map view") == 5
+    assert page.count("Open the map view") == 13  # five views of a step, every input but the name lists, and the second Labelbox view
+    assert "No map view: these lists hold names, not trees." in page
     assert "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each." in page
+
+
+def test_the_map_reads_a_view_per_input_and_a_path_per_view(builder, tmp_path):
+    builder.build(tmp_path / "page.html")
+    page, flow = (tmp_path / "page.html").read_text(), json.loads((tmp_path / "tree-map-views.json").read_text())
+    boxes = {node[0]: node[4] for node in builder.assets.NODES}
+    inputs = {node[0] for node in builder.assets.NODES if node[1] == 1}
+    assert {view["id"] for view in flow["views"]} == (inputs | set(builder.assets.STEPS)) - {"island-seg", "name-lists"}  # the island file is the one-date view
+    for view in flow["views"]:
+        assert view["step"] == builder.assets.STEPS.get(view["id"], view["id"]) and view["name"] == builder.assets.VIEW_NAMES.get(view["id"], boxes.get(view["id"])) and view["key"] in ("layers", "sources", "lb", "lba")
+        assert (f'<a href="tree-map.html#view={view["id"]}">Open the map view "{view["name"]}"</a>' in page)  # a view without a box is linked from the card of the box it starts at
+    assert set(flow["paths"]) == {"", "one-date", "labelled", "disagree", "held"} | {view["id"] for view in flow["views"]}
+    for path in flow["paths"].values():
+        assert all(boxes[key] == title for key, title, _ in path)

@@ -34,7 +34,7 @@ def _source(key, file, version, column, rows, imagery):
 
 def _table(head, rows):
     return ('<div class="tbl"><table><tr>' + "".join(f"<th>{h}</th>" for h in head) + "</tr>"
-            + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows) + "</table></div>")
+            + "".join("<tr>" + "".join(f'<td data-h="{h}">{c}</td>' for h, c in zip(head, row)) + "</tr>" for row in rows) + "</table></div>")
 
 
 def _list(*items):
@@ -80,7 +80,12 @@ NODES = (
              DROP + " A row whose row id or project id holds anything other than letters, digits, <code>_</code> and <code>-</code>.",
              "A crown whose photos sit on two different rows gets no row id and no project id.",
              "The photo day is read from the photo file name in the photo list (<code>DJI_</code> followed by year, month, day), not from the export. A crown with photos from two days gets no photo day.",
-             "3,103 of the 5,418 close-up crowns get a link, and each of them also has a photo day. No other source is linked.")),
+             "3,103 of the 5,418 close-up crowns get a link, and each of them also has a photo day. No other source is linked.")
+     + "<h4>A second link, by where the photo was taken</h4>"
+     + _list("A close-up crown with no link from the photo list is checked against a file of 10,376 photo positions. A photo taken inside the outline of the crown, and whose file name is in the export, gives the crown its link.",
+             "2,293 more crowns get a link this way, each with exactly one such photo. 22 crowns with several such photos get none.",
+             "The map keeps the two kinds apart: the view of photo-list links holds 3,103 trees, the view of all links 5,396.",
+             "The file of photo positions is " + UNKNOWN + ".")),
     ("predictions", 1, 9, 1, "Model prediction files", "5 runs · 623,588 predictions", False,
      "The species each model run predicted for each outline.",
      (("File", "3 files on island outlines, 2 on plot outlines"),
@@ -88,7 +93,7 @@ NODES = (
       ("Key column", "canopyrs_object_id"), ("Rows", "623,588"), ("Imagery", "Same as the outlines they name")), ""),
     ("name-lists", 1, 10, 1, "Name lists", "species codes, synonyms, families", False,
      "The lists that turn a written name into a species code.",
-     (("File", "<code>bci_species.csv</code>, <code>bci_names.csv</code>, <code>tax_all.csv</code>"), ("Version", "Three files, " + UNKNOWN), ("Key column", "name, six-letter code")), ""),
+     (("File", "<code>bci_species.csv</code>, <code>bci_names.csv</code>, <code>tax_all.csv</code>"), ("Version", "Three files, " + UNKNOWN), ("Key column", "name, six-letter code")), "<p>No map view: these lists hold names, not trees.</p>"),
 
     ("island-outlines", 2, 1, 1, "Island outlines", "the one dated layer", False,
      "The island segmentation as a layer of outlines. It is the one layer with a single known date.", (("Rows", "220,744"),), ""),
@@ -117,7 +122,7 @@ NODES = (
          ("June model, five retrained runs combined (24 Nov)", "prediction", "island", "220,744"),
          ("Release 2 (27 Nov)", "prediction", "plot outlines", "73,876"), ("v1.0-kd (1 Dec)", "prediction", "plot outlines", "73,876")))),
 
-    ("link", 3, 1, 7, "Link outlines into trees", "1. Same tree in crown table\n2. Same tag, within 30 m\n3. Overlap of half or more between different layers\nRefused when it would put two tags, or two crowns of one label source, in a tree\n3,590 cases set aside for review", False,
+    ("link", 3, 1, 4, "Link outlines into trees", "1. Same tree in crown table\n2. Same tag, within 30 m\n3. Overlap of half or more between different layers\nRefused when it would put two tags, or two crowns of one label source, in a tree\n3,590 cases set aside for review", False,
      "Three layers go in: island outlines, plot outlines and the crown table. A tree is a group of outlines that the rules say are the same crown.", (),
      _list(JOIN + " Outlines already in one tree in the crown table stay together.",
            JOIN + " Outlines with the same tag join, whatever the overlap, if within 30 m of each other.",
@@ -133,22 +138,22 @@ NODES = (
          ("Island + plot outline", "25,633", "Both segmentations agree"), ("Island + labelled crown", "9,171", ""),
          ("Island + plot + labelled crown", "8,760", ""), ("Labelled crown only", "5,840", "Label that found no model crown at half overlap. 2,084 lie at least half inside one island outline and 711 touch none."),
          ("Plot + labelled crown", "2,011", ""), ("<strong>All trees</strong>", "<strong>266,066</strong>", "220,742 of them have an island outline")))),
-    ("pick", 3, 9, 2, "One name per tree", "Label beats prediction. Latest label wins, no rank between sources. Lianas kept apart.", False,
+    ("pick", 3, 5, 2, "One name per tree", "Label beats prediction. Latest label wins, no rank between sources. Lianas kept apart.", False,
      "Of all the names on a tree's outlines, one is shown on the map.", (),
      _list("Label on a tree: the latest dated label that is not a liana. All label sources count the same, there is no ranking between plot census, trail and close-up.",
            "Prediction on a tree: from the newest run that has one.",
            "Name on the map: the label if there is one, otherwise the prediction.",
            "Lianas are not dropped. A liana name is kept on the tree in its own field and does not compete with the tree's species.")),
 
-    ("tree-db", 4, 1, 7, "Tree database", "266,066 trees, 322,478 outlines, each with full history", False,
+    ("tree-db", 4, 1, 4, "Tree database", "266,066 trees, 322,478 outlines, each with full history", False,
      "Trees, outlines, observations and a history of id changes, as parquet files.", (("Rows", "266,066 trees, 322,478 outlines"),), ""),
-    ("map-files", 4, 9, 2, "Map files", "266,064 trees drawn: tiles, search index, history per tree, counts", False,
+    ("map-files", 4, 5, 2, "Map files", "266,064 trees drawn: tiles, search index, history per tree, counts", False,
      "What the map reads: vector tiles of 266,064 trees, a search index by tag and tree id, one history file per group of trees, species list and counts.",
      (("Rows", "266,064 trees drawn"),), '<p>The dashboard shows the tree map to signed-in members.</p>'),
 
-    ("disagree", 3, 11, 1, "Label sources disagree", "281 trees", False,
+    ("disagree", 3, 7, 1, "Label sources disagree", "281 trees", False,
      "281 trees carry labels from two sources that give different names. By crown overlap and tag numbers, 235 look like real disagreements, 33 are a genus against a species, and 13 are two different trees joined by mistake. Nobody has looked at the crowns to confirm that split. The map draws these trees with a dashed outline.", (("Trees", "281"),), ""),
-    ("held", 3, 12, 1, "Held out of the one-date view", "351 trees", False,
+    ("held", 3, 9, 2, "Held out of the one-date view", "351 trees", False,
      "The one-date view leaves out 351 trees: the 281 where label sources disagree and 70 close-up labels that name only a genus or family. They stay on the map in every other view.", (("Trees", "351"),), ""),
 )
 
@@ -162,6 +167,39 @@ VIEWS = {
 }
 
 # (from, to, note). An edge with a note adds information to a crown but never creates or moves one, and is drawn dashed.
+# Input box, or a view that starts at one (see STEPS) -> (tile field the map filters on, ids in that field, trees in the view, what the view holds). The view takes the id and the title of its box.
+INPUT_VIEWS = {
+    "plot-seg": ("layers", ["plots"], "73,876", "Only trees with an outline from the plot-mosaic segmentation. Each of its outlines is one tree."),
+    "plot-census": ("sources", ["labels/avuelo"], "5,264", "Only trees with a crown from the plot census crown maps."),
+    "trail-2025": ("sources", ["labels/trail_rtk_2025"], "10,984", "Only trees with a crown from the 2025 trail layer, named or not."),
+    "trail-2026": ("sources", ["labels/trail_no_rtk_2026"], "6,170", "Only trees with a crown from the 2026 trail layer, named or not."),
+    "closeup": ("sources", ["labels/closeup", "labels/closeup_benchmark"], "5,418", "Only trees with a close-up crown."),
+    "labelbox": ("lb", [], "3,103", "Only trees whose close-up crown has a photo link to Labelbox."),
+    "labelbox-all": ("lba", [], "5,396", "Every tree with a close-up crown that links to Labelbox: 3,103 by the photo list and 2,293 more because the photo was taken inside the crown, so some of these links come from the photo position."),
+    "predictions": ("layers", ["island-20250616", "plots"], "260,225", "Only trees with a prediction, which is every tree with an island or a plot outline. On the map, \"Show the predictions of\" narrows this to one run."),
+}
+
+# A view with no box of its own: the box it starts at, where the map links to the page.
+STEPS = {"labelbox-all": "labelbox"}
+# A view is named after its box, except where the box names a file and not the trees the map then shows.
+VIEW_NAMES = {"closeup": "Close-up crowns", "labelbox": "Close-up crowns with a Labelbox photo link", "labelbox-all": "Trees with a record in Labelbox", "predictions": "Trees with a model prediction"}
+# Map view -> the boxes it passes through, in order, each with its count there. The map shows this under the view and adds the view itself as the last line.
+PATHS = {
+    "": (("island-outlines", "220,744 outlines"), ("plot-outlines", "73,876 outlines"), ("crown-table", "27,858 crowns"), ("link", "266,066 trees"), ("map-files", "266,064 trees drawn")),
+    "one-date": (("island-seg", "220,744 outlines"), ("island-outlines", ""), ("link", "220,742 trees with an island outline"), ("held", "322 of them held out")),
+    "labelled": (("crown-table", "27,858 crowns, 17,513 with a species"), ("link", "")),
+    "disagree": (("crown-table", "27,858 crowns"), ("names", ""), ("pick", ""), ("disagree", "")),
+    "held": (("disagree", "281 trees"), ("held", "")),
+    "plot-seg": (("plot-seg", "73,876 outlines"), ("plot-outlines", ""), ("link", "")),
+    "plot-census": (("plot-census", "5,266 crowns"), ("crown-table", ""), ("link", "")),
+    "trail-2025": (("trail-2025", "10,985 crowns"), ("crown-table", ""), ("link", "")),
+    "trail-2026": (("trail-2026", "6,189 crowns"), ("crown-table", ""), ("link", "")),
+    "closeup": (("closeup", "5,418 crowns"), ("crown-table", ""), ("link", "")),
+    "labelbox": (("labelbox", "3,103 crowns linked"), ("crown-table", ""), ("link", "")),
+    "labelbox-all": (("labelbox", "5,396 crowns linked"), ("crown-table", ""), ("link", "")),
+    "predictions": (("predictions", "623,588 predictions"), ("names", ""), ("pick", "")),
+}
+
 EDGES = (
     ("island-seg", "island-outlines", ""), ("plot-seg", "plot-outlines", ""),
     ("plot-census", "crown-table", ""), ("trail-2025", "crown-table", ""), ("trail-2026", "crown-table", ""), ("closeup", "crown-table", ""),
@@ -206,7 +244,7 @@ HTML = r'''<!doctype html>
 .site-nav a{box-sizing:border-box}
 #main-content{padding:28px max(24px,calc((100% - 1552px)/2)) 64px}#main-content:focus{outline:0}
 h1{margin:0;text-wrap:balance}h2{font-size:19px;line-height:1.3;font-weight:650;margin:44px 0 6px;text-wrap:balance}h3{font-size:16px;line-height:1.3;font-weight:650;margin:0}h4{font-size:14px;margin:16px 0 6px}
-p{margin:0 0 10px;max-width:70ch;text-wrap:pretty}.lede{color:var(--slate);margin:6px 0 0}.build{display:inline-block;max-width:none;color:var(--ink);font-size:14px;margin:10px 0 24px;padding:5px 10px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}
+p{margin:0 0 10px;max-width:70ch;text-wrap:pretty}.lede{color:var(--slate);margin:6px 0 0}.build{display:inline-block;max-width:none;color:var(--ink);font-size:14px;margin:8px 0 14px;padding:3px 10px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}
 code{font:13px ui-monospace,Menlo,monospace;background:var(--pale);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
 ul{margin:0 0 10px;padding-left:20px;max-width:74ch}li{margin-bottom:5px}
 .tag{display:inline-block;font-size:12px;font-weight:650;line-height:1.5;padding:0 7px;border-radius:10px;white-space:nowrap}.join{background:var(--pale);color:var(--green)}.drop{background:var(--drop-soft);color:var(--drop)}.unknown{background:var(--label-soft);color:var(--label)}
@@ -215,9 +253,9 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 td:last-child:not(:first-child),th:last-child{min-width:9ch}
 
 .work{display:grid;gap:24px}
-#diagram{position:relative;display:grid;gap:10px}
+#diagram{position:relative;display:grid;gap:6px}
 #diagram h2{font-size:13px;font-weight:650;color:var(--slate);margin:14px 0 0}#diagram h2:first-child{margin-top:0}
-.node{display:block;padding:9px 12px;min-height:44px;box-sizing:border-box;background:var(--paper);border:1px solid #7a8d82;border-radius:var(--radius);color:var(--ink);text-decoration:none;line-height:1.35;transition:opacity .2s,border-color .2s,background-color .2s}
+.node{display:block;padding:5px 12px;min-height:44px;box-sizing:border-box;background:var(--paper);border:1px solid #7a8d82;border-radius:var(--radius);color:var(--ink);text-decoration:none;line-height:1.35;transition:opacity .2s,border-color .2s,background-color .2s}
 .node b{display:block;font-weight:650}.node span{display:block;font-size:13px;color:var(--slate);margin-top:2px}.node span+span{margin-top:6px}.node .to,.node .to+.to{margin-top:2px}.node .to{color:var(--green)}.node i{font-style:normal}
 .node.people{background:var(--label-soft);border-color:var(--label-line)}.node.people span{color:#5f4a2c}.node.people .to{color:#3d5a2a}
 .node:hover{border-color:var(--green);background:var(--pale)}.node.people:hover{background:#f1e2c8}
@@ -228,15 +266,15 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 .key{color:var(--slate);font-size:13px;margin:12px 0 0;max-width:86ch}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line);vertical-align:-1px}.key .wide{display:none}
 #inspector{display:none}
 @media(min-width:760px){
- #diagram{grid-template-columns:1.2fr 1fr 1fr .9fr;gap:10px 46px;grid-template-rows:auto repeat(7,auto) 26px auto auto auto auto}
+ #diagram{grid-template-columns:1.2fr 1fr 1fr .9fr;gap:6px 46px;grid-template-rows:auto repeat(7,auto) 14px auto auto auto auto}
  #diagram h2{grid-row:1;grid-column:var(--c);margin:0}.node{grid-column:var(--c);grid-row:calc(var(--r) + 1)/span var(--s)}.node .to{display:none}
  #diagram svg{display:block}.key .wide{display:inline}}
 @media(min-width:1200px){
  #diagram.tracing .node:not(.on){opacity:.6}#diagram.tracing .node:not(.on):hover,#diagram.tracing .node:not(.on):focus-visible{opacity:1}#diagram.tracing svg>path:not(.on){opacity:.16}
  .work{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
  #inspector{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;scrollbar-width:thin;scrollbar-color:#a8bdb0 transparent}
- #inspector:focus-visible{outline-offset:-3px}#inspector .ref{display:block;border:0;padding:0;margin:0}#inspector .back{display:none}#inspector header{margin-bottom:10px}#inspector table{font-size:13px;table-layout:fixed}#inspector td,#inspector th{padding:6px 8px 6px 0;overflow-wrap:anywhere}
- #inspector th{display:none}#inspector tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}#inspector td{display:block;padding:0;border:0}#inspector td:first-child{font-weight:650}
+ #inspector:focus-visible{outline-offset:-3px}#inspector .ref{display:block;border:0;padding:0;margin:0}#inspector .back{display:none}#inspector .flow span{flex-basis:100%;padding-top:6px}#inspector .flow a{padding:3px 0}#inspector header{margin-bottom:10px}#inspector table{font-size:13px;table-layout:fixed}#inspector td,#inspector th{padding:6px 8px 6px 0;overflow-wrap:anywhere}
+ #inspector th{display:none}#inspector tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}#inspector td{display:block;padding:0;border:0}#inspector td:first-child{font-weight:650}#inspector td:not(:first-child):not(:empty)::before{content:attr(data-h);display:block;margin-top:6px;color:var(--slate);font-size:12px}
  #inspector button{min-height:36px;margin-bottom:12px;padding:4px 12px;border:1px solid var(--green);background:var(--paper);color:var(--green);font-size:14px;cursor:pointer}}
 @media(pointer:coarse){#inspector button{min-height:44px}}
 
@@ -246,7 +284,10 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 .facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 10px;font-variant-numeric:tabular-nums}.facts dt{color:var(--slate);font-size:13px;padding-top:2px}.facts dd{margin:0}
 .flow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:0}.flow span{color:var(--slate);font-size:13px;min-width:74px}.flow a,.back{display:inline-block;padding:6px 0}.flow small{color:var(--slate);font-size:13px}
 .back{font-size:13px}
-@media(min-width:760px){.stage .ref{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 28px}}
+.view{margin:0 0 6px;color:var(--slate);font-size:14px}.view a{display:block;padding:6px 0 2px;font-size:16px;font-weight:650}
+.more{margin:8px 0 4px}.more summary{padding:6px 0;cursor:pointer;font-weight:650;font-size:14px}.more>p:first-of-type,.more>h4:first-of-type{margin-top:6px}
+@media(min-width:760px) and (max-width:1359px){.stage .ref{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 28px}}
+@media(min-width:1360px){.stage,section.gaps{max-width:none}.stage:not(#joins),.gaps ul{columns:2;column-gap:56px}.stage>h2,.stage>p{column-span:all}.stage .ref,.gaps li{break-inside:avoid}.gaps ul{max-width:none}}
 .gaps{max-width:1080px;box-sizing:border-box;margin-top:44px;padding:16px 20px 8px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}.gaps h2{margin-top:0}
 @media(max-width:640px){#main-content{padding:22px 14px 40px}.facts{grid-template-columns:minmax(0,1fr)}.facts dt{padding-top:6px}}
 @media(prefers-reduced-motion:reduce){.node,#diagram svg>path{transition:none}}
@@ -288,7 +329,7 @@ let chosen='';
 function choose(id){if(!node(id))id='';chosen=id;const s=id?lineage(id):new Set();D.classList.toggle('tracing',!!id);
  for(const n of D.querySelectorAll('.node')){const k=n.id.slice(2);n.classList.toggle('on',s.has(k));k===id?n.setAttribute('aria-current','true'):n.removeAttribute('aria-current');}
  E.forEach(([a,b],i)=>paths[i].classList.toggle('on',s.has(a)&&s.has(b)));
- I.innerHTML=id?'<button type="button">Show all boxes</button>'+document.getElementById(id).outerHTML.replace(/ id="[^"]*"/,''):REST;}
+ I.innerHTML=id?'<button type="button">Show all boxes</button>'+document.getElementById(id).outerHTML.replace(/ id="[^"]*"/,'').replace(/(<details class="more") open(="")?/,'$1'):REST;}
 const go=(id,focus)=>{history.replaceState(null,'',id?'#'+id:location.pathname);choose(id);if(focus)I.focus();};
 // with the inspector beside the diagram a box opens there; without it the link jumps to the same text further down
 D.addEventListener('click',e=>{const n=e.target.closest('.node');if(n&&beside.matches){e.preventDefault();go(n.id.slice(2),e.detail===0);}});
