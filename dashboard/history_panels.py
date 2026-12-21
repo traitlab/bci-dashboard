@@ -120,7 +120,9 @@ def _freshness_note(rows: list[dict]) -> str:
     """The newest photo and label dates, with a warning when either is stale."""
     def words(r):
         if r["newest"] is None:
-            return f"no {r['what']} date recorded"
+            return f"no {r['what']} date recorded" + (
+                " in this build (the day a label was drawn is saved only when a refresh merges a new Labelbox export)"
+                if r["what"] == "label" else "")
         return esc(hc.date_words(r["newest"])) + (
             f" ({r['age']} days before the build)" if r["age"] is not None else "")
     lines = "".join(f"<li>Newest {r['what']}: {words(r)}.</li>" for r in rows)
