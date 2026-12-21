@@ -73,10 +73,10 @@ assert.deepEqual(mapCandidates(),[[3,.4]]);assert.deepEqual(photoPair.candidates
 assert.equal(location.hash,before.hash+'&missions=other');assert.equal(selected,before.selected);assert.equal(visible,before.visible);assert.deepEqual(view,before.view);
 $('similarMissionMode').value='all';$('similarMissionMode').onchange();assert.equal($('mapMissionMode').value,'all');
 $('mapMissionMode').value='other';$('mapMissionMode').onchange();select(4);
-assert.match($('mapMatchSupport').textContent,/unavailable.*no recorded mission ID.*0 stored matches/);
-select(1);assert.match($('mapMatchSupport').textContent,/unavailable.*no stored other-mission ranking.*0 stored matches/);
+assert.match($('mapMatchSupport').textContent,/unavailable.*no recorded flight.*0 stored matches/);
+select(1);assert.match($('mapMatchSupport').textContent,/unavailable.*no stored other-flight ranking.*0 stored matches/);
 P[1].other_mission_neighbours=[];P.forEach(p=>p.mission='same');draw();
-assert.match($('mapMatchSupport').textContent,/0 eligible photos with another recorded mission ID.*0 stored matches/);
+assert.match($('mapMatchSupport').textContent,/0 eligible photos with another recorded flight.*0 stored matches/);
 """)
 
 
@@ -142,7 +142,7 @@ const preview=$('mapMatchList').children[0].children[0].children[1],status=previ
 assert.equal(image.loading,'lazy');assert.notEqual(image.hidden,true);assert.equal(status.textContent,'Loading photo');
 image.onload();assert.equal(status.hidden,true);image.onerror();image.onerror();assert.equal(image.hidden,true);assert.equal(status.hidden,false);assert.equal(status.textContent,'Photo unavailable');
 $('mapMissionMode').value='other';$('mapMissionMode').onchange();select(4);
-assert.equal($('mapMatchList').children.length,0);assert.equal($('mapMatchEmpty').hidden,false);assert.match($('mapMatchEmpty').textContent,/no recorded mission ID/);
+assert.equal($('mapMatchList').children.length,0);assert.equal($('mapMatchEmpty').hidden,false);assert.match($('mapMatchEmpty').textContent,/no recorded flight/);
 """)
 
 
