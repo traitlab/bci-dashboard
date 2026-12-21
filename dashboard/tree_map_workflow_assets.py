@@ -48,7 +48,7 @@ NODES = (
      (("File", "<code>bci_whole_20250616.gpkg</code>"), ("Version", "<code>bci_whole_20250616.gpkg</code>, dated 16 June 2025 in the build file"), ("Key column", "canopyrs_object_id"), ("Rows", "220,744"), ("Imagery", "Whole-island mosaic, 16 June 2025")), ""),
     ("plot-seg", 1, 2, 1, "Plot-mosaic segmentation", "date not recorded · 73,876", False,
      "Crown outlines a model drew on the plot mosaics.",
-     (("File", "<code>v1/island_preds.gpkg</code>"), ("Version", "<code>v1/island_preds.gpkg</code>, " + UNKNOWN), ("Key column", "canopyrs_object_id"), ("Rows", "73,876"), ("Imagery", "Plot mosaics " + UNKNOWN + ". The outlines were taken from <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>. The stamp in that name, 24 Feb 2026, is not a mosaic day, and the mosaic of each crown is not recorded. The file does name one close-up photo for 6,198 of the 73,876 outlines: 5,418 of them are the close-up crowns, and the other 780 are not in the species table and show no photo on the map.")), ""),
+     (("File", "<code>v1/island_preds.gpkg</code>"), ("Version", "<code>v1/island_preds.gpkg</code>, " + UNKNOWN), ("Key column", "canopyrs_object_id"), ("Rows", "73,876"), ("Imagery", "Plot mosaics " + UNKNOWN + ". The outlines were taken from <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>. The stamp in that name, 24 Feb 2026, is not a mosaic day, and the mosaic of each crown is not recorded. That file does name one close-up photo for 6,198 of the 73,876 outlines. 5,418 of these are the close-up crowns. The other 780 are not in the species table, so the map shows no photo for them.")), ""),
     ("plot-census", 1, 3, 1, "Plot census crown maps", "field checked · 5,266", True,
      "Crowns a model drew on the island mosaic of 16 July 2024. Field crews checked each one in the census plots and redrew the wrong ones.",
      _source("plot-census", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>, " + UNKNOWN + ". The year is in the file name only. Described by the dataset AVUELO: Tropical Forest Crown Maps with Tree Species Names, Panama, version 1 (doi 10.3334/ORNLDAAC/2517).", "Global_id, Plot_tag", "5,266", "Island mosaic of 16 July 2024, 3.93 cm per pixel, for all seven plots on the island, as the dataset states")
@@ -65,7 +65,7 @@ NODES = (
      "Crowns that have a species from a close-up photo, a drone photo of one crown.",
      _source("closeup", "CanopyRS polygons, a table of object id and species, a list of object id and photo address, and a table of object id and benchmark split",
              "Four files. " + NO_EXPORT + ". The photo list is taken from the file of the plot-mosaic segmentation, <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>, which names one photo per crown.", "canopyrs_object_id", "5,418", "No mosaic: the species was read from a close-up photo. The day of that photo is known for all 5,418 crowns, from its file name: 52 days between 11 Sep 2024 and 14 Jan 2026")
-     + (("Label date", "Shown as a list of days. The species table has no date, so the days come from Labelbox. For each close-up photo, the exports of all projects are read, and the label row lists each day on which a label of that photo was recorded (<code>created_at</code>), and <code>original_datetime</code> where a row was imported with its labels. All 5,418 close-up crowns have at least one day and 4,714 have more than one. The first day lies between 3 Feb 2025 and 12 Mar 2026 and is never before the photo day. Each day is shown with the Labelbox project that holds the label, so that two days on one row can be told apart. A day in a newer project can be the day a label was copied into it: 29 Mar 2026 is in the list of 4,613 crowns, always in the same project and as one day for whole flights, which points to a copy. The list is not the full history of labelling and review."),), ""),
+     + (("Label date", "Shown as a list of days. The species table has no date, so the days come from Labelbox. For each close-up photo, the Labelbox exports of all projects are read. Each day on which a label of that photo was recorded is listed (<code>created_at</code>). Where a row was imported with its labels, <code>original_datetime</code> is listed too. All 5,418 close-up crowns have at least one day and 4,714 have more than one. The first day lies between 3 Feb 2025 and 12 Mar 2026 and is never before the photo day. Each day is shown with the Labelbox project that holds the label, so that two days on one row can be told apart. A day in a newer project can be the day a label was copied into it: 29 Mar 2026 is in the list of 4,613 crowns, always in the same project and as one day for whole flights, which points to a copy. The list is not the full history of labelling and review."),), ""),
     ("labelbox", 1, 7, 1, "Labelbox export", "photo link for all 5,418 close-up crowns", False,
      "The export of the botanist labelling project.",
      _source("labelbox", "a folder of export files, one record per photo on each line",
@@ -121,12 +121,12 @@ NODES = (
      (("Rows", "641,101"),),
      _list("Every name is turned into a six-letter code: plot census names first, then the species list, then synonyms. A synonym with an unknown code stops the build.",
            DROP + " \"Unknown\" and \"Sin_Identificar\" count as no name, and rows with no name are left out.")
-     + _table(("Name source", "Kind", "On which outlines", "Rows"), (
+     + _table(("Name source", "Kind", "Attached to", "Rows"), (
          ("Plot census", "label", "crown table", "5,265"), ("Close-up photo", "label", "crown table", "5,418"),
          ("Trail census 2025", "label", "crown table", "4,434"), ("Trail census 2026", "label", "crown table", "2,396"),
-         ("June model, from drone photos (24 Nov)", "prediction", "island", "34,348"),
-         ("June model, retrained on the island mosaic (24 Nov)", "prediction", "island", "220,744"),
-         ("June model, five retrained runs combined (24 Nov)", "prediction", "island", "220,744"),
+         ("June model, from drone photos (24 Nov)", "prediction", "island outlines", "34,348"),
+         ("June model, retrained on the island mosaic (24 Nov)", "prediction", "island outlines", "220,744"),
+         ("June model, five retrained runs combined (24 Nov)", "prediction", "island outlines", "220,744"),
          ("Release 2 (27 Nov)", "prediction", "plot outlines", "73,876"), ("v1.0-kd (1 Dec)", "prediction", "plot outlines", "73,876")))),
 
     ("link", 3, 1, 4, "Link outlines into trees", "1. Same tree in crown table\n2. Same tag, within 30 m\n3. Overlap of half or more between different layers\nRefused when it would put two tags, or two crowns of one label source, in a tree\n3,590 cases set aside for review", False,
