@@ -33,11 +33,15 @@ def _rule(q):
 
 def pool_table(c):
     cat = c.catalog
-    out = [f"{n:,} {LEFT_OUT.get(s, s)}" for s, n in sorted(cat["status"].items())
-           if s != "batched"]
+    # frames.csv calls every unbatched frame no_answer, the queued ones too:
+    # only a frame outside the queue has no species in its answer.
+    batched = cat["status"].get("batched", 0)
+    left = cat["status"] | {"no_answer": cat["status"].get("no_answer", 0) - (c.n_unlab - batched)}
+    out = [f"{n:,} {LEFT_OUT.get(s, s)}" for s, n in sorted(left.items())
+           if s != "batched" and n > 0]
     body = (f'<p class="note">The pool is the {cat["n_pool"]:,} frames of the 2026 catalog: '
             f'Labelbox dataset rows in no project, each sent to Pl@ntNet once. '
-            f'{c.n_unlab:,} are queued and batched'
+            f'{c.n_unlab:,} are queued, {batched:,} of them in batches'
             + (f'; {"; ".join(out)}' if out else "") + '. '
             f'Every share below is out of the {c.n_unlab:,}.</p>')
     body += table([("queue", False), ("which frames land here", False),

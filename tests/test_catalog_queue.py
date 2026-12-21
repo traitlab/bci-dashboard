@@ -9,6 +9,7 @@ itself, so a hand-edited batch file stops the build.
 
 from __future__ import annotations
 
+from collections import Counter
 from types import SimpleNamespace
 
 import pytest
@@ -84,6 +85,17 @@ def test_the_rule_names_the_priority_batch_and_the_mix(catalog_queue, tables):
     assert "The 40 queued frames of the priority missions" in rule and "(batch 1)" in rule
     assert "Each batch of at most 100 carries 15 random control" in rule
     assert "up to 20 photos from the low-confidence queue" in rule
+
+
+def test_only_frames_outside_the_queue_count_as_having_no_species(catalog_queue, tables):
+    """frames.csv marks a queued frame that sits in no batch `no_answer` too."""
+    c = SimpleNamespace(**catalog_queue.queue.load(str(tables)))
+    status = Counter(c.catalog["status"])
+    html = catalog_queue.panels.pool_table(c)
+    assert f'{c.n_unlab:,} are queued, {status["batched"]:,} of them in batches' in html
+    assert ("names no species" in html) == (status["no_answer"] > c.n_unlab - status["batched"])
+    c.catalog["status"] = status + Counter(no_answer=3)
+    assert "; 3 got a Pl@ntNet answer that names no species." in catalog_queue.panels.pool_table(c)
 
 
 def test_the_panel_says_nothing_of_the_main_pools_order(catalog_queue, tables):
