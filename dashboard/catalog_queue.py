@@ -88,7 +88,7 @@ def check(verify_dir) -> str:
     mission = {r["global_key"]: r["mission"] for r in frames}
     cb = packer()
     path = os.path.join(verify_dir, cb.PACKING_INPUTS)
-    used = {"pins": [], "sent": [], "sent_nums": []}
+    used: dict = {"pins": [], "sent": [], "sent_nums": []}
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             used = json.load(f)

@@ -58,7 +58,7 @@ def cards(c) -> str:
     right. The last is the "usually right" status count, so the card and the
     status bar under it cannot disagree."""
     k = c.n_cand
-    out = [(f"{name.format(k=k)}, {averaged}", pctf(c.now[metric]),
+    out: list[tuple[str, ...]] = [(f"{name.format(k=k)}, {averaged}", pctf(c.now[metric]),
             question.format(k=k), note.format(n_sp=c.n_sp, k=k))
            for metric, name, question, averaged, note in HEADLINES]
     thick = sum(1 for d in c.per_species
