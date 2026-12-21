@@ -147,8 +147,8 @@ def test_panel_states_the_boxes_table_or_says_there_is_none(gf, tmp_path):
          "growth_split": gf.mod.split(BOX_RECS, SPLIT_FORMS)}
     html = gf.mod.p_growth_form(SimpleNamespace(
         **c, boxes_split=gf.mod.boxes_split(BOX_RECS, SPLIT_FORMS, gf.mod.boxed_taxa(str, p))))
-    assert "Photos with boxes" in html and "6 of 7" in html
+    assert "Frames with boxes" in html and "6 of 7" in html
     assert "33.3% of 3" in html and "66.7% of 3" in html and "1 of 1" in html
     html = gf.mod.p_growth_form(SimpleNamespace(
         **c, boxes_split=gf.mod.boxes_split(BOX_RECS, SPLIT_FORMS, None)))
-    assert "has boxes in the export" in html and "Photos with boxes" not in html
+    assert "has boxes in the export" in html and "Frames with boxes" not in html

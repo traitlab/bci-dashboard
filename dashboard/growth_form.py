@@ -215,19 +215,19 @@ def _boxes_table(s) -> str:
     """Every labelled frame beside the gated frames, one row per count or rate."""
     a, g = s["all"], s["gated"]
     rows = [[label, f(a), f(g)] for label, f in (
-        ("Photos with boxes", lambda d: f'{d["n_boxed"]:,} of {d["n"]:,}'),
-        ("Photos without boxes in the export", lambda d: f'{d["n"] - d["n_boxed"]:,}'),
-        ("Single-taxon photos, top-1 on the label", lambda d: _rate(d["single_hit"], d["n_single"])),
-        ("Mixed photos, top-1 on the label", lambda d: _rate(d["mixed_hit"], d["n_mixed"])),
-        ("Mixed photos, top-1 on any boxed taxon", lambda d: _rate(d["mixed_any"], d["n_mixed"])),
-        ("&nbsp;&nbsp;mixed photos gained that are a tree and a liana",
+        ("Frames with boxes", lambda d: f'{d["n_boxed"]:,} of {d["n"]:,}'),
+        ("Frames without boxes in the export", lambda d: f'{d["n"] - d["n_boxed"]:,}'),
+        ("Single-taxon frames, top-1 on the label", lambda d: _rate(d["single_hit"], d["n_single"])),
+        ("Mixed frames, top-1 on the label", lambda d: _rate(d["mixed_hit"], d["n_mixed"])),
+        ("Mixed frames, top-1 on any boxed taxon", lambda d: _rate(d["mixed_any"], d["n_mixed"])),
+        ("&nbsp;&nbsp;mixed frames gained that are a tree and a liana",
          lambda d: f'{d["gained_tl"]:,} of {d["mixed_any"] - d["mixed_hit"]:,}'),
-        ("Single-taxon photos where the prediction matches the box, not the label",
+        ("Single-taxon frames where the prediction matches the box, not the label",
          lambda d: f'{d["single_box_only"]:,}'))]
     return ('<p class="note"><b>Against every boxed taxon.</b> A botanist draws one box per plant '
             "but the label is the largest taxon, so a model that names the smaller plant is "
-            "counted wrong. On a mixed photo, with two or more boxed taxa, a top prediction "
-            "that names any of them also counts here. A single-taxon photo is scored on its "
+            "counted wrong. On a mixed frame, with two or more boxed taxa, a top prediction "
+            "that names any of them also counts here. A single-taxon frame is scored on its "
             "label alone: its box can carry a name a later review replaced. The strict rates "
             "above are unchanged.</p>"
             + table([("Count or rate", False), ("Every labelled frame", True),
@@ -249,11 +249,11 @@ def p_growth_form(c):
                 "Checklist of Vascular Plants (WCVP), with shrub or tree counted as tree and "
                 "corrections from a list a botanist can review; it is unknown where WCVP is "
                 "missing or mixed any other way.</p>"
-                + table([("Growth form", False), ("Species", True), ("Labelled to a species", True),
+                + table([("Growth form", False), ("Species", True), ("Frames labelled to a species", True),
                          ("Top prediction right", True), ("Rate", True)], out, source=NAME)
                 + _split_table(c.growth_split)
                 + (_boxes_table(c.boxes_split) if c.boxes_split["all"]["n_boxed"] else
-                   '<p class="note">No photo scored here has boxes in the export, so '
+                   '<p class="note">No frame scored here has boxes in the export, so '
                    "there is no score against every boxed taxon.</p>"))
     return panel("By growth form",
                  "<b>Which kinds of plant the model gets right.</b> Labelled frames and the "
