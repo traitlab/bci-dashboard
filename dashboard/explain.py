@@ -105,7 +105,7 @@ def weighting_panel(*, per_species, sp_recs, support, buckets, now, n, n_sp,
           # No cause asserted here: the warning block below gives that claim
           # with its reason attached, where a reader can weigh it.
           f'<p class="note">On species with {THIN_MAX} frames '
-          f'or fewer, the right name is still in the {hc.N_CANDIDATES} for {pctf(thin_in5)} '
+          f'or fewer, the right name is still among the {hc.N_CANDIDATES} names returned for {pctf(thin_in5)} '
           f'of {thin_n} misses. At {FAT_MIN}+ it is {pctf(fat_in5)} of {fat_n}. Misses on '
           f'common species are near misses; on rare ones the model does not know the '
           f'plant.</p>'
