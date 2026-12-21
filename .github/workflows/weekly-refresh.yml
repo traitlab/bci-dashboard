@@ -1,9 +1,11 @@
 name: Weekly real-data snapshot
 
 on:
-  # Page code landing on main publishes like a dispatch with deploy on, labels off,
-  # hand_out 0: inputs.* is empty on a push, so FETCH_LABELS is not 'true', HAND_OUT
-  # is 0 and the stale-feed step (schedule or deploy input only) stays skipped.
+  # Page code landing on main publishes like a dispatch with deploy on, labels on,
+  # hand_out 0. Labels are fetched because every run starts from the fixed baseline:
+  # a push that skipped the fetch republished the baseline labels over the ones the
+  # last scheduled run had merged. inputs.* is empty on a push, so HAND_OUT is 0 and
+  # the stale-feed step (schedule or deploy input only) stays skipped.
   # input/ is not listed: the pin commit below must not re-trigger this run.
   push:
     branches: [main]
@@ -68,7 +70,7 @@ jobs:
           ARBUTUS_S3_SECRET_KEY: ${{ secrets.ARBUTUS_S3_SECRET_KEY }}
           BCI_LABELBOX_EXPORTS: ${{ vars.BCI_LABELBOX_EXPORTS }}
           BCI_LABELBOX_PROJECTS: ${{ vars.BCI_LABELBOX_PROJECTS }}
-          FETCH_LABELS: ${{ github.event_name == 'schedule' || inputs.refresh_labels }}
+          FETCH_LABELS: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.refresh_labels }}
         run: |
           python - <<'PY'
           import os, re
@@ -123,7 +125,7 @@ jobs:
             --destination "$RUNNER_TEMP/bci-private/baseline"
           cp -a "$RUNNER_TEMP/bci-private/baseline/data/." data/
       - name: Fetch fresh labels separately from the offline build
-        if: github.event_name == 'schedule' || inputs.refresh_labels
+        if: github.event_name == 'schedule' || github.event_name == 'push' || inputs.refresh_labels
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.ARBUTUS_S3_ACCESS_KEY }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.ARBUTUS_S3_SECRET_KEY }}
@@ -258,7 +260,7 @@ jobs:
           python labelling/catalog_pool.py "${exports[@]}"
       - name: Recompute, verify, and stage the public snapshot offline
         env:
-          FETCH_LABELS: ${{ github.event_name == 'schedule' || inputs.refresh_labels }}
+          FETCH_LABELS: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.refresh_labels }}
           # Empty on a scheduled run, which hands out nothing.
           HAND_OUT: ${{ inputs.hand_out }}
           PLANTNET_API_KEY: ${{ secrets.PLANTNET_API_KEY }}
