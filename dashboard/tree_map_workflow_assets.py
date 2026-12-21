@@ -181,14 +181,13 @@ INPUT_VIEWS = {
     "trail-2025": ("sources", ["labels/trail_rtk_2025"], "10,984", "Only trees with a crown from the 2025 trail layer, named or not."),
     "trail-2026": ("sources", ["labels/trail_no_rtk_2026"], "6,170", "Only trees with a crown from the 2026 trail layer, named or not."),
     "closeup": ("sources", ["labels/closeup", "labels/closeup_benchmark"], "5,418", "Only trees with a close-up crown."),
-    "labelbox": ("lb", [], "5,418", "Trees whose close-up crown has a photo link to Labelbox. Every close-up crown has one, so this view holds the same trees as the close-up crowns."),
     "predictions": ("layers", ["island-20250616", "plots"], "260,225", "Only trees with a prediction, which is every tree with an island or a plot outline. On the map, \"Show the predictions of\" narrows this to one run."),
 }
 
 # A view with no box of its own: the box it starts at, where the map links to the page.
 STEPS = {}
 # A view is named after its box, except where the box names a file and not the trees the map then shows.
-VIEW_NAMES = {"plot-census": "Plot census crown maps, drawn on the 16 July 2024 mosaic", "closeup": "Close-up crowns", "labelbox": "Close-up crowns with a Labelbox photo link", "predictions": "Trees with a model prediction"}
+VIEW_NAMES = {"plot-census": "Plot census crown maps, drawn on the 16 July 2024 mosaic", "closeup": "Close-up crowns", "predictions": "Trees with a model prediction"}
 # Map view -> the boxes it passes through, in order, each with its count there. The map shows this under the view and adds the view itself as the last line.
 PATHS = {
     "": (("island-outlines", "220,744 outlines"), ("plot-outlines", "73,876 outlines"), ("crown-table", "27,858 crowns"), ("link", "266,066 trees"), ("map-files", "266,064 trees drawn")),
@@ -201,7 +200,6 @@ PATHS = {
     "trail-2025": (("trail-2025", "10,985 crowns"), ("crown-table", ""), ("link", "")),
     "trail-2026": (("trail-2026", "6,189 crowns"), ("crown-table", ""), ("link", "")),
     "closeup": (("closeup", "5,418 crowns"), ("crown-table", ""), ("link", "")),
-    "labelbox": (("labelbox", "5,418 crowns linked"), ("crown-table", ""), ("link", "")),
     "predictions": (("predictions", "623,588 predictions"), ("names", ""), ("pick", "")),
 }
 
