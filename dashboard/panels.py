@@ -28,8 +28,8 @@ from status_words import (STATUS, filter_options, legend_entries,
 # lens difference into every count split this way, so it is said outright, and
 # said once.
 NAMING_IS = {
-    "zoom": "the earlier file naming, zoom",
-    "tele": "the later file naming, tele",
+    "zoom": "the earlier file naming called zoom",
+    "tele": "the later file naming called tele",
 }
 
 # Where the two namings come from, said once on each page that splits a count by

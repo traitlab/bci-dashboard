@@ -16,23 +16,23 @@ from assets import esc, more, table
 # liana_overgrowth, which the script never gives without a growth-habit table,
 # so the page does not word it: a word with no row behind it is a claim.
 MECHANISM_WORDS = {
-    "species_conflict": "two different species",
-    "synonym_artifact": "one species under two names",
-    "coarser_label": "a label that stops at genus or family",
+    "species_conflict": "are two different species",
+    "synonym_artifact": "are one species under two names",
+    "coarser_label": "have a label that stops at genus or family",
 }
 
 LIMIT_HINT = ("Whether more labels or a better model would move this row. "
               "Judged by hiding half the labels and naming each hidden frame "
-              "from its nearest labelled neighbours, eight times over.")
+              "from its nearest labelled neighbours, eight times over, each time with a different random half hidden.")
 
 
 def limit_cell(limit: str, agreement: str) -> str:
     """One cell of the species table's last column: the verdict in the page's
-    words with how many draws agreed, or blank."""
+    words with how many repeats agreed, or blank."""
     if not limit:
         return ""
     n, of = agreement.split("/")
-    return f'{esc(LIMIT_WORDS[limit])} <span class="tally">{n} of {of} draws</span>'
+    return f'{esc(LIMIT_WORDS[limit])} <span class="tally">{n} of {of} repeats</span>'
 
 
 def limit_note(transductive: dict, limits: dict) -> str:
