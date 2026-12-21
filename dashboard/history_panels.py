@@ -160,7 +160,7 @@ def p_changes(c):
         body += (f'<p class="note">The last {len(runs)} update{"" if len(runs) == 1 else "s"}, '
                  f"newest first.</p>" + _history_table(runs)
                  + '<p class="note">Labels changed since baseline counts frames labelled in both '
-                 'the baseline ground truth and now with a different species. It is cumulative, '
+                 'the baseline labels and now with a different species. It is cumulative, '
                  'not per refresh, and only the count is recorded.</p>')
     fresh = getattr(c, "freshness", None)
     body = (_freshness_note(fresh) if fresh else "") + _model_note(c.generated) + body

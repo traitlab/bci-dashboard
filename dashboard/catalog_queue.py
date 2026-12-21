@@ -127,9 +127,9 @@ def batch_rule(cat) -> str:
     sent = packer().SENT_GROUPS
     head = (("Only predicted trees go to the botanists: " if sent == ("tree",) else
              "Each growth form goes in its own batches: ") + ", then ".join(piles) + ". A photo "
-            f"is liana when lianas hold at least {packer().LIANA_SHARE:.0%} of the score of "
-            "its top 5 Pl@ntNet answers or its first prediction is a liana, a model prediction, not a "
-            "label; every other photo, shrubs and unknowns too, is tree. "
+            f"counts as liana when lianas hold at least {packer().LIANA_SHARE:.0%} of the score of "
+            "its top 5 Pl@ntNet answers, or when its first prediction is a liana. That is a model "
+            "prediction, not a label. Every other photo counts as tree, shrubs and unknowns too. "
             + ("Liana photos stay in the queue file without a batch, except on priority "
                "missions. " if "liana" not in sent else "")) if piles else ""
     prio = cat["priority_batches"]
@@ -140,7 +140,7 @@ def batch_rule(cat) -> str:
                  f"{', '.join(map(str, prio))}). ")
     per = queues.control_size()
     control = (f"{per} random control photos, drawn once from its growth form up front "
-               f"(the last batch carries what is left of that draw), " if per else "")
+               f"(the last batch carries what is left of that draw). It also carries " if per else "")
     return (head + f"Each batch of at most {queues.BATCH_SIZE} carries "
             f"{control}up to {queues.QUEUE2_SHARE} photos from the low-confidence queue, "
-            f"one per confidence band in turn, and fills the rest in queue order.")
+            f"one per confidence band in turn. The rest of the batch is filled in queue order.")

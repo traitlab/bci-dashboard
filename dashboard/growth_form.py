@@ -124,9 +124,9 @@ def headline_note(c) -> str:
             f'predictions are a tree and a liana</b>, one labelled and the other predicted, '
             f'over {a["n"]:,} frames. A botanist who looked at some of these close-ups found two plants '
             f"in the frame, a tree and a liana growing on it, so both names can be right. The "
-            f"rates above count them as errors; leaving them out, top-1 is {_kept(a)}. Where "
+            f"rates above count them as errors; leaving them out, top-1 is {_kept(a)}. On frames where "
             f'{CROP_WORDS}, {g["n_tree_liana"]:,} of {g["n_wrong"]:,} wrong top predictions are '
-            f'a tree and a liana, over {g["n"]:,} frames, and leaving those out, top-1 there is '
+            f'a tree and a liana, over {g["n"]:,} frames. Leaving those out, top-1 on those frames is '
             f'{_kept(g)}. A pair with an unknown growth form on either side is not counted, so '
             f'the tree-and-liana count is a lower bound: {a["n_unknown_form"]:,} wrong top '
             f'predictions have an unknown form on one side or both '

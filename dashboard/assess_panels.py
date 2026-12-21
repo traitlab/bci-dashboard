@@ -152,8 +152,8 @@ def richness_note(status: dict) -> str:
     r, pop = status["richness"], status["population"]
     return (f'<p class="note"><b>Species the labels have reached:</b> {r["observed"]}, '
             f'over the {pop["n_species_level"]:,} of {pop["n_labelled"]:,} labelled '
-            f'frames that name a species. {r["singletons"]} were seen once and '
-            f'{r["doubletons"]} twice. By the Chao1 rule that suggests about '
+            f'frames that name a species. {r["singletons"]} are on one frame only and '
+            f'{r["doubletons"]} on two. An estimate from those two counts (Chao1) suggests about '
             f'{r["unseen_estimate"]} more not yet reached, so the list is about '
             f'{100 * r["completeness"]:.0f}% complete. Every labelled frame counts here, '
             f'cached answer or not.</p>')
