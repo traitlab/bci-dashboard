@@ -95,9 +95,10 @@ NODES = (
              "No Labelbox link comes from a position. A separate file, <code>waypoint_obs.csv</code>, places 531 close-up photos in an island outline by where they were taken, on 526 trees, with photo days from 11 Sep 2024 to 4 Apr 2026. They show in a tree's history as names from photos. They are never counted as a label and never set the name on the map.")),
     ("predictions", 1, 9, 1, "Model prediction files", "5 runs · 623,588 predictions", False,
      "The species each model run predicted for each outline.",
-     (("File", "3 files on island outlines, 2 on plot outlines"),
+     (("File", "3 files on island outlines, 2 on plot outlines"), ("Species a run can name", "77 for the two single June runs, 65 for Release 2 and v1.0-kd"),
       ("Version", "Run dates from the build file: <code>whole_preds.parquet</code>, <code>whole_ft_preds.parquet</code> and <code>whole_ft5T_preds.parquet</code> 24 Nov 2026, <code>r2/island_preds.gpkg</code> 27 Nov 2026, <code>v1/island_preds.gpkg</code> 1 Dec 2026"),
-      ("Key column", "canopyrs_object_id"), ("Rows", "623,588"), ("Imagery", "Same as the outlines they name")), ""),
+      ("Key column", "canopyrs_object_id"), ("Rows", "623,588"), ("Imagery", "Same as the outlines they name")),
+     "<p>A run can only name the species in its own list. A tree of a species outside that list cannot be predicted right by that run. The two single June runs name 77 species. The five runs combined are built on the same base model, and their run notes do not state a count. Release 2 and v1.0-kd name 65.</p>"),
     ("name-lists", 1, 10, 1, "Name lists", "species codes, synonyms, families", False,
      "The lists that turn a written name into a species code.",
      (("File", "<code>bci_species.csv</code>, <code>bci_names.csv</code>, <code>tax_all.csv</code>"), ("Version", "Three files, " + UNKNOWN), ("Key column", "name, six-letter code")), "<p>No map view: these lists hold names, not trees.</p>"),
@@ -156,12 +157,16 @@ NODES = (
      "Trees, outlines, observations and a history of id changes, as parquet files.", (("Rows", "266,066 trees, 322,478 outlines"),), ""),
     ("map-files", 4, 5, 2, "Map files", "266,064 trees drawn: tiles, search index, history per tree, counts", False,
      "What the map reads: vector tiles of 266,064 trees, a search index by tag and tree id, one history file per group of trees, species list and counts.",
-     (("Rows", "266,064 trees drawn"),), '<p>The dashboard shows the tree map to signed-in members.</p>'),
+     (("Rows", "266,064 trees drawn"),), '<p>The dashboard shows the tree map to signed-in members.</p>'
+     "<p>The count at the bottom left of the map is the trees with a dated outline in the months chosen on the date slider. With all months chosen it is 222,797: the 220,742 trees with an island outline, plus 2,055 trees that have a dated plot or trail label and no island crown. That is why it is above the 220,744 island outlines. The 43,267 trees with no date are drawn but not in that count.</p>"
+     "<p>Signed-in members can export the trees in view as CSV or GeoPackage, under \"Export the trees in view\". The data has no licence for reuse yet. Ask the team before reusing it.</p>"
+     "<p>A training set can also be exported from the tree database: one file per split, one row per crown.</p>"),
 
     ("disagree", 3, 7, 1, "Label sources disagree", "314 trees", False,
      "314 trees carry two or more labels that give different names, mostly from two sources. The map draws these trees with a dashed outline.", (("Trees", "314"),), ""),
     ("held", 3, 9, 2, "Held out of the 16 June 2025 view", "351 trees", False,
-     "The 16 June 2025 view leaves out 351 trees, a list fixed on 15 Dec 2026: 281 trees whose labels then disagreed and 70 close-up labels that then named only a genus or family. Of the 314 trees whose labels disagree now, 224 are on that list and 90 are not. They stay on the map in every other view.", (("Trees", "351"),), ""),
+     "The 16 June 2025 view leaves out 351 trees, a list fixed on 15 Dec 2026: 281 trees whose labels then disagreed and 70 close-up labels that then named only a genus or family. Of the 314 trees whose labels disagree now, 224 are on that list and 90 are not. They stay on the map in every other view.", (("Trees", "351"),),
+     "<p>On 15 Dec the 281 split by crown overlap and tag number, not by eye: 235 are two different names on one crown, 33 are a genus on one side and a species of that genus on the other, and 13 look like two trees joined by mistake. The 33 are not real disagreements. The map still counts them as disagreement.</p>"),
 )
 
 # Box key -> (page of the map in that view, name of the view on the map, note beside the link). The map opens in the view named by the hash.
@@ -249,7 +254,7 @@ HTML = r'''<!doctype html>
 h1{margin:0;text-wrap:balance}h2{font-size:19px;line-height:1.3;font-weight:650;margin:44px 0 6px;text-wrap:balance}h3{font-size:16px;line-height:1.3;font-weight:650;margin:0}h4{font-size:14px;margin:16px 0 6px}
 p{margin:0 0 10px;max-width:70ch;text-wrap:pretty}.lede{color:var(--slate);margin:6px 0 0}.build{display:inline-block;max-width:none;color:var(--ink);font-size:14px;margin:8px 0 14px;padding:3px 10px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}
 code{font:13px ui-monospace,Menlo,monospace;background:var(--pale);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
-ul{margin:0 0 10px;padding-left:20px;max-width:74ch}li{margin-bottom:5px}
+ul,ol{margin:0 0 10px;padding-left:20px;max-width:74ch}li{margin-bottom:5px}
 .tag{display:inline-block;font-size:12px;font-weight:650;line-height:1.5;padding:0 7px;border-radius:10px;white-space:nowrap}.join{background:var(--pale);color:var(--green)}.drop{background:var(--drop-soft);color:var(--drop)}.unknown{background:var(--label-soft);color:var(--label)}
 .tbl{overflow-x:auto;margin:8px 0 12px}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;font-weight:650;color:var(--slate)}
@@ -301,6 +306,15 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 <h1>How the tree map is built</h1>
 <p class="lede">Every file that goes in, every rule that drops or joins something, and what comes out. Counts are from one build, named below. A later build can differ.</p>
 <p class="build">__BUILD__</p>
+<section class="stage" id="read"><h2>How to read the map</h2>
+<p>The map has many controls. Go through them in this order.</p>
+<ol>
+<li>Pick a view in <b>View</b>. It sets which trees are on the map.</li>
+<li>Under <b>More filters</b>, choose whose predictions to show in <b>Show the predictions of</b>. The default is the latest prediction on each tree.</li>
+<li>Choose a colour in <b>Colour and filter by</b> (<b>Family</b> or <b>Label vs prediction</b>), or in <b>More ways to colour</b> (<b>Score</b>, <b>Agreement</b>).</li>
+<li>Narrow the months in <b>Filter by image or label date</b>. The date is the day of the image or of the field record, not of a prediction.</li>
+<li>Click a crown. The <b>Tree</b> tab lists everything said about it, newest first.</li>
+</ol></section>
 <div class="work">
 <section aria-label="Diagram, from input files to the map">
 <div id="diagram">__DIAGRAM__

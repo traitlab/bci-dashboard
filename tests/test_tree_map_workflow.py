@@ -117,3 +117,10 @@ def test_the_map_reads_a_view_per_input_and_a_path_per_view(builder, tmp_path):
     assert set(flow["paths"]) == {"", "one-date", "labelled", "disagree", "held"} | {view["id"] for view in flow["views"]}
     for path in flow["paths"].values():
         assert all(boxes[key] == title for key, title, _ in path)
+
+
+def test_the_page_answers_the_meeting_questions(workflow_page):
+    page = workflow_page
+    for text in ("222,797", "2,055 trees", "235 are two different names", "33 are a genus", "Release 2 and v1.0-kd name 65", "cannot be predicted right by that run",
+                 "export the trees in view as CSV or GeoPackage", "no licence for reuse yet", "How to read the map", "Show the predictions of", "Filter by image or label date"):
+        assert text in page, text
