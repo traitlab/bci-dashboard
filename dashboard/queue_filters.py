@@ -15,12 +15,32 @@ import json
 import os
 from collections import Counter
 
+import core as hc
 import queues
-from assets import esc, more, scroll_region
+from assets import esc, more, pctf, scroll_region
 from catalog_queue import batch_rule
 
 SEND_FILE = "send_batches.csv"
 QUEUE_FILE = "send_first_queue.csv"
+
+# Queue name -> (what it is, which frames land in it). The second half is the
+# rule `queues.queue_of_prediction` applies, written from the same constants it
+# reads, in the order it tries them: first match wins. Shown in the order
+# queues.QUEUE_ORDER gives, which is the order the CSV is sorted in.
+QL = {"long_tail": ("Species with few labelled frames, or often wrong",
+                    f"Fewer than {hc.WELL_SAMPLED_MIN_N} labelled frames, or right less "
+                    f"than {pctf(hc.HARD_MAX_TOP1, 0)} of the time"),
+      "low_conf_known": ("A usually-right species, predicted weakly",
+                         f"Right at least {pctf(hc.RELIABLE_MIN_TOP1, 0)} of the time "
+                         f"overall, but confidence under {hc.LOW_CONF:.2f} here"),
+      # Named by its WAIT_CONF threshold: this queue is everything the wait
+      # rule (`can_wait` below) does not catch.
+      "normal": (f"Worth a look, confidence under {hc.WAIT_CONF:.2f}",
+                 "Not in the two queues above, and Pl@ntNet is under "
+                 f"{hc.WAIT_CONF:.2f} confident here"),
+      "can_wait": ("Confident on a well-covered species",
+                   f"Confidence {hc.WAIT_CONF:.2f} or more, and {hc.WELL_SAMPLED_MIN_N} or "
+                   f"more labelled frames already")}
 
 # Same quoting as Python's csv.writer: quote a cell holding a comma, a quote or
 # a line break, double the quotes, end every line with CRLF. Standalone so the
@@ -171,15 +191,16 @@ def next_batch_block(c):
         '</p>'
         f'<p><button type="button" class="primary" id="f-next" data-batch="{first}">'
         f'Download batch {first} as CSV</button></p>'
-        '<p class="note">Then check the batch in Labelbox and run this first. '
+        '<p class="note">Then check the batch in Labelbox and run the check below on the downloaded file first. '
         '<code>--dry-run</code> writes nothing and calls no API; drop it to send. '
         'Annotators find the batch in the Labelbox labelling project as one batch named '
         '"batch&lt;nnnn&gt;_&lt;yyyy-mm&gt;", its round number and the month it is sent.</p>'
         f'<pre class="cmd">{esc(DISPATCH_CMD.format(batch=first))}</pre></div>')
 
 
-def _select(id_, label, values):
-    opts = "".join(f'<option value="{esc(v)}">{esc(v)}</option>' for v in values)
+def _select(id_, label, values, names=None):
+    opts = "".join(f'<option value="{esc(v)}">{esc(names[v][0] if names and v in names else v)}</option>'
+                   for v in values)
     return (f'<label>{label} <select id="{id_}"><option value="">all</option>{opts}</select>'
             '</label>')
 
@@ -199,7 +220,7 @@ def send_filters(c):
         f'<p class="note">Filter <a href="{SEND_FILE}">{SEND_FILE}</a> and download the '
         'matching rows in its columns. Confidence is the top prediction, 0 to 1.</p>'
         '<div class="controls">'
-        + _select("f-queue", "Queue", uniq("queue"))
+        + _select("f-queue", "Queue", uniq("queue"), QL)
         + _select("f-species", "Species", [v for v in uniq("species_group") if v != queues.CONTROL_GROUP])
         + _select("f-mission", "Mission", uniq("mission"))
         + _select("f-site", "Site", uniq("site"))

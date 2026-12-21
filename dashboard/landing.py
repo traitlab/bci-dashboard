@@ -115,8 +115,8 @@ def populations(c) -> str:
                      ("Top-1, per species", True), ("Top-1, per frame", True),
                      (f"Top-{k}, per species", True), (f"Top-{k}, per frame", True),
                      (_h("Frames with the tree in the crop", "Frames whose centre crop shows the labelled tree, the coverage requirement the gated rates use."), True),
-                     (_h("Top-1 there, per species", "Top-prediction accuracy on those frames only, averaged over species."), True),
-                     (_h("Top-1 there, per frame", "Top-prediction accuracy on those frames only, counting each frame once."), True)], rows)))
+                     (_h("Top-1 with the tree in the crop, per species", "Top-prediction accuracy on those frames only, averaged over species."), True),
+                     (_h("Top-1 with the tree in the crop, per frame", "Top-prediction accuracy on those frames only, counting each frame once."), True)], rows)))
 
 
 def status_bar(c) -> str:

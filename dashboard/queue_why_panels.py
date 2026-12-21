@@ -311,12 +311,12 @@ def p_evidence(c):
     wants all three pieces of evidence in one place. Splitting them made the
     page three screens long to say one thing.
     """
-    # The counts were in the summary and have moved down here. "and why the line
-    # sits where it does" already says what the panel is for, so the numbers were
+    # The counts were in the summary and have moved down here. "and why the confidence
+    # line sits where it does" already says what the panel is for, so the numbers were
     # scope rather than the finding, and they made a stable header move on every
     # snapshot. Every other summary on this page keeps its number, because there
     # the number is the reason to open the panel.
-    return panel("Which frames can wait, and why the line sits where it does",
+    return panel("Which frames can wait, and why the confidence line sits where it does",
                  # The rule and what it reaches are stated in full in the box at
                  # the head of the panel, in the same numbers, and a summary line
                  # is read to decide whether to open the panel rather than to

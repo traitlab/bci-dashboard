@@ -21,7 +21,7 @@ from queue_panels import DISPATCH, QL, SEND_PREVIEW, readout_block
 MARGIN_RULE = ("A usually-right species, two names close",
                (f"Right at least {pctf(hc.RELIABLE_MIN_TOP1, 0)} of the time overall, but "
                 f"the first prediction leads the second by less than {hc.LOW_CONF:.2f} here"))
-LEFT_OUT = {"no_answer": "got an answer with no species",
+LEFT_OUT = {"no_answer": "got a Pl@ntNet answer that names no species",
             "no_prediction": "have no cached Pl@ntNet answer",
             "already_sent": "are already in a round ledger",
             "same_crown": "show a crown another queued frame already shows"}
@@ -72,7 +72,7 @@ def batches_table(c):
                     + [f'{sum(r["picked_by"] == "control" for r in brows):,}'])
     return table([("batch", True), ("growth form", False), ("priority missions", True),
                   ("photos", True)]
-                 + [(q.replace("_", " "), True) for q in queues.QUEUE_ORDER]
+                 + [(_rule(q)[0], True) for q in queues.QUEUE_ORDER]
                  + [("random control", True)], rows, source="send_batches.csv")
 
 
@@ -86,7 +86,7 @@ def preview_table(c):
         rows.append([f"{i}", r["batch_id"], f'<code class="key">{esc(r["global_key"])}</code>',
                      f'<span class="sp">{esc(cap(q["predicted_species"]))}</span>',
                      f'{float(q["confidence"]):.3f}', f'{int(q["species_labelled_crowns"]):,}',
-                     esc(r["queue"].replace("_", " ")),
+                     esc(_rule(r["queue"])[0]),
                      "random control" if r["picked_by"] == "control" else "queue order"])
     return (f'<h3 class="sub">First {len(head)} photos in send_batches.csv</h3>'
             + table([("#", True), ("batch", True), ("photo", False),
