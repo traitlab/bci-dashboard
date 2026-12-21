@@ -263,7 +263,7 @@ def _rules_compared(c) -> str:
     a reader can check rather than a number to accept."""
     body = (f'<h3 class="sub">The {len(c.ops)} rules we compared</h3>'
             + table([("how sure the model has to be", False), ("frames that can wait", True),
-                     ("share of the queue", True), ("of those, top prediction wrong", True),
+                     ("share of the frames held back", True), ("of those, top prediction wrong", True),
                      ("rarely-labelled frames it pushed down", True),
                      ("of what is left at the top, share rarely labelled", True)],
                     [[f'<strong>{o["label"]}</strong>' if o is c.best else o["label"],

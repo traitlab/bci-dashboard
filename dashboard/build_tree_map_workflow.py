@@ -69,7 +69,7 @@ def _joins():
     def box(key):
         return f'<a href="#{key}">{escape(TITLES[key])}</a>'
 
-    return assets._table(("First file or layer", "Its column", "Second file or layer", "Its column", "Joined in", "Rule"),
+    return assets._table(("First file or layer", "Column in the first", "Second file or layer", "Column in the second", "Joined in", "Rule"),
                          [(box(a), escape(column_a), box(b), escape(column_b), box(where), rule) for a, column_a, b, column_b, where, rule in assets.JOINS])
 
 
