@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T00:00:00Z",
+  "title": "Design System: Panama canopy",
+  "extensions": {
+    "colorMeta": {
+      "green": {"role": "primary", "displayName": "Canopy green", "tonalRamp": ["oklch(15% 0.032 165)", "oklch(27% 0.049 165)", "oklch(38% 0.065 165)", "oklch(50% 0.065 165)", "oklch(62% 0.065 165)", "oklch(74% 0.065 165)", "oklch(85% 0.049 165)", "oklch(95% 0.032 165)"]},
+      "green-deep": {"role": "primary", "displayName": "Deep canopy green", "tonalRamp": ["oklch(15% 0.027 165)", "oklch(27% 0.040 165)", "oklch(38% 0.054 165)", "oklch(50% 0.054 165)", "oklch(62% 0.054 165)", "oklch(74% 0.054 165)", "oklch(85% 0.040 165)", "oklch(95% 0.027 165)"]},
+      "ink": {"role": "neutral", "displayName": "Ink", "tonalRamp": ["oklch(15% 0.010 163)", "oklch(27% 0.015 163)", "oklch(38% 0.021 163)", "oklch(50% 0.021 163)", "oklch(62% 0.021 163)", "oklch(74% 0.021 163)", "oklch(85% 0.015 163)", "oklch(95% 0.010 163)"]},
+      "slate": {"role": "neutral", "displayName": "Slate", "tonalRamp": ["oklch(15% 0.011 157)", "oklch(27% 0.017 157)", "oklch(38% 0.023 157)", "oklch(50% 0.023 157)", "oklch(62% 0.023 157)", "oklch(74% 0.023 157)", "oklch(85% 0.017 157)", "oklch(95% 0.011 157)"]},
+      "line": {"role": "neutral", "displayName": "Line", "tonalRamp": ["oklch(15% 0.007 142)", "oklch(27% 0.010 142)", "oklch(38% 0.013 142)", "oklch(50% 0.013 142)", "oklch(62% 0.013 142)", "oklch(74% 0.013 142)", "oklch(85% 0.010 142)", "oklch(95% 0.007 142)"]},
+      "control-line": {"role": "neutral", "displayName": "Control line", "tonalRamp": ["oklch(15% 0.015 158)", "oklch(27% 0.022 158)", "oklch(38% 0.029 158)", "oklch(50% 0.029 158)", "oklch(62% 0.029 158)", "oklch(74% 0.029 158)", "oklch(85% 0.022 158)", "oklch(95% 0.015 158)"]},
+      "paper": {"role": "neutral", "displayName": "Paper", "tonalRamp": ["oklch(15% 0.000 90)", "oklch(27% 0.000 90)", "oklch(38% 0.000 90)", "oklch(50% 0.000 90)", "oklch(62% 0.000 90)", "oklch(74% 0.000 90)", "oklch(85% 0.000 90)", "oklch(95% 0.000 90)"]},
+      "pale": {"role": "neutral", "displayName": "Pale", "tonalRamp": ["oklch(15% 0.005 155)", "oklch(27% 0.007 155)", "oklch(38% 0.010 155)", "oklch(50% 0.010 155)", "oklch(62% 0.010 155)", "oklch(74% 0.010 155)", "oklch(85% 0.007 155)", "oklch(95% 0.005 155)"]},
+      "surface": {"role": "neutral", "displayName": "Surface", "tonalRamp": ["oklch(15% 0.003 146)", "oklch(27% 0.004 146)", "oklch(38% 0.005 146)", "oklch(50% 0.005 146)", "oklch(62% 0.005 146)", "oklch(74% 0.005 146)", "oklch(85% 0.004 146)", "oklch(95% 0.003 146)"]},
+      "focus": {"role": "primary", "displayName": "Focus green", "tonalRamp": ["oklch(15% 0.049 159)", "oklch(27% 0.073 159)", "oklch(38% 0.097 159)", "oklch(50% 0.097 159)", "oklch(62% 0.097 159)", "oklch(74% 0.097 159)", "oklch(85% 0.073 159)", "oklch(95% 0.049 159)"]},
+      "status-reliable-bg": {"role": "tertiary", "displayName": "Status reliable bg", "tonalRamp": ["oklch(15% 0.010 148)", "oklch(27% 0.016 148)", "oklch(38% 0.021 148)", "oklch(50% 0.021 148)", "oklch(62% 0.021 148)", "oklch(74% 0.021 148)", "oklch(85% 0.016 148)", "oklch(95% 0.010 148)"]},
+      "status-reliable-ink": {"role": "tertiary", "displayName": "Status reliable ink", "tonalRamp": ["oklch(15% 0.067 144)", "oklch(27% 0.101 144)", "oklch(38% 0.135 144)", "oklch(50% 0.135 144)", "oklch(62% 0.135 144)", "oklch(74% 0.135 144)", "oklch(85% 0.101 144)", "oklch(95% 0.067 144)"]},
+      "status-adequate-bg": {"role": "tertiary", "displayName": "Status adequate bg", "tonalRamp": ["oklch(15% 0.011 239)", "oklch(27% 0.016 239)", "oklch(38% 0.022 239)", "oklch(50% 0.022 239)", "oklch(62% 0.022 239)", "oklch(74% 0.022 239)", "oklch(85% 0.016 239)", "oklch(95% 0.011 239)"]},
+      "status-adequate-ink": {"role": "tertiary", "displayName": "Status adequate ink", "tonalRamp": ["oklch(15% 0.080 256)", "oklch(27% 0.120 256)", "oklch(38% 0.160 256)", "oklch(50% 0.160 256)", "oklch(62% 0.160 256)", "oklch(74% 0.160 256)", "oklch(85% 0.120 256)", "oklch(95% 0.080 256)"]},
+      "status-ranking-bg": {"role": "tertiary", "displayName": "Status ranking bg", "tonalRamp": ["oklch(15% 0.011 304)", "oklch(27% 0.016 304)", "oklch(38% 0.021 304)", "oklch(50% 0.021 304)", "oklch(62% 0.021 304)", "oklch(74% 0.021 304)", "oklch(85% 0.016 304)", "oklch(95% 0.011 304)"]},
+      "status-ranking-ink": {"role": "tertiary", "displayName": "Status ranking ink", "tonalRamp": ["oklch(15% 0.092 293)", "oklch(27% 0.139 293)", "oklch(38% 0.185 293)", "oklch(50% 0.185 293)", "oklch(62% 0.185 293)", "oklch(74% 0.185 293)", "oklch(85% 0.139 293)", "oklch(95% 0.092 293)"]},
+      "status-unmeasured-bg": {"role": "tertiary", "displayName": "Status unmeasured bg", "tonalRamp": ["oklch(15% 0.014 79)", "oklch(27% 0.021 79)", "oklch(38% 0.028 79)", "oklch(50% 0.028 79)", "oklch(62% 0.028 79)", "oklch(74% 0.028 79)", "oklch(85% 0.021 79)", "oklch(95% 0.014 79)"]},
+      "status-unmeasured-ink": {"role": "tertiary", "displayName": "Status unmeasured ink", "tonalRamp": ["oklch(15% 0.090 35)", "oklch(27% 0.135 35)", "oklch(38% 0.180 35)", "oklch(50% 0.180 35)", "oklch(62% 0.180 35)", "oklch(74% 0.180 35)", "oklch(85% 0.135 35)", "oklch(95% 0.090 35)"]},
+      "status-hard-bg": {"role": "tertiary", "displayName": "Status hard bg", "tonalRamp": ["oklch(15% 0.011 7)", "oklch(27% 0.017 7)", "oklch(38% 0.022 7)", "oklch(50% 0.022 7)", "oklch(62% 0.022 7)", "oklch(74% 0.022 7)", "oklch(85% 0.017 7)", "oklch(95% 0.011 7)"]},
+      "status-hard-ink": {"role": "tertiary", "displayName": "Status hard ink", "tonalRamp": ["oklch(15% 0.097 27)", "oklch(27% 0.145 27)", "oklch(38% 0.194 27)", "oklch(50% 0.194 27)", "oklch(62% 0.194 27)", "oklch(74% 0.194 27)", "oklch(85% 0.145 27)", "oklch(95% 0.097 27)"]},
+      "status-unreachable-bg": {"role": "tertiary", "displayName": "Status unreachable bg", "tonalRamp": ["oklch(15% 0.002 236)", "oklch(27% 0.003 236)", "oklch(38% 0.004 236)", "oklch(50% 0.004 236)", "oklch(62% 0.004 236)", "oklch(74% 0.004 236)", "oklch(85% 0.003 236)", "oklch(95% 0.002 236)"]},
+      "status-unreachable-ink": {"role": "tertiary", "displayName": "Status unreachable ink", "tonalRamp": ["oklch(15% 0.015 229)", "oklch(27% 0.023 229)", "oklch(38% 0.030 229)", "oklch(50% 0.030 229)", "oklch(62% 0.030 229)", "oklch(74% 0.030 229)", "oklch(85% 0.023 229)", "oklch(95% 0.015 229)"]},
+      "status-out-of-scope-bg": {"role": "tertiary", "displayName": "Status out of scope bg", "tonalRamp": ["oklch(15% 0.000 90)", "oklch(27% 0.000 90)", "oklch(38% 0.000 90)", "oklch(50% 0.000 90)", "oklch(62% 0.000 90)", "oklch(74% 0.000 90)", "oklch(85% 0.000 90)", "oklch(95% 0.000 90)"]},
+      "status-out-of-scope-ink": {"role": "tertiary", "displayName": "Status out of scope ink", "tonalRamp": ["oklch(15% 0.000 90)", "oklch(27% 0.000 90)", "oklch(38% 0.000 90)", "oklch(50% 0.000 90)", "oklch(62% 0.000 90)", "oklch(74% 0.000 90)", "oklch(85% 0.000 90)", "oklch(95% 0.000 90)"]},
+      "warn-bg": {"role": "tertiary", "displayName": "Warn bg", "tonalRamp": ["oklch(15% 0.015 93)", "oklch(27% 0.023 93)", "oklch(38% 0.031 93)", "oklch(50% 0.031 93)", "oklch(62% 0.031 93)", "oklch(74% 0.031 93)", "oklch(85% 0.023 93)", "oklch(95% 0.015 93)"]},
+      "warn-line": {"role": "tertiary", "displayName": "Warn line", "tonalRamp": ["oklch(15% 0.059 92)", "oklch(27% 0.089 92)", "oklch(38% 0.119 92)", "oklch(50% 0.119 92)", "oklch(62% 0.119 92)", "oklch(74% 0.119 92)", "oklch(85% 0.089 92)", "oklch(95% 0.059 92)"]},
+      "caveat-bg": {"role": "tertiary", "displayName": "Caveat bg", "tonalRamp": ["oklch(15% 0.006 64)", "oklch(27% 0.010 64)", "oklch(38% 0.013 64)", "oklch(50% 0.013 64)", "oklch(62% 0.013 64)", "oklch(74% 0.013 64)", "oklch(85% 0.010 64)", "oklch(95% 0.006 64)"]},
+      "caveat-line": {"role": "tertiary", "displayName": "Caveat line", "tonalRamp": ["oklch(15% 0.026 62)", "oklch(27% 0.039 62)", "oklch(38% 0.052 62)", "oklch(50% 0.052 62)", "oklch(62% 0.052 62)", "oklch(74% 0.052 62)", "oklch(85% 0.039 62)", "oklch(95% 0.026 62)"]},
+      "callout-ink": {"role": "tertiary", "displayName": "Callout ink", "tonalRamp": ["oklch(15% 0.022 38)", "oklch(27% 0.033 38)", "oklch(38% 0.044 38)", "oklch(50% 0.044 38)", "oklch(62% 0.044 38)", "oklch(74% 0.044 38)", "oklch(85% 0.033 38)", "oklch(95% 0.022 38)"]},
+      "rec-line": {"role": "tertiary", "displayName": "Rec line", "tonalRamp": ["oklch(15% 0.041 146)", "oklch(27% 0.062 146)", "oklch(38% 0.083 146)", "oklch(50% 0.083 146)", "oklch(62% 0.083 146)", "oklch(74% 0.083 146)", "oklch(85% 0.062 146)", "oklch(95% 0.041 146)"]},
+      "rec-ink": {"role": "tertiary", "displayName": "Rec ink", "tonalRamp": ["oklch(15% 0.058 144)", "oklch(27% 0.087 144)", "oklch(38% 0.116 144)", "oklch(50% 0.116 144)", "oklch(62% 0.116 144)", "oklch(74% 0.116 144)", "oklch(85% 0.087 144)", "oklch(95% 0.058 144)"]},
+      "workflow-label": {"role": "tertiary", "displayName": "Workflow label", "tonalRamp": ["oklch(15% 0.047 64)", "oklch(27% 0.070 64)", "oklch(38% 0.093 64)", "oklch(50% 0.093 64)", "oklch(62% 0.093 64)", "oklch(74% 0.093 64)", "oklch(85% 0.070 64)", "oklch(95% 0.047 64)"]},
+      "workflow-label-soft": {"role": "tertiary", "displayName": "Workflow label soft", "tonalRamp": ["oklch(15% 0.012 80)", "oklch(27% 0.018 80)", "oklch(38% 0.024 80)", "oklch(50% 0.024 80)", "oklch(62% 0.024 80)", "oklch(74% 0.024 80)", "oklch(85% 0.018 80)", "oklch(95% 0.012 80)"]},
+      "workflow-label-line": {"role": "tertiary", "displayName": "Workflow label line", "tonalRamp": ["oklch(15% 0.048 71)", "oklch(27% 0.073 71)", "oklch(38% 0.097 71)", "oklch(50% 0.097 71)", "oklch(62% 0.097 71)", "oklch(74% 0.097 71)", "oklch(85% 0.073 71)", "oklch(95% 0.048 71)"]},
+      "workflow-drop": {"role": "tertiary", "displayName": "Workflow drop", "tonalRamp": ["oklch(15% 0.070 32)", "oklch(27% 0.105 32)", "oklch(38% 0.140 32)", "oklch(50% 0.140 32)", "oklch(62% 0.140 32)", "oklch(74% 0.140 32)", "oklch(85% 0.105 32)", "oklch(95% 0.070 32)"]},
+      "workflow-drop-soft": {"role": "tertiary", "displayName": "Workflow drop soft", "tonalRamp": ["oklch(15% 0.010 36)", "oklch(27% 0.016 36)", "oklch(38% 0.021 36)", "oklch(50% 0.021 36)", "oklch(62% 0.021 36)", "oklch(74% 0.021 36)", "oklch(85% 0.016 36)", "oklch(95% 0.010 36)"]},
+      "workflow-edge": {"role": "tertiary", "displayName": "Workflow edge", "tonalRamp": ["oklch(15% 0.012 158)", "oklch(27% 0.018 158)", "oklch(38% 0.024 158)", "oklch(50% 0.024 158)", "oklch(62% 0.024 158)", "oklch(74% 0.024 158)", "oklch(85% 0.018 158)", "oklch(95% 0.012 158)"]},
+      "grey-text": {"role": "neutral", "displayName": "Grey text", "tonalRamp": ["oklch(15% 0.000 90)", "oklch(27% 0.000 90)", "oklch(38% 0.000 90)", "oklch(50% 0.000 90)", "oklch(62% 0.000 90)", "oklch(74% 0.000 90)", "oklch(85% 0.000 90)", "oklch(95% 0.000 90)"]},
+      "grey-note": {"role": "neutral", "displayName": "Grey note", "tonalRamp": ["oklch(15% 0.000 90)", "oklch(27% 0.000 90)", "oklch(38% 0.000 90)", "oklch(50% 0.000 90)", "oklch(62% 0.000 90)", "oklch(74% 0.000 90)", "oklch(85% 0.000 90)", "oklch(95% 0.000 90)"]},
+      "grey-quiet": {"role": "neutral", "displayName": "Grey quiet", "tonalRamp": ["oklch(15% 0.000 90)", "oklch(27% 0.000 90)", "oklch(38% 0.000 90)", "oklch(50% 0.000 90)", "oklch(62% 0.000 90)", "oklch(74% 0.000 90)", "oklch(85% 0.000 90)", "oklch(95% 0.000 90)"]},
+      "grey-rule": {"role": "neutral", "displayName": "Grey rule", "tonalRamp": ["oklch(15% 0.000 90)", "oklch(27% 0.000 90)", "oklch(38% 0.000 90)", "oklch(50% 0.000 90)", "oklch(62% 0.000 90)", "oklch(74% 0.000 90)", "oklch(85% 0.000 90)", "oklch(95% 0.000 90)"]}
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The page h1."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Heading of a group of panels."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Running text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Status tags."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Commands and photo keys."
+      }
+    },
+    "shadows": [
+      {
+        "name": "map-overlay",
+        "value": "0 4px 16px rgba(33,62,51,.22)",
+        "purpose": "The review box and map popups."
+      },
+      {
+        "name": "map-notice",
+        "value": "0 2px 10px rgba(33,62,51,.18)",
+        "purpose": "The notice strip on the crown map."
+      },
+      {
+        "name": "map-tooltip",
+        "value": "0 2px 8px rgba(33,62,51,.22)",
+        "purpose": "Hover tips on the crown map."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-fade",
+        "value": "opacity .2s,border-color .2s,background-color .2s",
+        "purpose": "Workflow nodes dimming and lighting while a path is traced."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-tight",
+        "value": "480px"
+      },
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "narrow",
+        "value": "760px"
+      },
+      {
+        "name": "two-column",
+        "value": "900px"
+      },
+      {
+        "name": "wide",
+        "value": "1360px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Navigation tabs",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "The tab bar every page opens with. The current page is marked with aria-current.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Model health</a><a href=\"#\">Labelling queue</a><a href=\"#\">About</a></nav>",
+      "css": ".ds-nav{display:flex;flex-wrap:wrap;gap:0 8px;font-size:14px;border-bottom:1px solid var(--line,#c4cbc3)} .ds-nav a{display:inline-flex;align-items:center;min-height:48px;padding:10px 12px;color:var(--slate,#46544b);text-decoration:none;border-radius:4px 4px 0 0;border-bottom:3px solid transparent;white-space:nowrap} .ds-nav a:hover{background:var(--pale,#eaf1ec);color:var(--green,#245743)} .ds-nav a[aria-current=page]{background:var(--pale,#eaf1ec);border-bottom-color:var(--green,#245743);color:var(--green,#245743);font-weight:650} .ds-nav a:focus-visible{outline:3px solid var(--focus,#287752);outline-offset:-3px}"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one filled action, inside the recommendation box and the filter bar.",
+      "html": "<button class=\"ds-btn-primary\">Download this batch</button>",
+      "css": ".ds-btn-primary{font:inherit;font-weight:600;cursor:pointer;min-height:44px;padding:8px 14px;border:0;border-radius:var(--radius,6px);background:#245743;color:#fff} .ds-btn-primary:hover{background:#1b4333} .ds-btn-primary:focus-visible{outline:3px solid var(--focus,#287752);outline-offset:3px}"
+    },
+    {
+      "name": "Landing card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A whole-card link on the landing page.",
+      "html": "<a class=\"ds-card\" href=\"#\"><b>Labelling queue</b><span>Choose the next batch for expert labelling and inspect why those photos come first.</span><small>3,875 unlabelled photos</small></a>",
+      "css": ".ds-card{display:block;text-decoration:none;color:inherit;background:var(--paper,#fff);border:1px solid var(--line,#c4cbc3);border-radius:var(--radius,6px);padding:22px 24px;min-height:150px} .ds-card:hover{border-color:var(--green,#245743);background:var(--pale,#eaf1ec)} .ds-card:focus-visible{outline:3px solid var(--focus,#287752);outline-offset:3px} .ds-card b{display:block;font-size:20px;font-weight:650;color:var(--green,#245743);margin-bottom:8px} .ds-card span{display:block;font-size:14px;max-width:52ch;color:var(--ink,#14201a)} .ds-card small{display:block;font-size:12px;color:var(--slate,#46544b);margin-top:14px}"
+    },
+    {
+      "name": "Panel",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "A details block that holds one table and its short intro on the report pages.",
+      "html": "<details class=\"ds-panel\" open><summary>Species the model names well</summary><div class=\"ds-pbody\"><p class=\"ds-note\">Sorted by labelled frames. Click a heading to sort.</p></div></details>",
+      "css": ".ds-panel{background:#fff;border:1px solid var(--line,#c4cbc3);border-radius:var(--radius,6px);margin:0 0 14px;padding:4px 20px} .ds-panel>summary{cursor:pointer;font-size:0.95rem;font-weight:600;color:var(--green,#245743);padding:12px 0} .ds-panel>summary:hover{text-decoration:underline} .ds-panel>summary:focus-visible{outline:3px solid var(--focus,#287752);outline-offset:3px} .ds-panel[open]>summary{border-bottom:1px solid #f0f0f0;margin-bottom:4px} .ds-pbody{padding:8px 0 16px} .ds-note{font-size:0.82rem;color:#616161;margin:10px 0 0}"
+    },
+    {
+      "name": "Status tags",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "One filled label per species status on the model-health table.",
+      "html": "<span class=\"ds-tag ds-reliable\">reliable</span> <span class=\"ds-tag ds-adequate\">adequate</span> <span class=\"ds-tag ds-ranking\">ranking</span> <span class=\"ds-tag ds-unmeasured\">unmeasured</span> <span class=\"ds-tag ds-hard\">hard</span> <span class=\"ds-tag ds-unreachable\">unreachable</span> <span class=\"ds-tag ds-out\">out of scope</span>",
+      "css": ".ds-tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:0.82rem;font-weight:700;white-space:nowrap} .ds-reliable{background:#e8f5e9;color:#2e7d32} .ds-adequate{background:#e3f2fd;color:#1565c0} .ds-ranking{background:#ede7f6;color:#5e35b1} .ds-unmeasured{background:#fff3e0;color:#bf360c} .ds-hard{background:#ffebee;color:#c62828} .ds-unreachable{background:#eceff1;color:#455a64} .ds-out{background:#f5f5f5;color:#666}"
+    },
+    {
+      "name": "Warn, caveat and recommendation",
+      "kind": "custom",
+      "refersTo": "warn",
+      "description": "The three bordered callouts: amber caution, tan caveat under the headline metrics, green next action.",
+      "html": "<div class=\"ds-warn\">Read the numbers with care.</div><div class=\"ds-caveat\"><strong>Scope.</strong> Drone photos of tree crowns only.</div><div class=\"ds-rec\">Label the next batch.</div>",
+      "css": ".ds-warn{background:#fff8e1;border:1px solid #ffe082;border-radius:6px;padding:12px 16px;font-size:0.85rem;color:#5d4037;margin:12px 0} .ds-caveat{font-size:0.85rem;color:#5d4037;background:#fbf3ec;border:1px solid #e3c3a8;border-radius:6px;padding:12px 16px;margin:14px 0 0} .ds-caveat strong{color:#3e2723} .ds-rec{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:6px;padding:12px 16px;font-size:0.85rem;color:#1b5e20;margin-top:10px}"
+    },
+    {
+      "name": "Filter input",
+      "kind": "input",
+      "refersTo": "",
+      "description": "The search field above a sortable table.",
+      "html": "<input class=\"ds-input\" type=\"search\" placeholder=\"Filter species\">",
+      "css": ".ds-input{font:inherit;font-size:0.85rem;min-height:44px;padding:6px 10px;border:1px solid #cfd8dc;border-radius:6px;background:#fff;accent-color:var(--green,#245743)} .ds-input:focus-visible{outline:3px solid var(--focus,#287752);outline-offset:3px}"
+    },
+    {
+      "name": "Metric",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "One headline figure with its label, what it measures, and its sample.",
+      "html": "<div class=\"ds-metric\"><div class=\"ds-e\">Per species</div><div class=\"ds-v\">00%</div><div class=\"ds-l\">Top prediction is right</div><div class=\"ds-n\">on labelled frames</div></div>",
+      "css": ".ds-metric{background:#fff;border:1px solid var(--line,#c4cbc3);border-radius:var(--radius,6px);padding:14px 18px 16px} .ds-e{font-size:.82rem;font-weight:700;color:var(--green,#245743);margin-bottom:6px} .ds-v{font-size:2rem;font-weight:700;color:#212121;line-height:1.1} .ds-l{font-size:0.86rem;font-weight:600;color:#37474f;margin-top:6px} .ds-n{font-size:0.82rem;color:#6d6d6d;margin-top:4px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "",
+    "overview": "No creative north star has been chosen by a person, so none is recorded here.\n\nThe site is a set of generated static pages: two dense report pages (model health, labelling queue), a landing page, an about page, a workflow diagram page, and map pages that load after sign-in. The look is plain and paper-like: white panels on a pale grey-green page, one dark green for links, the current tab and primary buttons, and hairline borders in place of shadows. Colour beyond green is spent on meaning: status tags, three kinds of callout, and the taxon colours on the maps.\n\nThe CSS is two layers. A vendored grey and blue base (`_BASE_CSS` in `dashboard/style.py`, kept byte-identical to its source) is extended by `_EXTRA_CSS`, and then the shared shell in `dashboard/site_navigation.py` lays ten custom properties and a green theme over both. The green layer is the current system. The grey and blue layer still shows through in places, listed under Colors.",
+    "keyCharacteristics": [
+      "Light scheme only. There is no dark mode.",
+      "Flat. Report pages carry no shadows.",
+      "One accent, used for links, the current tab, primary buttons and focus.",
+      "Dense tables with small text, wrapped headings and right-aligned tabular numbers.",
+      "Every page starts with the same shell: a green top band and the tab bar, plus a data date line on pages with dated data."
+    ],
+    "rules": [
+      {
+        "name": "The Canopy Gap Rule",
+        "body": "Taxon hues skip 95 to 165 degrees, because those greens vanish against canopy imagery.",
+        "section": "colors"
+      },
+      {
+        "name": "The Stated Contrast Rule",
+        "body": "A contrast ratio written in a CSS comment must be the ratio the two colours have. `tests/test_assets.py` checks each one. Text colours in `style.py` were chosen against the 4.5:1 floor.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do take colour from the shell's custom properties (`--green`, `--ink`, `--slate`, `--line`, `--paper`, `--pale`, `--surface`, `--focus`) in new CSS, and `--radius` for panels, cards, buttons, inputs and callouts.",
+      "Do keep controls at 44px or taller and tabs at 48px.",
+      "Do keep the visible 3px focus outline in `--focus`.",
+      "Do state the contrast ratio in a comment when choosing a text colour, and add it to the checked list in `tests/test_assets.py`.",
+      "Do add overrides after the vendored base. It stays byte-identical to its source.",
+      "Do put the meaning of a status in the legend once, not in each row."
+    ],
+    "donts": [
+      "Don't edit `_BASE_CSS` in `dashboard/style.py`.",
+      "Don't put shadows on report, landing or about pages. Shadows are for map overlays.",
+      "Don't cap a table's height. A height cap hid rows with no cue. Scroll sideways only.",
+      "Don't use taxon hues between 95 and 165 degrees on a map.",
+      "Don't assume a dark scheme. None exists."
+    ]
+  }
+}
