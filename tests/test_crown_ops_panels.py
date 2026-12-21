@@ -36,7 +36,7 @@ def test_panels_are_registered_and_wait_without_their_file(cp):
         assert "crown-queue" in panels and "crown-changes" in panels
     assert "crown-audit" in cp.page.EXTERNAL_PANELS
     for build, title, waits in ((cp.p_crown_queue, "Crowns to label next", "the queue file from bci-crown-ops"),
-                                (cp.p_crown_audit, "named wrong", "the lab to label a randomly drawn batch"),
+                                (cp.p_crown_audit, "predicted wrong", "the lab to label a randomly drawn batch"),
                                 (cp.p_crown_changes, "What labelling changed for crowns", "labelbox_labels.csv")):
         html = build(None)
         assert title in html and waits in html and "<table" not in html and "<td" not in html

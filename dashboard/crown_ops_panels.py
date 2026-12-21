@@ -1,5 +1,5 @@
 """Three panels fed by the sibling tool bci-crown-ops: the crowns to label next
-(``label_queue.csv``), the share of the island's crowns named wrong
+(``label_queue.csv``), the share of the island's crowns predicted wrong
 (``audit_estimate.csv``), and what the lab's labels changed for queue crowns
 (``labelbox_labels.csv``). Without its file a panel keeps its title and says what it is
 waiting for, so a reader can tell "not built yet" from "not on this page". Standard
@@ -77,7 +77,7 @@ def p_crown_queue(c):
                         "the queue file from bci-crown-ops", "crowns-to-label-next")
     n = len(rows)
     headers = [("Rank", True), ("Predicted species", False), ("Runs that disagree", True),
-               ("Chance wrong", True), ("Confidence", True), ("Tree ID", False)]
+               ("Chance wrong", True), ("Confidence", True), ("Crown ID", False)]
     out = []
     for r in sorted(rows, key=lambda r: int(r["rank"]))[:SHOWN]:
         k = round(float(r["disagreement"]) * int(r["n_runs"]))
@@ -94,7 +94,7 @@ def p_crown_queue(c):
             "the prediction most likely wrong first. "
             "Chance wrong is how often already labelled crowns, with the same "
             "number of model runs and the same disagreement between them, had a wrong prediction. "
-            "Confidence is how sure the model is of the name it gave. Tree ID is the first "
+            "Confidence is how sure the model is of the name it gave. Crown ID is the first "
             "8 characters of the crown's ID in the queue file.</p>")
     return panel("Crowns to label next",
                  f"<b>Which crowns to label next.</b> Work down the list from the top.{once}",
@@ -102,11 +102,11 @@ def p_crown_queue(c):
 
 
 def p_crown_audit(c):
-    """The share of the island's crowns named wrong, from a random audit batch."""
+    """The share of the island's crowns predicted wrong, from a random audit batch."""
     rows = _read("audit_estimate.csv")
     if not rows:
-        return _waiting("Share of the island's crowns named wrong", "How often a model prediction is wrong.",
-                        "gives the share of the island's crowns named wrong, with a 95% interval.",
+        return _waiting("Share of the island's crowns predicted wrong", "How often a model prediction is wrong.",
+                        "gives the share of the island's crowns predicted wrong, with a 95% interval.",
                         "the lab to label a randomly drawn batch of crowns",
                         "share-of-the-islands-crowns-named-wrong")
     last = rows[-1]
@@ -132,11 +132,11 @@ def p_crown_audit(c):
             "within three bands of how much the model runs differ. A crown the labeller cannot "
             "name is left out, which assumes such crowns are wrong as often as the others in "
             "their band.</p>")
-    return panel("Share of the island's crowns named wrong",
+    return panel("Share of the island's crowns predicted wrong",
                  f"<b>How often a model prediction is wrong.</b> {lead}",
                  note + table([("How much the model runs differ", False),
-                               ("Crowns on the island", True), ("Drawn for the audit", True),
-                               ("Labelled so far", True), ("Named wrong", True),
+                               ("Crowns on the island", True), ("Picked at random for the audit", True),
+                               ("Labelled so far", True), ("Predicted wrong", True),
                                ("Share wrong, with 95% interval", True)], out),
                  anchor="share-of-the-islands-crowns-named-wrong")
 
@@ -167,8 +167,8 @@ def p_crown_changes(c):
             "with a species. A crown the labellers did not agree on, or gave no species, is left out. "
             + (f"The {k:,} that differ are listed" + (f", the first {SHOWN} shown" if k > SHOWN else "")
                + ", the prediction most likely wrong first. " if k else "No label differs. ")
-            + "Tree ID is the first 8 characters of the crown's ID in the queue file.</p>")
+            + "Crown ID is the first 8 characters of the crown's ID in the queue file.</p>")
     return panel("What labelling changed for crowns", f"<b>What the labels changed.</b> {lead}",
                  note + (table([("Predicted species", False), ("Labelled species", False),
-                                ("Tree ID", False)], out) if out else ""),
+                                ("Crown ID", False)], out) if out else ""),
                  anchor="what-labelling-changed-for-crowns")

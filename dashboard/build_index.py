@@ -25,7 +25,7 @@ from site_navigation import CSS as NAVIGATION_CSS, FAVICON, navigation, recorded
 # first four; the figure is read off the linked page when the index is built.
 PAGES = [
     ("tree-map.html", "Tree map",
-     ("Find a species among the mapped crowns, and see which trees a person named and which only a crown model predicted. "
+     ("Find a species among the mapped crowns, and see which trees have a species name from a person and which only a model's prediction. "
      "Crowns are outlined on the whole-island drone mosaic of 16 June 2025 and on plot mosaics, or drawn by labellers. "
      "Members only, sign in."), ""),
     ("label_queue_dashboard.html", "Labelling queue",
