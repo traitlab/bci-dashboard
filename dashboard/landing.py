@@ -109,12 +109,12 @@ def populations(c) -> str:
     # closed under it.
     return (f'<p class="note"><b>Scored against {ref}.</b></p>'
             + more("Which labels the numbers use, and the change of reference",
-                   f'<p class="note">The cards count only those frames. The other labelled '
+                   f'<p class="note">The numbers at the top of the page count only those frames. The other labelled '
                    f'frames are scored on their own row below.</p>' + crossing
             + table([("Labels", False), ("Frames", True), ("Species", True),
                      ("Top-1, per species", True), ("Top-1, per frame", True),
                      (f"Top-{k}, per species", True), (f"Top-{k}, per frame", True),
-                     (_h("Frames with the tree in the crop", "Frames whose centre crop shows the labelled tree, the coverage requirement the gated rates use."), True),
+                     (_h("Frames with the tree in the crop", "Frames whose centre crop shows the labelled tree. The next two columns score only these frames."), True),
                      (_h("Top-1 with the tree in the crop, per species", "Top-prediction accuracy on those frames only, averaged over species."), True),
                      (_h("Top-1 with the tree in the crop, per frame", "Top-prediction accuracy on those frames only, counting each frame once."), True)], rows)))
 
