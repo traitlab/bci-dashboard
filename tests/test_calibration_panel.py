@@ -123,6 +123,6 @@ def test_the_sweep_prints_the_new_flight_rate_beside_every_row(panels, bins):
     """The frame-by-frame rate leans on near-copies from the same flight, and
     the frames a queue orders are on new flights, so the two sit side by side."""
     out = panels.p_calibration(_ctx(panels, bins))
-    assert "Frames kept, new flight" in out
+    assert "Share of frames kept, new flight (count)" in out
     assert "66.0% (330)" in out and "97.0%" in out
     assert "84.0% (420)" in out and "92.0%" in out

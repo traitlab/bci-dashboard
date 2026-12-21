@@ -250,7 +250,7 @@ def p_growth_form(c):
                 "corrections from a list a botanist can review; it is unknown where WCVP is "
                 "missing or mixed any other way.</p>"
                 + table([("Growth form", False), ("Species", True), ("Frames labelled to a species", True),
-                         ("Top prediction right", True), ("Rate", True)], out, source=NAME)
+                         ("Frames with the top prediction right", True), ("Share right", True)], out, source=NAME)
                 + _split_table(c.growth_split)
                 + (_boxes_table(c.boxes_split) if c.boxes_split["all"]["n_boxed"] else
                    '<p class="note">No frame scored here has boxes in the export, so '

@@ -127,7 +127,7 @@ def reject_table(sweep: dict) -> str:
                    f'{round(10 * (1 - method["alpha"]))} times in 10. This is not '
                    f'Pl@ntNet and its top prediction is not Pl@ntNet&rsquo;s.</p>')
             + table([("At most this many plausible names", True),
-                     ("Frames kept", True), ("Frames kept, new flight", True),
+                     ("Share of frames kept (count)", True), ("Share of frames kept, new flight (count)", True),
                      ("Top prediction right, kept frames", True),
                      ("Top prediction right, new flight", True)], rows,
                     source="reject_sweep.csv")
