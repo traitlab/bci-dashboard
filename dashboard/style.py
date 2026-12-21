@@ -60,9 +60,10 @@ summary:hover{text-decoration:underline}
 
 # --- dashboard-specific additions -----------------------------------------
 _EXTRA_CSS = """\
+:root{--grey-text:#424242;--grey-rule:#e0e0e0;--blue-ink:#1565c0;--ink-strong:#212121;--slate-ink:#37474f;--grey-quiet:#6d6d6d;--grey-note:#616161;--blue-rule:#cfd8dc;--grey-wash:#f5f5f5}
 body{max-width:1120px}
 h1{margin-bottom:2px}
-.intro{font-size:0.95rem;color:#424242;margin:10px 0 22px}
+.intro{font-size:0.95rem;color:var(--grey-text);margin:10px 0 22px}
 /* Sits under the headline grid, not beside it: the region mismatch applies to
    all four numbers at once. */
 .caveat{font-size:0.85rem;color:#5d4037;background:#fbf3ec;border:1px solid #e3c3a8;
@@ -74,32 +75,32 @@ h1{margin-bottom:2px}
    2x2 grid of question x weighting. One column under 640px. */
 .hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:6px}
 .hero .metric{
-  background:#fff;border:1px solid #e0e0e0;border-radius:8px;
+  background:var(--paper);border:1px solid var(--grey-rule);border-radius:8px;
   padding:14px 18px 16px;box-shadow:0 1px 3px rgba(0,0,0,0.04);
 }
 .hero .metric.first{border-color:#90caf9;background:#f3f9ff}
 .hero .metric .e{font-size:0.68rem;font-weight:700;letter-spacing:0.07em;
-  text-transform:uppercase;color:#1565c0;margin-bottom:6px}
-.hero .metric .v{font-size:2rem;font-weight:700;color:#212121;line-height:1.1}
-.hero .metric .l{font-size:0.86rem;font-weight:600;color:#37474f;margin-top:6px}
-/* #6d6d6d, not lighter: this line sits on white and on the tinted first card,
-   clearing 4.5:1 on both (5.17 and 4.88), a step quieter than #616161. */
-.hero .metric .n{font-size:0.82rem;color:#6d6d6d;margin-top:4px}
+  text-transform:uppercase;color:var(--blue-ink);margin-bottom:6px}
+.hero .metric .v{font-size:2rem;font-weight:700;color:var(--ink-strong);line-height:1.1}
+.hero .metric .l{font-size:0.86rem;font-weight:600;color:var(--slate-ink);margin-top:6px}
+/* var(--grey-quiet), not lighter: this line sits on white and on the tinted first card,
+   clearing 4.5:1 on both (5.17 and 4.88), a step quieter than var(--grey-note). */
+.hero .metric .n{font-size:0.82rem;color:var(--grey-quiet);margin-top:4px}
 .hero .metric .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 /* The CSV a card's figure comes off, on the right of the row the flex above
    already reserves. Same blue as the eyebrow, which is the one link colour
    already cleared against white and against the tinted first card. */
-.hero .metric .src{font-size:0.82rem;font-weight:600;color:#1565c0;
+.hero .metric .src{font-size:0.82rem;font-weight:600;color:var(--blue-ink);
   white-space:nowrap;text-align:right}
 /* The landing grid: six cards, three across. */
 .hero.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
 /* One button per status, each filtering the species table. */
 .statusbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;
-  font-size:0.82rem;color:#424242;margin:14px 0 6px}
+  font-size:0.82rem;color:var(--grey-text);margin:14px 0 6px}
 .statusbar button{border:0;cursor:pointer;font-family:inherit}
-.note{font-size:0.82rem;color:#616161;margin-top:10px}
-.note strong{color:#424242}
-.ask{font-size:0.88rem;color:#37474f;margin-bottom:12px}
+.note{font-size:0.82rem;color:var(--grey-note);margin-top:10px}
+.note strong{color:var(--grey-text)}
+.ask{font-size:0.88rem;color:var(--slate-ink);margin-bottom:12px}
 .ask b{color:#1a1a1a}
 .warn{
   background:#fff8e1;border:1px solid #ffe082;border-radius:6px;
@@ -109,11 +110,11 @@ h1{margin-bottom:2px}
   padding:12px 16px;font-size:0.85rem;color:#1b5e20;margin-top:10px}
 .rec h2{font-size:1.15rem;margin:0 0 6px}
 .rec button.primary,.controls button{font:inherit;font-weight:600;cursor:pointer;
-  padding:8px 14px;border:0;border-radius:6px;background:#245743;color:#fff}
+  padding:8px 14px;border:0;border-radius:6px;background:var(--green);color:var(--paper)}
 .rec button.primary:hover,.controls button:hover{background:#1b4333}
 .rec p+p{margin-top:10px}
 details.panel{
-  background:#fff;border:1px solid #e0e0e0;border-radius:8px;
+  background:var(--paper);border:1px solid var(--grey-rule);border-radius:8px;
   margin:0 0 14px;padding:4px 20px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.04);
 }
 details.panel>summary{font-size:0.95rem;color:#0d47a1;padding:12px 0}
@@ -122,10 +123,10 @@ details.panel[open]>summary{border-bottom:1px solid #f0f0f0;margin-bottom:4px}
 .controls{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .controls input,.controls select{
   font:inherit;font-size:0.85rem;padding:6px 10px;
-  border:1px solid #cfd8dc;border-radius:6px;background:#fff;
+  border:1px solid var(--blue-rule);border-radius:6px;background:var(--paper);
 }
 .controls .count{font-size:0.82rem;color:#52665e}
-.controls .showall{font-size:0.85rem;color:#37474f;display:flex;align-items:center;gap:6px;min-height:24px}
+.controls .showall{font-size:0.85rem;color:var(--slate-ink);display:flex;align-items:center;gap:6px;min-height:24px}
 /* The headings wrap, so the table fits the page. Ten columns of headings on one
    line each made the widest thing on the page a row of words, and pushed the
    species name off the left edge of its own scroll box the moment a reader
@@ -135,12 +136,12 @@ details.panel[open]>summary{border-bottom:1px solid #f0f0f0;margin-bottom:4px}
    wrapping onto a line of its own. */
 th.sortable{cursor:pointer;user-select:none}
 th.sortable abbr{display:inline-block}
-th.sortable:focus-visible{outline:2px solid #1565c0;outline-offset:-2px}
+th.sortable:focus-visible{outline:2px solid var(--blue-ink);outline-offset:-2px}
 /* The arrow is the only thing telling the reader these headings sort, so it has
-   to survive the #f5f5f5 header fill (4.75:1). */
-th.sortable:after{content:" \\2195";color:#6d6d6d;font-size:0.82rem}
-th.sortable.asc:after{content:" \\2191";color:#1565c0}
-th.sortable.desc:after{content:" \\2193";color:#1565c0}
+   to survive the var(--grey-wash) header fill (4.75:1). */
+th.sortable:after{content:" \\2195";color:var(--grey-quiet);font-size:0.82rem}
+th.sortable.asc:after{content:" \\2191";color:var(--blue-ink)}
+th.sortable.desc:after{content:" \\2193";color:var(--blue-ink)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .sp{font-style:italic}
 .tag{
@@ -148,7 +149,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   font-size:0.82rem;font-weight:700;white-space:nowrap;
 }
 .tag.reliable{background:#e8f5e9;color:#2e7d32}
-.tag.adequate{background:#e3f2fd;color:#1565c0}
+.tag.adequate{background:#e3f2fd;color:var(--blue-ink)}
 .tag.ranking{background:#ede7f6;color:#5e35b1}
 /* The most common badge, so contrast matters most: #bf360c is 5.11:1 here,
    where #e65100 on this fill was 3.46:1. */
@@ -158,64 +159,64 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tag.out_of_scope{background:#f5f5f5;color:#666}
 /* Sits directly above/below the table it explains, so a status stays legible
    without leaving the table. Text colour matches .todo li. */
-.status-legend{list-style:none;font-size:0.82rem;color:#424242;
+.status-legend{list-style:none;font-size:0.82rem;color:var(--grey-text);
   margin:8px 0 14px;display:flex;flex-direction:column;gap:5px}
 .status-legend li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 /* The vocabulary panel: one definition per row. */
-.terms{list-style:none;font-size:0.86rem;color:#424242}
-.terms li{margin:8px 0;padding-left:12px;border-left:2px solid #e0e0e0}
-.todo{list-style:none;font-size:0.86rem;color:#424242}
+.terms{list-style:none;font-size:0.86rem;color:var(--grey-text)}
+.terms li{margin:8px 0;padding-left:12px;border-left:2px solid var(--grey-rule)}
+.todo{list-style:none;font-size:0.86rem;color:var(--grey-text)}
 .todo li{margin:7px 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-.todo .n{font-weight:700;color:#212121;font-variant-numeric:tabular-nums}
+.todo .n{font-weight:700;color:var(--ink-strong);font-variant-numeric:tabular-nums}
 tr.hidden{display:none}
-.prov{font-size:0.8rem;color:#616161}
+.prov{font-size:0.8rem;color:var(--grey-note)}
 .prov li{margin:5px 0 5px 18px}
 .prov code{
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82rem;
-  background:#f5f5f5;padding:1px 4px;border-radius:3px;
+  background:var(--grey-wash);padding:1px 4px;border-radius:3px;
 }
 section.grp{margin:38px 0 34px}
 section.grp>h2{
-  font-size:1.15rem;font-weight:700;color:#212121;
+  font-size:1.15rem;font-weight:700;color:var(--ink-strong);
   border-bottom:2px solid #d5dde5;padding-bottom:6px;margin-bottom:4px;
 }
 .lede{font-size:0.86rem;color:#546e7a;margin:0 0 14px}
 /* Contrast override, not a restyle: #757575 here is 4.37:1, under the 4.5:1 WCAG
    AA floor, and the vendored rule it overrides stays byte-identical. */
-.subtitle{color:#6d6d6d}
+.subtitle{color:var(--grey-quiet)}
 /* A sub-heading inside a panel body, count table apart from photo table. */
-h3.sub{font-size:0.95rem;font-weight:700;color:#37474f;margin:22px 0 8px}
+h3.sub{font-size:0.95rem;font-weight:700;color:var(--slate-ink);margin:22px 0 8px}
 /* The contact sheet: the head of a queue as pictures. Columns fill the width the
    panel has, so a phone gets three and a desktop gets more, and the image fills
    its cell rather than overflowing it. */
 /* The rule a queue selects on, under its heading. Everywhere else the two
    travel together. */
-.qrule{font-size:0.85rem;color:#616161;margin:-4px 0 8px}
+.qrule{font-size:0.85rem;color:var(--grey-note);margin:-4px 0 8px}
 .sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));
   gap:6px;margin:0 0 14px}
-.sheet img{width:100%;height:auto;display:block;border-radius:3px;border:1px solid #e0e0e0}
+.sheet img{width:100%;height:auto;display:block;border-radius:3px;border:1px solid var(--grey-rule)}
 /* A command meant to be copied whole, so it wraps rather than running off the
    right edge on a phone. */
 pre.cmd{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82rem;
-  color:#37474f;background:#f5f5f5;padding:10px 12px;border-radius:4px;
-  border:1px solid #cfd8dc;white-space:pre-wrap;margin:8px 0}
+  color:var(--slate-ink);background:var(--grey-wash);padding:10px 12px;border-radius:4px;
+  border:1px solid var(--blue-rule);white-space:pre-wrap;margin:8px 0}
 
 /* A photo key is long and only ever copied, never read as prose. */
 code.key{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82rem;
-  color:#37474f;word-break:break-all}
+  color:var(--slate-ink);word-break:break-all}
 
 /* Sideways scroll only: a height cap hid rows below the fold with no cue. */
 .tscroll{overflow-x:auto}
-.tscroll:focus-visible{outline:3px solid #287752;outline-offset:-3px}
+.tscroll:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 /* A recurring label-and-prediction pair is written once and spanned down its own
    frames, so the pair cells align to the first of them and the block that
    starts a new pair carries the rule between pairs. */
 td.pair,th.pair{vertical-align:top}
-tr.pair>td,tr.pair>th{border-top:1px solid #cfd8dc}
+tr.pair>td,tr.pair>th{border-top:1px solid var(--blue-rule)}
 /* The pair cells are row headers for the screen reader, not column headings, so
    they keep a body cell's look. */
 th.pair{background:none;font-weight:inherit;color:inherit;border-bottom:1px solid #eeeeee}
-.tally{font-size:0.82rem;color:#6d6d6d;white-space:nowrap;margin-left:6px}
+.tally{font-size:0.82rem;color:var(--grey-quiet);white-space:nowrap;margin-left:6px}
 small{font-size:0.82rem}
 td a{padding:7px 0}
 /* A definition block for the reader who wants all of them at once. Closed, so
