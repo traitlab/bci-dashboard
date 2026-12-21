@@ -12,33 +12,13 @@ import core as hc
 import queues
 from assets import cap, esc, more, panel, pctf, table, tree_map_link
 from panels import NAMING_IS, NAMING_NOTE
-from queue_filters import DISPATCH_CMD
+from queue_filters import DISPATCH_CMD, QL
 from selection_panels import _fmt_pct as sel_pct
 from status_words import STATUS
 
 # Enough to answer "what do I send next" without a CSV reader. A batch is 100
 # frames, so 25 is one morning\'s work and still short enough to read.
 SEND_PREVIEW = 25
-
-# Queue name -> (what it is, which frames land in it). The second half is the
-# rule `queues.queue_of_prediction` applies, written from the same constants it
-# reads, in the order it tries them: first match wins. Shown in the order
-# queues.QUEUE_ORDER gives, which is the order the CSV is sorted in.
-QL = {"long_tail": ("Species with few labelled frames, or often wrong",
-                    f"Fewer than {hc.WELL_SAMPLED_MIN_N} labelled frames, or right less "
-                    f"than {pctf(hc.HARD_MAX_TOP1, 0)} of the time"),
-      "low_conf_known": ("A usually-right species, predicted weakly",
-                         f"Right at least {pctf(hc.RELIABLE_MIN_TOP1, 0)} of the time "
-                         f"overall, but confidence under {hc.LOW_CONF:.2f} here"),
-      # Named by its WAIT_CONF threshold: this queue is everything the wait
-      # rule (`can_wait` below) does not catch.
-      "normal": (f"Worth a look, confidence under {hc.WAIT_CONF:.2f}",
-                 "Not in the two queues above, and Pl@ntNet is under "
-                 f"{hc.WAIT_CONF:.2f} confident here"),
-      "can_wait": ("Confident on a well-covered species",
-                   f"Confidence {hc.WAIT_CONF:.2f} or more, and {hc.WELL_SAMPLED_MIN_N} or "
-                   f"more labelled frames already")}
-
 
 # Below the un-measured claim either way: a reader who meets the
 # control before the caveat above it would read the control as the whole
@@ -190,14 +170,14 @@ DISPATCH = more(
     f'<p class="note"><a href="send_batches.csv">send_batches.csv</a> is this same queue '
     f'packed into batches of {queues.BATCH_SIZE}, {queues.GROUP_PHRASE[queues.GROUP_BY]}. To send a '
     'batch, after checking its status in Labelbox, download it with the button above '
-    'and run this first on the downloaded file. This example sends batch 1:</p>'
+    'and run the command below on the downloaded file first. This example is for batch 1:</p>'
     f'<pre class="cmd">{DISPATCH_CMD.format(batch=1)}</pre>'
     '<p class="note"><code>--dry-run</code> writes nothing and calls no API: it reports '
     'how many photos it would send and skips any sent in an earlier round. Drop it to send the full batch. '
     '<strong>Adding <code>--test</code> instead creates a live five-photo batch and '
     'updates metadata in Labelbox</strong>; it is not an offline preview.</p>'
-    '<p class="note">One batch there is one Labelbox '
-    'batch, and <code>global_key</code> is the column Labelbox is given.</p>',
+    '<p class="note">Each batch in the file becomes one Labelbox batch. '
+    'The <code>global_key</code> column tells Labelbox which photos go in it.</p>',
     anchor=TEAM_BLOCK_ID)
 
 
@@ -246,8 +226,8 @@ def p_todo(c):
     body.append(f'</ul><p class="note">Each of the {c.n_sp} species sits in exactly one row. '
                 # The sortable species table is on the model-health page.
                 f'The frame counts and accuracy behind each status are in the species '
-                f'table on the model-health page, '
-                f'<a href="model_health_dashboard.html">model_health_dashboard.html</a>. '
+                f'table on the '
+                f'<a href="model_health_dashboard.html">Model health page</a>. '
                 f'Which species sits in which row is a column of '
                 f'<a href="per_species_health.csv">per_species_health.csv</a>.</p>'
                 f'<p class="note"><strong>Additional candidate checks: '
