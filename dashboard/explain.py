@@ -161,7 +161,8 @@ def method_panel(*, tag, n, n_sp, n_cand, checks, out_of_scope=None, out_of_scop
             f'like the labelled ones, which cannot be checked offline.</li>'
             f'<li>Labels: merged from the Labelbox export of '
             f'{esc(hc.gt_export_date_words())}. The merge keeps the newer label, and '
-            f'that batch has had no Labelbox review step yet.</li>'
+            f'that batch has had no Labelbox review step yet. The numbers at the top count only '
+            f'the frames whose name was also checked for the BCI data publication.</li>'
             # Where the snapshot sits and how to rebuild it are a maintainer's
             # questions, not a reader's, and naming a folder on a machine the
             # reader has no access to answers neither. What a reader can use is

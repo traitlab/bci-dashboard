@@ -244,7 +244,7 @@ def scope_breakdown(build_dir: str) -> str:
                         f"since {REFERENCE_SWITCHED_ON}, only frames whose species name was checked for the official BCI data "
                         "publication, and with a Pl@ntNet answer naming at least one species")
             if reasons := [f"{n:,} {text}" for n, text in e["not_scored"] if n]:
-                subs.append(f"{e['labelled'] - e['scored']:,} not scored: " + ", ".join(reasons))
+                subs.append(f"{e['labelled'] - e['scored']:,} not in that score: " + ", ".join(reasons))
         labelled = (f"{_a('scope.csv', format(e['labelled'], ',') + ' labelled')}: a botanist outlined the crowns in the "
                     "frame; the label is the species covering the most crown area")
         unlabelled = (f"{_a('scope.csv', format(e['frames'] - e['labelled'], ',') + ' not yet labelled')}, "
