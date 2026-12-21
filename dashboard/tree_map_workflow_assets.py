@@ -2,7 +2,7 @@
 
 The counts are those of the build named in BUILD. They are written here by hand from that build's log and tables, and only in this file, so a new build means a new read of this file."""
 
-BUILD = "Counts from <b>build final21e</b> · code 23b6a46 plus local changes · written 15 Dec 2026"
+BUILD = "Counts from <b>the build of 17 Dec 2026</b> · code b1bc679 · written 21 Dec 2026"
 
 JOIN, DROP, REFUSE = ('<b class="tag join">join</b>', '<b class="tag drop">drop</b>', '<b class="tag drop">refuse</b>')
 UNKNOWN = '<b class="tag unknown">date not recorded</b>'
@@ -22,8 +22,8 @@ ENTRY = {
     "plot-census": ("SpeciesName and Sp6", DROP + " plots gigante and sherman. A code that is not six characters is left empty."),
     "trail-2025": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 6,551 crowns without a species stay as outlines."),
     "trail-2026": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 3,793 crowns without a species stay as outlines."),
-    "closeup": ("scientificName in the species table", DROP + " polygons without a label. 2,945 are marked as benchmark crowns (they have a train, valid or test split), 2,473 are the rest."),
-    "labelbox": ("Not used for species", "Only adds the photo link, the photo day and the label days, matched on the photo file name. A crown whose photos sit on two Labelbox rows gets no link, and one whose photos are from two days gets no photo day."),
+    "closeup": ("The Labelbox label at the centre of the close-up photo", "No polygon is dropped. The 562 crowns without a species stay as outlines. 2,945 are marked as benchmark crowns (they have a train, valid or test split), 2,473 are the rest."),
+    "labelbox": ("The species of the close-up crowns", "Also adds the photo link, the photo day and the label days, matched on the photo file name. A crown whose photos sit on two Labelbox rows gets no link, and one whose photos are from two days gets no photo day."),
 }
 
 
@@ -61,22 +61,22 @@ NODES = (
      "Crowns from the trail census, the layer without RTK positions.",
      _source("trail-2026", "trail census layer (no RTK)", "Export of the layer <code>no-rtk_polygons-2026</code>, one row per crown. " + NO_EXPORT + ".", "globalid, tag", "6,189, of which 2,396 named", "23 June 2026 on 5,552, none on 637. The team that keeps the layer states that all its outlines were drawn on the island mosaic of 23 June 2026, <code>20260623_bciwhole_rx1rii</code>, so the 637 belong to that day too. The map does not show it on them yet.")
      + (("Label date", "The column <code>census_date</code>, filled on 2,474 of the 6,189 crowns and taken as the day of the field visit. <code>CreationDate</code> and <code>EditDate</code> are not used. ArcGIS sets them: the first is the day a row was added to the layer, 6 Jul 2026 for 5,552 of them, and the second changes with any edit of a row. The layer was exported on 9 Dec 2026."),), ""),
-    ("closeup", 1, 6, 1, "Close-up crowns + species table", "5,418 labelled polygons", True,
+    ("closeup", 1, 6, 1, "Close-up crowns + species table", "5,418 polygons, 4,856 with a species", True,
      "Crowns that have a species from a close-up photo, a drone photo of one crown.",
      _source("closeup", "CanopyRS polygons, a table of object id and species, a list of object id and photo address, and a table of object id and benchmark split",
              "Four files. " + NO_EXPORT + ". The photo list is taken from the file of the plot-mosaic segmentation, <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>, which names one photo per crown.", "canopyrs_object_id", "5,418", "No mosaic: the species was read from a close-up photo. The day of that photo is known for all 5,418 crowns, from its file name: 52 days between 11 Sep 2024 and 14 Jan 2026")
-     + (("Label date", "Shown as a list of days. The species table has no date, so the days come from Labelbox. For each close-up photo, the Labelbox exports of all projects are read. Each day on which a label of that photo was recorded is listed (<code>created_at</code>). Where a row was imported with its labels, <code>original_datetime</code> is listed too. All 5,418 close-up crowns have at least one day and 4,714 have more than one. The first day lies between 3 Feb 2025 and 12 Mar 2026 and is never before the photo day. Each day is shown with the Labelbox project that holds the label, so that two days on one row can be told apart. A day in a newer project can be the day a label was copied into it. 29 Mar 2026 is in the list of 4,613 crowns, always in the same project and as one day for whole flights. That pattern points to a copy. The list is not the full history of labelling and review."),), ""),
+     + (("Label date", "Shown as a list of days. The close-up label has no date of its own in the crown table, so the days come from Labelbox. For each close-up photo, the Labelbox exports of all projects are read. Each day on which a label of that photo was recorded is listed (<code>created_at</code>). Where a row was imported with its labels, <code>original_datetime</code> is listed too. All 5,418 close-up crowns have at least one day and 4,714 have more than one. The first day lies between 3 Feb 2025 and 12 Mar 2026 and is never before the photo day. Each day is shown with the Labelbox project that holds the label, so that two days on one row can be told apart. A day in a newer project can be the day a label was copied into it. 29 Mar 2026 is in the list of 4,613 crowns, always in the same project and as one day for whole flights. That pattern points to a copy. The list is not the full history of labelling and review."),), ""),
     ("labelbox", 1, 7, 1, "Labelbox export", "photo link for all 5,418 close-up crowns", False,
      "The export of the botanist labelling project.",
      _source("labelbox", "a folder of export files, one record per photo on each line",
-             "Export folder named for 9 Dec 2026. That folder is recorded for the two builds before this one. This build does not record which export it read.",
+             "Export folder named for 9 Dec 2026. That folder is recorded for the two builds before this one. The close-up species were read from the export of 17 Dec 2026. The build does not record which export it read.",
              "photo file name", "5,418 linked", "Photo day from the file name"),
      "<h4>What the build reads from the export</h4>"
      + _list("Each line of an export file is one photo. Labelbox calls this a data row.",
              "<code>data_row.id</code>: the id of the row. It is copied to the crown as <code>lb_data_row_id</code>.",
              "<code>data_row.row_data</code>: the address of the photo. Only the file name at its end is used, because the rest of the address differs between the export and the photo list.",
              "<code>projects</code>: one entry per Labelbox project the photo is in, with the project id, its name and its labels. The project id is copied to the crown as <code>lb_project_id</code>.",
-             "No species, label text or outline is read from the export here. The species of a close-up crown comes from the species table.")
+             "The species of a close-up crown is read from the export: the label on the box or mask at the centre of its photo. No outline is read from it.")
      + "<h4>How a photo finds its crown</h4>"
      + _list(JOIN + " The photo file name in the export equals the file name at the end of <code>zoom_url</code> in the close-up photo list. That list gives the <code>canopyrs_object_id</code> of the crown.",
              "Only photos that are in the botanist labelling project are kept. When such a photo is also in another project, the crown gets the project that holds a label, and the botanist project when both or neither do.",
@@ -92,7 +92,7 @@ NODES = (
              "The build before this one had a shorter list, with a photo for 3,103 crowns. It linked 2,293 more by where the photo was taken: a photo inside the outline of the crown, in a file of 10,376 photo positions.",
              "The two ways agree. For all 2,293 crowns the list names the photo that the position gave, and for the 3,103 the link and the photo day are unchanged.",
              "22 crowns had several photos inside their outline and no link. They now have the one photo the list names.",
-             "The file of photo positions is no longer read, and no link on the map comes from a position.")),
+             "No Labelbox link comes from a position. A separate file, <code>waypoint_obs.csv</code>, places 531 close-up photos in an island outline by where they were taken, on 526 trees, with photo days from 11 Sep 2024 to 4 Apr 2026. They show in a tree's history as names from photos. They are never counted as a label and never set the name on the map.")),
     ("predictions", 1, 9, 1, "Model prediction files", "5 runs · 623,588 predictions", False,
      "The species each model run predicted for each outline.",
      (("File", "3 files on island outlines, 2 on plot outlines"),
@@ -116,20 +116,20 @@ NODES = (
              JOIN + " Crowns from different sources join when they overlap by half or more. Overlap is measured against the smaller crown, or against the combined area when one of them is a close-up.",
              REFUSE + " A join that would put two different tag numbers in one tree. 32 pairs were refused.",
              REFUSE + " A join that would put two crowns of the same source in one tree, unless they share a plot tag.")),
-    ("names", 2, 9, 2, "Names per outline", "641,101 observations: prediction (model) or label (person). No-name rows dropped.", False,
+    ("names", 2, 9, 2, "Names per outline", "641,070 observations: prediction (model), label (person) or name from a photo placed by position. No-name rows dropped.", False,
      "Every name given to an outline, one row per name: a prediction from a model or a label from a person.",
-     (("Rows", "641,101"),),
+     (("Rows", "641,070"),),
      _list("Every name is turned into a six-letter code: plot census names first, then the species list, then synonyms. A synonym with an unknown code stops the build.",
            DROP + " \"Unknown\" and \"Sin_Identificar\" count as no name, and rows with no name are left out.")
      + _table(("Name source", "Kind", "Attached to", "Rows"), (
-         ("Plot census", "label", "crown table", "5,265"), ("Close-up photo", "label", "crown table", "5,418"),
+         ("Plot census", "label", "crown table", "5,265"), ("Close-up photo", "label", "crown table", "4,856"), ("Close-up photo placed by position", "name from a photo", "island outlines", "531"),
          ("Trail census 2025", "label", "crown table", "4,434"), ("Trail census 2026", "label", "crown table", "2,396"),
          ("June model, from drone photos (24 Nov)", "prediction", "island outlines", "34,348"),
          ("June model, retrained on the island mosaic (24 Nov)", "prediction", "island outlines", "220,744"),
          ("June model, five retrained runs combined (24 Nov)", "prediction", "island outlines", "220,744"),
          ("Release 2 (27 Nov)", "prediction", "plot outlines", "73,876"), ("v1.0-kd (1 Dec)", "prediction", "plot outlines", "73,876")))),
 
-    ("link", 3, 1, 4, "Link outlines into trees", "1. Same tree in crown table\n2. Same tag, within 30 m\n3. Overlap of half or more between different layers\nRefused when it would put two tags, or two crowns of one label source, in a tree\n3,590 cases set aside for review", False,
+    ("link", 3, 1, 4, "Link outlines into trees", "1. Same tree in crown table\n2. Same tag, within 30 m\n3. Overlap of half or more between different layers\nRefused when it would put two tags, or two crowns of one label source, in a tree\n2,623 cases set aside for review", False,
      "Three layers go in: island outlines, plot outlines and the crown table. A tree is a group of outlines that the rules say are the same crown.", (),
      _list(JOIN + " Outlines already in one tree in the crown table stay together.",
            JOIN + " Outlines with the same tag join, whatever the overlap, if within 30 m of each other.",
@@ -137,7 +137,7 @@ NODES = (
            REFUSE + " Same refusals as in the crown table, plus: a close-up crown only joins a labelled crown at 0.5 or more.",
            "Tree ids are kept from the previous build where a crown still matches, so a link to a tree stays valid. Crowns that drift over 30 m are split. Two trees were merged into another by hand (<code>merges.csv</code>), so the map draws 2 trees fewer than the database holds.",
            "Status is alive for 265,564 trees and \"possibly dead\" for 500 (a later layer covers the spot and does not show the tree). Death is never inferred.",
-           "3,590 cases are set aside for review.",
+           "2,623 cases are set aside for review.",
            "The tree count is a count of outline groups, not of distinct trees. The overlap rule compares the overlap with the combined area of both outlines, so a small outline inside a large one stays below half and becomes its own tree. About 22,000 plot outlines sit on canopy that an island outline already covers. Whether such a pair is one tree or several is not known: 10,448 of them share their island outline with another plot outline.")
      + _table(("Tree is made of", "Trees", "What it means"), (
          ("Island outline only", "177,178", "Model crown, no label"),
@@ -158,18 +158,18 @@ NODES = (
      "What the map reads: vector tiles of 266,064 trees, a search index by tag and tree id, one history file per group of trees, species list and counts.",
      (("Rows", "266,064 trees drawn"),), '<p>The dashboard shows the tree map to signed-in members.</p>'),
 
-    ("disagree", 3, 7, 1, "Label sources disagree", "281 trees", False,
-     "281 trees carry labels from two sources that give different names. By crown overlap and tag numbers, 235 look like real disagreements, 33 are a genus against a species, and 13 are two different trees joined by mistake. Nobody has looked at the crowns to confirm that split. The map draws these trees with a dashed outline.", (("Trees", "281"),), ""),
+    ("disagree", 3, 7, 1, "Label sources disagree", "314 trees", False,
+     "314 trees carry labels from two sources that give different names. The map draws these trees with a dashed outline.", (("Trees", "314"),), ""),
     ("held", 3, 9, 2, "Held out of the 16 June 2025 view", "351 trees", False,
-     "The 16 June 2025 view leaves out 351 trees: the 281 where label sources disagree and 70 close-up labels that name only a genus or family. They stay on the map in every other view.", (("Trees", "351"),), ""),
+     "The 16 June 2025 view leaves out 351 trees, a list fixed on 15 Dec 2026: 281 trees where label sources then disagreed and 70 close-up labels that then named only a genus or family. Of the 314 trees where label sources disagree now, 224 are on that list and 90 are not. They stay on the map in every other view.", (("Trees", "351"),), ""),
 )
 
 # Box key -> (page of the map in that view, name of the view on the map, note beside the link). The map opens in the view named by the hash.
 VIEWS = {
     "map-files": ("tree-map.html", "Every known tree", "266,064 trees. A tree is a group of outlines that the build joined, so canopy that two segmentations outline differently is counted twice. The numbers are under <a href=\"#link\">Link outlines into trees</a>."),
-    "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025", "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each. 322 of these trees are held out. The 2,640 trees that a person named and that have no island outline are not in this view."),
-    "crown-table": ("tree-map.html#view=labelled", "Trees a person named", "15,188 trees. Of the 27,858 crowns in this table, 17,513 carry a species, and they sit on 15,188 trees."),
-    "disagree": ("tree-map.html#view=disagree", "Trees that label sources name differently", "281 trees."),
+    "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025", "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each. 322 of these trees are held out. The 2,639 trees that a person named and that have no island outline are not in this view."),
+    "crown-table": ("tree-map.html#view=labelled", "Trees a person named", "15,190 trees. Of the 27,858 crowns in this table, 16,951 carry a species, and they sit on 15,190 trees."),
+    "disagree": ("tree-map.html#view=disagree", "Trees that label sources name differently", "314 trees."),
     "held": ("tree-map.html#view=held", "Held out of the 16 June 2025 view", "351 trees. 322 of them have an island outline."),
 }
 
@@ -192,9 +192,9 @@ VIEW_NAMES = {"plot-census": "Plot census crown maps, drawn on the 16 July 2024 
 PATHS = {
     "": (("island-outlines", "220,744 outlines"), ("plot-outlines", "73,876 outlines"), ("crown-table", "27,858 crowns"), ("link", "266,066 trees"), ("map-files", "266,064 trees drawn")),
     "one-date": (("island-seg", "220,744 outlines"), ("island-outlines", ""), ("link", "220,742 trees with an island outline"), ("held", "322 of them held out")),
-    "labelled": (("crown-table", "27,858 crowns, 17,513 with a species"), ("link", "")),
+    "labelled": (("crown-table", "27,858 crowns, 16,951 with a species"), ("link", "")),
     "disagree": (("crown-table", "27,858 crowns"), ("names", ""), ("pick", ""), ("disagree", "")),
-    "held": (("disagree", "281 trees"), ("held", "")),
+    "held": (("disagree", "314 trees"), ("held", "")),
     "plot-seg": (("plot-seg", "73,876 outlines"), ("plot-outlines", ""), ("link", "")),
     "plot-census": (("plot-census", "5,266 crowns"), ("crown-table", ""), ("link", "")),
     "trail-2025": (("trail-2025", "10,985 crowns"), ("crown-table", ""), ("link", "")),
@@ -213,7 +213,7 @@ EDGES = (
 
 # Which column joins which file: (box A, column, box B, column, box where they meet, rule). The boxes are those of NODES, and both must flow into the meeting box in EDGES.
 JOINS = (
-    ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, species table", "crown-table", "Same id. " + DROP + " polygons without a species."),
+    ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, species table", "crown-table", "Same id. A polygon without a species stays as an outline."),
     ("closeup", "canopyrs_object_id, polygons", "closeup", "canopyrs_object_id, benchmark split table", "crown-table", "Same id. The 2,945 crowns with a train, valid or test split are marked as benchmark crowns."),
     ("labelbox", "file name at the end of data_row.row_data", "closeup", "file name at the end of zoom_url, photo list", "crown-table", "Same file name, one Labelbox row per photo. All 5,418 crowns get a link."),
     ("trail-2025", "tag", "plot-census", "Plot_tag", "crown-table", "Same tag number, within 30 m."),
@@ -232,7 +232,7 @@ NOT_RECORDED = (
     "Which mosaic each close-up crown polygon was drawn on.",
     "Where the benchmark split table comes from. The benchmark labels and polygons are published as a Hugging Face dataset. The build does not read that dataset. It reads a table of object id and split, so the link between the two is not verified.",
     "Which export of the trail layers, the close-up files and the Labelbox project went into the crown table. The build file names the finished crown table only.",
-    "How the close-up species table was made from the Labelbox labels (which photo wins when a crown has several). That step sits before this pipeline.",
+    "Which photo wins when a close-up crown has several. The species were re-read from the Labelbox labels on 17 Dec, in a step outside the build that the build does not record.",
     "Which Labelbox export date the 27 Nov model trained on, and the code version of both December runs.",
     "What wrote the list of 32 refused tag joins.",
 )
