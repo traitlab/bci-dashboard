@@ -78,7 +78,7 @@ def test_unfiltered_serializer_equals_the_file_byte_for_byte(queue_filters, tabl
 def test_next_batch_block_states_size_download_and_dry_run_first(queue_filters, tables):
     html = queue_filters.next_batch_block(SimpleNamespace(verify_dir=str(tables)))
     assert "Next batch: 2 photos, grouped by species" in html
-    assert "1 species group, 1 of them random control photos" in html
+    assert "1 species group; random control photos: 1" in html
     assert 'data-batch="1"' in html and "Download batch 1 as CSV" in html
     assert "send_batch_1.csv --dry-run</pre>" in html
 

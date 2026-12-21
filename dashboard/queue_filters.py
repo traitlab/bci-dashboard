@@ -160,7 +160,7 @@ def next_batch_block(c):
     rows = [r for r in data["rows"] if r[at["batch_id"]] == first]
     n_control = sum(1 for r in rows if r[at["picked_by"]] == "control")
     n_groups = len({r[at["species_group"]] for r in rows if r[at["picked_by"]] != "control"})
-    control = f", {n_control} of them random control photos" if n_control else ""
+    control = f"; random control photos: {n_control}" if n_control else ""
     # The file's own column, so the page describes the packing that was run.
     mode = rows[0][h.index("group_by")] if "group_by" in h else "species"
     how = "grouped by species" if mode == "species" else "in strict rank order"

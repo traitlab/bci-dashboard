@@ -43,7 +43,8 @@ def pool_table(c):
             f'Labelbox dataset rows in no project, each sent to Pl@ntNet once. '
             f'{c.n_unlab:,} are queued, {batched:,} of them in batches'
             + (f'; {"; ".join(out)}' if out else "") + '. '
-            f'Every share below is out of the {c.n_unlab:,}.</p>')
+            f'Every share below is out of the {c.n_unlab:,}. Photos from priority '
+            f'missions go into a batch whatever their queue.</p>')
     body += table([("queue", False), ("which frames land here", False),
                    ("unlabelled frames", True), ("share of the queue", True)],
                   [[esc(_rule(q)[0]), esc(_rule(q)[1]), f'{c.queue_counts.get(q, 0):,}',
