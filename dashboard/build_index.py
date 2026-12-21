@@ -62,7 +62,7 @@ a.card small{display:block;font-size:12px;color:var(--slate);margin-top:14px}
 
 # The landing page's two-sentence intro, in full.
 AUDIENCE = ('<p>Drone photos of the canopy on Barro Colorado Island (BCI) and other Panama field sites. '
-            'Pl@ntNet predicts a name for each photo. Botanists label the photos in Labelbox.</p>'
+            'Pl@ntNet, a plant-naming service, predicts a name for each photo. Botanists label the photos in Labelbox, a labelling tool.</p>'
             '<p>This site shows the current data: how the labelling is going, how well Pl@ntNet names the trees, '
             'and a tree crown map of Barro Colorado Island. '
             'Annotators work in Labelbox, where model predictions are hidden on purpose so they do not bias identifications. '
@@ -337,7 +337,7 @@ def build(build_dir: str, tables: str = "") -> str:
     head = _head("Panama canopy photos and labelling",
                  "Drone photos of the Panama canopy with Pl@ntNet predictions and the names people gave: find a species on the tree map, choose the next labelling batch, check model health.", "index.html", present, min(filter(None, recorded), default=""))
     main = ('<main id="main-content" tabindex="-1"><h1>Panama canopy</h1>'
-            + '<p class="intro">Drone photos of the Panama canopy: how the labelling is going, how well Pl@ntNet names the trees, '
+            + '<p class="intro">Drone photos of the Panama canopy: how the labelling is going, how well the Pl@ntNet model names the trees, '
               'and a tree crown map of Barro Colorado Island. Botanists label in Labelbox, where the predictions are hidden. '
               '<a href="about.html#audience">About</a></p>'
             + '<div class="tasks">' + "".join(card(*tile) for tile in tiles) + '</div>'
