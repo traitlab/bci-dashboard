@@ -477,7 +477,7 @@ def p_species(c):
         # Every heading a reader can misread carries its own definition as a
         # tooltip, so the common case needs neither the block nor a scroll back.
         [("Species", False),
-         (_hint("Labelled photos", "Photos a person named as this species."), True),
+         (_hint("Labelled frames", "Frames a person named as this species."), True),
          (_hint("Top-1 accuracy (recall)",
                 "Of the frames a botanist labelled this species, the share the "
                 "top prediction got right."), True),
@@ -569,7 +569,7 @@ def p_ceiling(c):
     n, gn = c.n, c.gn
 
     def sp_table(rows):
-        return table([("Species", False), ("Labelled photos", True)],
+        return table([("Species", False), ("Labelled frames", True)],
                      [[f'<span class="sp">{esc(cap(d["species"]))}</span>',
                        f'{d["n_labelled_frames"]:,}'] for d in rows],
                      source="per_species_health.csv")
@@ -751,7 +751,7 @@ def p_coverage(c):
     drop = c.coverage_dropped
     dropped = c.n - lo["n_admitted"]
     body = (
-        table([("The label must cover", False), ("Labelled photos", True),
+        table([("The label must cover", False), ("Labelled frames", True),
                ("Right, per frame", True), ("Right, per species", True),
                ("Species", True)],
               [[_coverage_words(r["min_coverage"]), f'{r["n_admitted"]:,}',
