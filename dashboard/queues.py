@@ -309,7 +309,9 @@ def novelty_provenance(path: str) -> dict:
             except ValueError:
                 rec = {}
         if isinstance(rec, dict):
-            extra = rec.get("extra") if isinstance(rec.get("extra"), dict) else {}
+            extra = rec.get("extra")
+            if not isinstance(extra, dict):
+                extra = {}
             out["written"] = extra.get("written") or (rec.get("timestamp_utc") or "")[:10] or None
             out["anchors"] = _whole(rec.get("n_labeled"))
             out["pool"] = _whole(rec.get("n_pool"))
@@ -511,7 +513,8 @@ def chunk_send_batches(queue_rows: list, batch_size: int = BATCH_SIZE,
                 # A species larger than the room left fills it; the rest opens the
                 # next batch. A row whose group is at its cap stays behind, in rank order.
                 room = min(room_sp, cap - held)
-                take, keep = [], []
+                take: list = []
+                keep: list = []
                 for i in rows:
                     if len(take) < room and (not capped or under_caps(i)):
                         take.append(i)

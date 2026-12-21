@@ -195,7 +195,7 @@ INPUT_VIEWS = {
 }
 
 # A view with no box of its own: the box it starts at, where the map links to the page.
-STEPS = {}
+STEPS: dict[str, str] = {}
 # A view is named after its box, except where the box names a file and not the trees the map then shows.
 VIEW_NAMES = {"plot-census": "Plot census crown maps, drawn on the 16 July 2024 mosaic", "closeup": "Close-up crowns", "predictions": "Trees with a model prediction"}
 # Map view -> the boxes it passes through, in order, each with its count there. The map shows this under the view and adds the view itself as the last line.

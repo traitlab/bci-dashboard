@@ -43,7 +43,7 @@ def rows(sp_recs, forms: dict[str, str]) -> list[dict]:
     """One row per growth form over the frames labelled to a species, the same
     population as ``mission_scope.rows``: frames, those whose top prediction is the
     label, and the species they cover."""
-    n = defaultdict(lambda: [0, 0, set()])
+    n: defaultdict[str, list] = defaultdict(lambda: [0, 0, set()])
     for r in sp_recs:
         c = n[forms.get(r["gt"], UNKNOWN)]
         c[0] += 1

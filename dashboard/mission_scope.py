@@ -43,7 +43,7 @@ def rows(h, origins=None) -> list[dict]:
     has no cached answer is no frame here: the GT file holds those rows (3,781 on
     2026-11-03) and ``n_labelled`` does not (3,777)."""
     origins = inventory_origins() if origins is None else origins
-    counts = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0, "", ""])
+    counts: defaultdict[tuple, list] = defaultdict(lambda: [0, 0, 0, 0, 0, 0, 0, "", ""])
     for stem in h.predictions:
         n = counts[origins.get(GT_KEY_PREFIX + stem, ("", ""))]
         n[0] += 1

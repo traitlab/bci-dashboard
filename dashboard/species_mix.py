@@ -36,7 +36,9 @@ WEIGHTINGS = ("combined", "a", "b")
 
 def by_site(frames) -> dict:
     """site -> species -> [hits, frames] from (species, site, hit) triples."""
-    out = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    out: defaultdict[str, defaultdict[str, list[int]]] = defaultdict(
+        lambda: defaultdict(lambda: [0, 0])
+    )
     for species, site, hit in frames:
         cell = out[site][species]
         cell[0] += bool(hit)
@@ -48,7 +50,7 @@ def by_site(frames) -> dict:
 
 def _pool(cells) -> dict:
     """species -> (hits, frames) summed over an iterable of site cells."""
-    out = defaultdict(lambda: [0, 0])
+    out: defaultdict[str, list[int]] = defaultdict(lambda: [0, 0])
     for species_cells in cells:
         for s, (h, n) in species_cells.items():
             out[s][0] += h
@@ -63,7 +65,7 @@ def _standardized(pooled: dict, species, weights: dict) -> float:
     return sum(weights[s] * pooled[s][0] / pooled[s][1] for s in species) / total
 
 
-def _range(sites: dict, shared, weights: dict, n_draws: int, seed: int):
+def _range(sites: dict, shared, weights: dict, n_draws: int, seed: int) -> tuple:
     """95% range of b minus a, drawing whole sites at random with replacement.
 
     A drawn site brings its frames in both populations. A shared species that
@@ -108,7 +110,7 @@ def compare(a, b, *, n_draws: int = BOOTSTRAP_DRAWS, seed: int = SEED) -> dict:
     pooled = {k: _pool(sites[k].values()) for k in POPS}
     shared = sorted(set(pooled["a"]) & set(pooled["b"]))
     only = {k: sorted(set(pooled[k]) - set(shared)) for k in POPS}
-    out = {
+    out: dict = {
         "n_shared_species": len(shared),
         "excluded": {
             k: {
