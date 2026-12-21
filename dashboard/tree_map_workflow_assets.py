@@ -8,6 +8,11 @@ JOIN, DROP, REFUSE = ('<b class="tag join">join</b>', '<b class="tag drop">drop<
 UNKNOWN = '<b class="tag unknown">date not recorded</b>'
 # The build file names the finished crown table only, so the exports behind it carry no date of their own.
 NO_EXPORT = "File name and export " + UNKNOWN + " in the build"
+# The flights behind the plot-mosaic segmentation, as stated by the person who made its file (22 Dec 2026).
+PLOT_FLIGHTS = ", ".join(f"<code>{m}</code>" for m in (
+    "20240909_bcifairchild_m3e 20240910_knightlangbci_m3e 20241029_bcitbarbour3n_m3e 20241121_bci50haplot_m3e "
+    "20241122_bcifairchildn_m3m 20241124_bcicommtower_m3e 20241125_bci10haplot_m3e 20241125_bci25haplot_m3e "
+    "20241125_bcidraytontower_m3e 20241125_bcizetektower_m3e 20241126_bcitbarbour3o_m3e 20250717_bciarmour_m3e").split())
 
 # (stage, intro). A node names its stage by position in this list, counted from 1.
 STAGES = (
@@ -46,9 +51,9 @@ NODES = (
     ("island-seg", 1, 1, 1, "Island segmentation", "16 Jun 2025 mosaic · 220,744", False,
      "Crown outlines a model drew on the mosaic of the whole island.",
      (("File", "<code>bci_whole_20250616.gpkg</code>"), ("Version", "<code>bci_whole_20250616.gpkg</code>, dated 16 June 2025 in the build file"), ("Key column", "canopyrs_object_id"), ("Rows", "220,744"), ("Imagery", "Whole-island mosaic, 16 June 2025")), ""),
-    ("plot-seg", 1, 2, 1, "Plot-mosaic segmentation", "date not recorded · 73,876", False,
+    ("plot-seg", 1, 2, 1, "Plot-mosaic segmentation", "12 flights, Sep 2024 to Jul 2025 · 73,876", False,
      "Crown outlines a model drew on the plot mosaics.",
-     (("File", "<code>v1/island_preds.gpkg</code>"), ("Version", "<code>v1/island_preds.gpkg</code>, " + UNKNOWN), ("Key column", "canopyrs_object_id"), ("Rows", "73,876"), ("Imagery", "Plot mosaics " + UNKNOWN + ". The outlines were taken from <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>. The stamp in that name, 24 Feb 2026, is not a mosaic day, and the mosaic of each crown is not recorded. That file does name one close-up photo for 6,198 of the 73,876 outlines. 5,418 of these are the close-up crowns. The other 780 are not in the species table, so the map shows no photo for them.")), ""),
+     (("File", "<code>v1/island_preds.gpkg</code>"), ("Version", "<code>v1/island_preds.gpkg</code>, " + UNKNOWN), ("Key column", "canopyrs_object_id"), ("Rows", "73,876"), ("Imagery", "The outlines were taken from <code>BCI_wpt_segmentations_joined_20260224_220319_final.gpkg</code>. The person who made that file states that the model drew them on one image that combines 12 drone flights over the plots, flown from 9 September 2024 to 17 July 2025: " + PLOT_FLIGHTS + ". The stamp in the file name, 24 Feb 2026, is not a flight day, and the flight of each crown is " + UNKNOWN + ". That file does name one close-up photo for 6,198 of the 73,876 outlines. 5,418 of these are the close-up crowns. The other 780 are not in the species table, so the map shows no photo for them.")), ""),
     ("plot-census", 1, 3, 1, "Plot census crown maps", "field checked · 5,266", True,
      "Crowns a model drew on the island mosaic of 16 July 2024. Field crews checked each one in the census plots and redrew the wrong ones.",
      _source("plot-census", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>", "<code>AVUELO_combined_crownmaps_2025.gpkg</code>, " + UNKNOWN + ". The year is in the file name only. Described by the dataset AVUELO: Tropical Forest Crown Maps with Tree Species Names, Panama, version 1 (doi 10.3334/ORNLDAAC/2517).", "Global_id, Plot_tag", "5,266", "Island mosaic of 16 July 2024, 3.93 cm per pixel, for all seven plots on the island, as the dataset states")
