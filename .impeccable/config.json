@@ -56,6 +56,24 @@
         ],
         "createdAt": "2026-12-07T18:43:35.758Z",
         "reason": "agent: site-shell is the tab bar, tabs sit on its bottom rule by design"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/tree-map.html"
+        ],
+        "createdAt": "2026-12-21T22:22:53.401Z",
+        "reason": "Claude: rendered in Chromium at 1280 and 375 px by tests/test_pages_browser.py; padding 8px or more in boxes 36 to 48 px tall, not cramped"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/tree-map-workflow.html"
+        ],
+        "createdAt": "2026-12-21T22:22:53.420Z",
+        "reason": "Claude: rendered in Chromium at 1280 and 375 px by tests/test_pages_browser.py; padding 8px or more in boxes 36 to 48 px tall, not cramped"
       }
     ]
   }
