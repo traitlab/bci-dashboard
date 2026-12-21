@@ -40,7 +40,7 @@ def _summary_table(d: dict) -> str:
     rows = [
         ["Frames labelled to a species", f"{prev['labelled']:,}", f"{cur['labelled']:,}",
          _signed(d["new_labelled"])],
-        ["Frames labelled at all", f"{prev['frames']:,}", f"{cur['frames']:,}",
+        ["Frames labelled at all, with or without a Pl@ntNet answer", f"{prev['frames']:,}", f"{cur['frames']:,}",
          _signed(d["new_frames"])],
         ["Species", f"{prev['species']:,}", f"{cur['species']:,}",
          _signed(cur["species"] - prev["species"])],

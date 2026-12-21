@@ -61,8 +61,8 @@ def limit_note(transductive: dict, limits: dict) -> str:
             f'work from. Blank under {LIMIT_MIN_FRAMES} viewed frames. Over the '
             f'{len(shown)} species with that many: {count["resolved"]} no gap found, '
             f'{count["classifier_limited"]} better model, '
-            f'{count["sampling_limited"]} more labels; the {blank} blank rows have '
-            f'too few labels to judge, and more labels is exactly what they need.</p>')
+            f'{count["sampling_limited"]} more labels; the {blank} blank rows are '
+            f'below that count, and more labels is exactly what they need.</p>')
 
 
 def mechanism_note(disagreement: dict, counts) -> str:
