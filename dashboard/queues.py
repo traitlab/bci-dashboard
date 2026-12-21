@@ -128,8 +128,8 @@ SPECIES_CAP = 20
 GROUP_BYS = ("species", "rank")
 # How each mode reads in a sentence on a page.
 GROUP_PHRASE = {
-    "species": f"each species kept together, at most {SPECIES_CAP} photos of one species per batch",
-    "rank": f"in strict rank order, at most {SPECIES_CAP} photos of one species per batch"}
+    "species": f"each species kept together, at most {SPECIES_CAP} photos of one species per batch while other photos wait",
+    "rank": f"in strict rank order, at most {SPECIES_CAP} photos of one species per batch while other photos wait"}
 
 
 def _group_by_from_env(raw: str | None, default: str = "species") -> str:
