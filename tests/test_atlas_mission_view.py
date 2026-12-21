@@ -95,7 +95,7 @@ const initial={selected,hash:location.hash,view:{...view},visible,rows:$('result
 context('map').arcs=[];context('plot').arcs=[];$('similarMissionMode').value='other';$('similarMissionMode').focus();$('similarMissionMode').onchange();
 assert.equal(selected,initial.selected);assert.equal(location.hash,initial.hash+'&missions=other&atlasPage=3');assert.deepEqual(view,initial.view);assert.equal(visible,initial.visible);assert.equal(browsePage,2);assert.equal($('results').children,initial.rows);assert.equal(document.activeElement,$('similarMissionMode'));
 assert.deepEqual(context('map').arcs,[3,3,3,10,10,14,9]);assert.deepEqual(context('plot').arcs,[3,3,3,10,10,14,9]);
-assert.match($('neighborSupport').textContent,/2 of 2 stored matches.*2 photos with other recorded mission IDs/);
+assert.match($('neighborSupport').textContent,/2 of 2 stored matches.*2 photos with other recorded flights/);
 const otherButton=$('neighbors').children[0].children[0];assert.match(otherButton['aria-label'],/other-one.*0.880.*flight-b$/);otherButton.onclick();$('workspaceEnlarge').onclick();
 assert.equal(photoComparison.mode,'other');assert.equal(photoComparison.query,0);assert.deepEqual(photoComparison.candidates,[[3,.88],[4,.77]]);assert.match($('photoComparisonContext').textContent,/Other flights.*do not prove different trees/);assert.match($('photoComparisonScore').textContent,/0.880/);
 $('nextComparison').onclick();assert.match($('photoComparisonScore').textContent,/0.770/);assert.equal($('nextComparison').disabled,true);$('nextComparison').onclick();assert.equal(photoComparison.rank,1);assert.equal(selected,0);assert.equal(location.hash,initial.hash+'&missions=other&atlasPage=3');
@@ -112,10 +112,10 @@ def test_missing_mission_and_old_payloads_never_fall_back_to_all_missions():
     ]
     run_atlas(points, r"""
 $('similarMissionMode').value='other';$('similarMissionMode').onchange();select(2);
-assert.equal(neighborMode,'other');assert.equal($('neighbors').children.length,0);assert.match($('neighborSupport').textContent,/unavailable.*no recorded mission ID/);assert.equal(openPhotoComparison(0),false);
+assert.equal(neighborMode,'other');assert.equal($('neighbors').children.length,0);assert.match($('neighborSupport').textContent,/unavailable.*no recorded flight/);assert.equal(openPhotoComparison(0),false);
 context('map').arcs=[];context('plot').arcs=[];draw();assert.deepEqual(context('map').arcs,[3,3,14,9]);assert.deepEqual(context('plot').arcs,[3,3,14,9]);
 $('inspectPhoto').onclick();assert.equal($('photoComparison').open,true);assert.equal(photoComparison.mode,'other');assert.equal($('comparisonCandidate').hidden,true);$('closePhotoComparison').onclick();
-select(1);assert.equal(neighborMode,'other');assert.equal($('neighbors').children.length,0);assert.match($('neighborSupport').textContent,/unavailable.*no stored other-mission ranking/);assert.equal(openPhotoComparison(0),false);
+select(1);assert.equal(neighborMode,'other');assert.equal($('neighbors').children.length,0);assert.match($('neighborSupport').textContent,/unavailable.*no stored other-flight ranking/);assert.equal(openPhotoComparison(0),false);
 $('similarMissionMode').value='all';$('similarMissionMode').onchange();assert.equal($('neighbors').children.length,1);assert.match($('neighbors').children[0].children[0]['aria-label'],/query.*This photo’s flight/);
 P[1].mission=null;P[0].mission=null;renderSimilarPhotos();assert.match($('neighbors').children[0].children[0]['aria-label'],/Flight unknown/);assert.doesNotMatch($('neighbors').children[0].children[0]['aria-label'],/This photo’s flight/);
 P[0].label=null;data.provenance.labels.available=false;renderSimilarPhotos();assert.match($('neighbors').children[0].children[0]['aria-label'],/Recorded frame labels unavailable/);data.provenance.labels.available=true;renderSimilarPhotos();assert.match($('neighbors').children[0].children[0]['aria-label'],/No recorded frame label/);
@@ -130,8 +130,8 @@ def test_known_query_with_no_eligible_missions_has_explicit_empty_state():
     ]
     run_atlas(points, r"""
 const hash=location.hash,initialView={...view};$('similarMissionMode').value='other';$('similarMissionMode').onchange();
-assert.equal(selected,0);assert.equal(location.hash,hash+'&missions=other');assert.deepEqual(view,initialView);assert.equal($('neighbors').children.length,0);assert.match($('neighborSupport').textContent,/0 eligible photos with another recorded mission ID/);assert.equal(openPhotoComparison(0),false);
-assert.deepEqual(missionViewSupport(P,0,'other'),{available:true,eligible:0,reason:'0 eligible photos with another recorded mission ID.'});
+assert.equal(selected,0);assert.equal(location.hash,hash+'&missions=other');assert.deepEqual(view,initialView);assert.equal($('neighbors').children.length,0);assert.match($('neighborSupport').textContent,/0 eligible photos with another recorded flight/);assert.equal(openPhotoComparison(0),false);
+assert.deepEqual(missionViewSupport(P,0,'other'),{available:true,eligible:0,reason:'0 eligible photos with another recorded flight.'});
 $('similarMissionMode').value='all';$('similarMissionMode').onchange();assert.equal($('neighbors').children.length,1);assert.equal(selected,0);
 """)
 

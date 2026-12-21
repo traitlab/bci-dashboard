@@ -79,7 +79,7 @@ assert.deepEqual(Array.from($('similarMissionMode').options,option=>[option.text
 def test_unavailable_flight_ranking_is_disabled_with_a_reason():
     run_atlas([photo("query", None, [[1, .9]]), photo("next", "flight-b")], r"""
 assert.equal($('similarMissionMode').options[1].disabled,true);
-assert.match($('similarMissionHelp').textContent,/no recorded mission ID/);
+assert.match($('similarMissionHelp').textContent,/no recorded flight/);
 assert.equal(neighborMode,'other');assert.equal(photoPair.candidates.length,0);
 assert.match($('neighborSupport').textContent,/unavailable/);
 """, initial_hash="#frame=query&missions=other")
@@ -99,5 +99,5 @@ def test_missing_alternative_export_disables_the_option_without_faking_matches()
     run_atlas([photo("query", "flight-a", [[1, .9]]), photo("other", "flight-b")], r"""
 assert.equal($('similarMissionMode').options[1].disabled,true);
 assert.match($('similarMissionMode').options[1].textContent,/unavailable/);
-assert.match($('similarMissionHelp').textContent,/no stored other-mission ranking/);
+assert.match($('similarMissionHelp').textContent,/no stored other-flight ranking/);
 """)
