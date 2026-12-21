@@ -135,11 +135,11 @@ NODES = (
            JOIN + " Outlines with the same tag join, whatever the overlap, if within 30 m of each other.",
            JOIN + " Outlines from different layers join at an overlap (intersection over union) of 0.5 or more, best match first. The order of the layers does not matter.",
            REFUSE + " Same refusals as in the crown table, plus: a close-up crown only joins a labelled crown at 0.5 or more.",
-           "Tree ids are kept from the previous build where a crown still matches, so a link to a tree stays valid. Crowns that drift over 30 m are split. Two trees were merged by hand (<code>merges.csv</code>); these are the 2 trees the map does not draw.",
+           "Tree ids are kept from the previous build where a crown still matches, so a link to a tree stays valid. Crowns that drift over 30 m are split. Two trees were merged into another by hand (<code>merges.csv</code>), so the map draws 2 trees fewer than the database holds.",
            "Status is alive for 265,564 trees and \"possibly dead\" for 500 (a later layer covers the spot and does not show the tree). Death is never inferred.",
            "3,590 cases are set aside for review.",
-           "The tree count is a count of outline groups, not of distinct trees. Rule 3 compares the overlap with the combined area of both outlines, so a small outline inside a large one stays below half and becomes its own tree. About 22,000 plot outlines sit on canopy that an island outline already covers. Whether such a pair is one tree or several is not known: 10,448 of them share their island outline with another plot outline.")
-     + _table(("Tree is made of", "Trees", "Reading"), (
+           "The tree count is a count of outline groups, not of distinct trees. The overlap rule compares the overlap with the combined area of both outlines, so a small outline inside a large one stays below half and becomes its own tree. About 22,000 plot outlines sit on canopy that an island outline already covers. Whether such a pair is one tree or several is not known: 10,448 of them share their island outline with another plot outline.")
+     + _table(("Tree is made of", "Trees", "What it means"), (
          ("Island outline only", "177,178", "Model crown, no label"),
          ("Plot outline only", "37,473", "Second model crown that found no island partner. 19,548 lie at least half inside one island outline, 2,580 are at least half covered by several, 10,893 overlap island outlines by less than half and 4,452 touch none."),
          ("Island + plot outline", "25,633", "Both segmentations agree"), ("Island + labelled crown", "9,171", ""),
@@ -160,14 +160,14 @@ NODES = (
 
     ("disagree", 3, 7, 1, "Label sources disagree", "281 trees", False,
      "281 trees carry labels from two sources that give different names. By crown overlap and tag numbers, 235 look like real disagreements, 33 are a genus against a species, and 13 are two different trees joined by mistake. Nobody has looked at the crowns to confirm that split. The map draws these trees with a dashed outline.", (("Trees", "281"),), ""),
-    ("held", 3, 9, 2, "Held out of the one-date view", "351 trees", False,
-     "The one-date view leaves out 351 trees: the 281 where label sources disagree and 70 close-up labels that name only a genus or family. They stay on the map in every other view.", (("Trees", "351"),), ""),
+    ("held", 3, 9, 2, "Held out of the 16 June 2025 view", "351 trees", False,
+     "The 16 June 2025 view leaves out 351 trees: the 281 where label sources disagree and 70 close-up labels that name only a genus or family. They stay on the map in every other view.", (("Trees", "351"),), ""),
 )
 
 # Box key -> (page of the map in that view, name of the view on the map, note beside the link). The map opens in the view named by the hash.
 VIEWS = {
     "map-files": ("tree-map.html", "Every known tree", "266,064 trees. A tree is a group of outlines that the build joined, so canopy that two segmentations outline differently is counted twice. The numbers are under <a href=\"#link\">Link outlines into trees</a>."),
-    "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025", "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each. 322 of them are held out. The 2,640 trees that a person named and that have no island outline are not in this view."),
+    "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025", "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each. 322 of these trees are held out. The 2,640 trees that a person named and that have no island outline are not in this view."),
     "crown-table": ("tree-map.html#view=labelled", "Trees a person named", "15,188 trees. Of the 27,858 crowns in this table, 17,513 carry a species, and they sit on 15,188 trees."),
     "disagree": ("tree-map.html#view=disagree", "Trees that label sources name differently", "281 trees."),
     "held": ("tree-map.html#view=held", "Held out of the 16 June 2025 view", "351 trees. 322 of them have an island outline."),
