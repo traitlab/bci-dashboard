@@ -227,7 +227,7 @@ def _wait_rule(c) -> str:
             f'on {pctf(best["err"])} of those.</div>'
             # Every share in the comparison table below is out of this count.
             f'<p class="note"><strong>What those {len(c.test_recs):,} frames are:</strong> '
-            f'the labelled frames held back for grading. The '
+            f'the labelled frames held back for grading, called the test frames on the Model health page. The '
             f'rule was chosen on the other frames, and every count below is out of those {len(c.test_recs):,}. '
             # Two hold-outs, described in almost the same words on two pages that
             # link to each other. A reader assumes one is a subset of the other.
@@ -271,7 +271,7 @@ def _rules_compared(c) -> str:
                       pctf(o["rare_rest"])] for o in c.ops]))
     return body + (f'<p class="note">A species with fewer than {RARE_MAX_SUPPORT} labelled '
                    f'frames counts as rarely labelled: {len(c.rare)} of {c.n_sp} species, '
-                   f'{c.n_rare_test} of the {len(c.test_recs):,} held-out frames. The second '
+                   f'{c.n_rare_test} of the {len(c.test_recs):,} frames held back for grading. The second '
                    f'half of the rule leaves every one of them at the top of the queue.</p>')
 
 
