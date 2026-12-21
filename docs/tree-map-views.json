@@ -52,14 +52,6 @@
    "note": "Only trees with a close-up crown."
   },
   {
-   "id": "labelbox",
-   "name": "Close-up crowns with a Labelbox photo link",
-   "step": "labelbox",
-   "key": "lb",
-   "ids": [],
-   "note": "Trees whose close-up crown has a photo link to Labelbox. Every close-up crown has one, so this view holds the same trees as the close-up crowns."
-  },
-  {
    "id": "predictions",
    "name": "Trees with a model prediction",
    "step": "predictions",
@@ -241,23 +233,6 @@
     "closeup",
     "Close-up crowns + species table",
     "5,418 crowns"
-   ],
-   [
-    "crown-table",
-    "Crown table",
-    ""
-   ],
-   [
-    "link",
-    "Link outlines into trees",
-    ""
-   ]
-  ],
-  "labelbox": [
-   [
-    "labelbox",
-    "Labelbox export",
-    "5,418 crowns linked"
    ],
    [
     "crown-table",

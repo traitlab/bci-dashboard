@@ -100,7 +100,7 @@ def test_two_boxes_name_the_trees_held_out_and_five_cards_open_the_map_in_a_view
     for key, (href, name) in links.items():
         card = page.split(f'<article class="ref" id="{key}">' if key in ("disagree", "held", "map-files", "island-seg") else f'<article class="ref people" id="{key}">')[1].split("</article>")[0]
         assert card.count(f'<a href="{href}">Open the map view "{name}"</a>') == 1, key
-    assert page.count("Open the map view") == 12  # five views of a step, and every input but the name lists
+    assert page.count("Open the map view") == 11  # five views of a step, and every input but the name lists and the Labelbox export
     assert "No map view: these lists hold names, not trees." in page
     assert "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each." in page
 
@@ -110,7 +110,7 @@ def test_the_map_reads_a_view_per_input_and_a_path_per_view(builder, tmp_path):
     page, flow = (tmp_path / "page.html").read_text(), json.loads((tmp_path / "tree-map-views.json").read_text())
     boxes = {node[0]: node[4] for node in builder.assets.NODES}
     inputs = {node[0] for node in builder.assets.NODES if node[1] == 1}
-    assert {view["id"] for view in flow["views"]} == (inputs | set(builder.assets.STEPS)) - {"island-seg", "name-lists"}  # the island file is the one-date view
+    assert {view["id"] for view in flow["views"]} == (inputs | set(builder.assets.STEPS)) - {"island-seg", "name-lists", "labelbox"}  # the island file is the one-date view, and the Labelbox export links the same trees as the close-up crowns
     for view in flow["views"]:
         assert view["step"] == builder.assets.STEPS.get(view["id"], view["id"]) and view["name"] == builder.assets.VIEW_NAMES.get(view["id"], boxes.get(view["id"])) and view["key"] in ("layers", "sources", "lb", "lba")
         assert (f'<a href="tree-map.html#view={view["id"]}">Open the map view "{view["name"]}"</a>' in page)  # a view without a box is linked from the card of the box it starts at
