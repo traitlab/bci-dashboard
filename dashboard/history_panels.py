@@ -11,7 +11,7 @@ import confused_pairs
 import core as hc
 import reference
 from assets import esc, panel, pctf, table
-from snapshot_delta import STALE_DAYS, model_age_words
+from snapshot_delta import STALE_DAYS, model_age_words, rate
 
 # A long list of moved species is a table nobody reads past the top.
 MOVED_SHOWN = 15
@@ -62,6 +62,36 @@ def _moved_table(d: dict) -> str:
             if len(moved) > MOVED_SHOWN else "")
     return (table([("Species", False), ("Labelled frames before", True),
                    ("Labelled frames now", True), ("Change", True)], rows) + more)
+
+
+def _right(n: int, k: int) -> str:
+    return "-" if not n else f"{pctf(k / n)} ({k:,} of {n:,})"
+
+
+def _rates_table(d: dict) -> str:
+    """Per species in both updates, first guesses right before and now."""
+    rows = d["rate_changes"]
+    if rows is None:
+        return ('<p class="note">Per species, how often the top prediction is right is shown once '
+                "two updates have recorded it, and only between exports scored against the same labels.</p>")
+    if not rows:
+        return (f'<p class="note">Between the exports of {esc(d["prev"]["export"])} and '
+                f'{esc(d["cur"]["export"])}, no species in both has a different number of '
+                f"labelled frames or right first guesses.</p>")
+
+    def change(n0, k0, n1, k1):
+        a, b = rate(n0, k0), rate(n1, k1)
+        return "-" if a is None or b is None else f"{100 * (b - a):+.1f} points"
+    cells = [[f"<i>{esc(sp)}</i>", f"{n0:,}", f"{n1:,}", _right(n0, k0), _right(n1, k1),
+              change(n0, k0, n1, k1)] for sp, n0, k0, n1, k1 in rows[:MOVED_SHOWN]]
+    more = (f'<p class="note">And {len(rows) - MOVED_SHOWN} more species changed.</p>'
+            if len(rows) > MOVED_SHOWN else "")
+    return ('<p class="note">Top prediction right per species, over the frames labelled to it, '
+            "for species in both updates whose labelled frames or right first guesses changed. "
+            "A species with no labelled frames has no rate.</p>"
+            + table([("Species", False), ("Labelled frames before", True), ("Labelled frames now", True),
+                     ("Top prediction right before", True), ("Top prediction right now", True),
+                     ("Change", True)], cells) + more)
 
 
 def _history_table(runs: list[dict]) -> str:
@@ -155,7 +185,7 @@ def p_changes(c):
                    + ", ".join(f"<i>{esc(sp)}</i>" for sp in d["lost_species"]) + "."
                    if d["lost_species"] else "")
                 + "</p>"
-                + _moved_table(d))
+                + _moved_table(d) + _rates_table(d))
     if runs:
         body += (f'<p class="note">The last {len(runs)} update{"" if len(runs) == 1 else "s"}, '
                  f"newest first.</p>" + _history_table(runs)

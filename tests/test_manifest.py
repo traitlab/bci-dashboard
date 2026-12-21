@@ -16,9 +16,10 @@ def manifest():
         yield manifest
 
 
-def tables(root, counts, *, correct=70, n=100):
+def tables(root, counts, *, correct=70, n=100, right=None):
     root.mkdir()
-    lines = ["species,n_labelled_frames"] + [f"{sp},{k}" for sp, k in counts.items()]
+    head = "species,n_labelled_frames" + (",n_correct_top1" if right else "")
+    lines = [head] + [f"{sp},{k}" + (f",{right[sp]}" if right else "") for sp, k in counts.items()]
     (root / "per_species_health.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (root / "held_out.csv").write_text(
         "population,n_frames,n_correct_top1,top1_accuracy\n"
@@ -35,6 +36,15 @@ def test_an_entry_carries_the_counts_the_change_log_needs(manifest, tmp_path):
     assert e["model_version"] and e["reference"] == "labelbox"
     # Tables older than confused_pairs.csv give a line that says so.
     assert e["confused_pairs"] is None
+
+
+def test_an_entry_keeps_right_first_guesses_per_species_when_the_table_has_them(manifest, tmp_path):
+    e = manifest.entry(tables(tmp_path / "t", {"a": 12, "b": 3}, right={"a": 9, "b": 0}),
+                       run_date="2026-10-20", export="2026-10-19", frames=20)
+    assert e["species_correct"] == {"a": 9, "b": 0}
+    old = manifest.entry(tables(tmp_path / "u", {"a": 12}), run_date="2026-10-20",
+                         export="2026-10-19", frames=12)
+    assert old["species_correct"] is None
 
 
 def test_an_entry_keeps_the_pair_counts_and_an_old_line_still_reads(manifest, tmp_path):

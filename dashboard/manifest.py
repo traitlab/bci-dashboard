@@ -2,7 +2,7 @@
 
 Snapshots are dated folders that CI throws away, so nothing compared one update
 with the next. This keeps the few numbers a change log needs: how many frames
-were labelled, which species, how many frames each, the test top-1 with its
+were labelled, which species, how many frames each, how many first guesses were right, the test top-1 with its
 frame count, the model version, and the most mixed-up species pairs.
 ``refresh_snapshot.py build`` appends a line; ``snapshot_delta.py`` reads the
 last two.
@@ -53,6 +53,10 @@ def entry(tables_dir: str, *, run_date: str, export: str, frames: int,
     if col is None:
         raise ValueError(f"per_species_health.csv has none of {FRAME_COLUMNS}")
     counts = {r["species"]: int(r[col]) for r in rows}
+    # Right first guesses per species, over the same labelled frames. None when
+    # the table predates the column.
+    correct = ({r["species"]: int(r["n_correct_top1"]) for r in rows}
+               if "n_correct_top1" in rows[0] else None)
     test = next((r for r in hc.read_csv_rows(os.path.join(tables_dir, "held_out.csv"))
                  if r["population"] == "test"), None)
     if test is None:
@@ -69,6 +73,8 @@ def entry(tables_dir: str, *, run_date: str, export: str, frames: int,
         "model_version": hc.PLANTNET_MODEL_VERSION,
         "reference": reference.read(tables_dir),
         "species_counts": dict(sorted(counts.items())),
+        # Not in REQUIRED: lines written before this lack it and the panel says so.
+        "species_correct": correct,
         # Not in REQUIRED: older lines lack it and the panel shows a dash.
         "relabels_vs_baseline": relabels_vs_baseline,
         # Not in REQUIRED: lines written before the table existed lack it.

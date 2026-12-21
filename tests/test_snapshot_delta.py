@@ -26,11 +26,11 @@ def mods():
 
 
 def line(export, counts, *, top1=0.7, n=100, version="2026-03-20 (7.5)", reference="labelbox",
-         frames=None):
-    return {"run_date": export, "export": export, "frames": frames or sum(counts.values()),
+         frames=None, correct=None):
+    return {**({"species_correct": correct} if correct is not None else {}), **{"run_date": export, "export": export, "frames": frames or sum(counts.values()),
             "labelled": sum(counts.values()), "species": len(counts), "test_n": n,
             "test_correct": None if top1 is None else round(top1 * n), "test_top1": top1,
-            "model_version": version, "reference": reference, "species_counts": counts}
+            "model_version": version, "reference": reference, "species_counts": counts}}
 
 
 A = line("2026-10-01", {"hura": 20, "ceiba": 5, "old": 2}, top1=0.70)
@@ -85,6 +85,57 @@ def test_the_panel_carries_each_rate_with_its_frame_count(mods):
     assert "No longer labelled: <i>old</i>." in html
     assert html.index("<i>hura</i></td>") < html.index("<i>swartzia</i></td>")
     assert "—" not in html
+
+
+def rate_rows(html):
+    """The per-species table's rows as lists of cell text."""
+    part = html[html.index("Top prediction right per species"):]
+    part = part[:part.index("</table>")]
+    return [re.findall(r"<td[^>]*>(.*?)</td>", r) for r in part.split("</tr>") if "<td" in r]
+
+
+def test_the_rates_table_lists_changed_species_biggest_first_with_support(mods):
+    a = line("2026-10-01", {"hura": 10, "ceiba": 5, "same": 4}, correct={"hura": 5, "ceiba": 4, "same": 2})
+    b = line("2026-10-08", {"hura": 20, "ceiba": 5, "same": 4}, correct={"hura": 18, "ceiba": 1, "same": 2})
+    assert [r[0] for r in rate_rows(render(mods, [a, b]))] == ["<i>ceiba</i>", "<i>hura</i>"]
+    hura = rate_rows(render(mods, [a, b]))[1]
+    assert hura[1:] == ["10", "20", "50.0% (5 of 10)", "90.0% (18 of 20)", "+40.0 points"]
+
+
+def test_a_count_change_with_the_same_rate_still_shows_with_no_change(mods):
+    a = line("2026-10-01", {"hura": 10}, correct={"hura": 5})
+    b = line("2026-10-08", {"hura": 20}, correct={"hura": 10})
+    assert rate_rows(render(mods, [a, b]))[0][1:] == ["10", "20", "50.0% (5 of 10)", "50.0% (10 of 20)", "+0.0 points"]
+
+
+def test_a_species_with_no_frames_has_no_rate_and_no_division(mods):
+    a = line("2026-10-01", {"hura": 0, "ceiba": 2}, correct={"hura": 0, "ceiba": 1})
+    b = line("2026-10-08", {"hura": 3, "ceiba": 2}, correct={"hura": 3, "ceiba": 1})
+    assert rate_rows(render(mods, [a, b]))[0][1:] == ["0", "3", "-", "100.0% (3 of 3)", "-"]
+
+
+def test_species_in_only_one_update_are_left_out_of_the_rates_table(mods):
+    a = line("2026-10-01", {"hura": 4, "old": 2}, correct={"hura": 2, "old": 1})
+    b = line("2026-10-08", {"hura": 4, "new": 3}, correct={"hura": 2, "new": 3})
+    assert mods.delta.diff(a, b)["rate_changes"] == []
+    html = render(mods, [a, b])
+    assert "Between the exports of 2026-10-01 and 2026-10-08, no species in both has" in html
+
+
+def test_one_species_alone_and_an_empty_earlier_update(mods):
+    a = line("2026-10-01", {"hura": 4}, correct={"hura": 1})
+    b = line("2026-10-08", {"hura": 5}, correct={"hura": 3})
+    assert mods.delta.diff(a, b)["rate_changes"] == [("hura", 4, 1, 5, 3)]
+    empty = line("2026-10-01", {}, correct={})
+    assert mods.delta.diff(empty, b)["rate_changes"] == []
+
+
+def test_without_recorded_right_guesses_or_across_a_reference_break_there_is_no_table(mods):
+    a = line("2026-10-01", {"hura": 4}, correct={"hura": 1})
+    b = line("2026-10-08", {"hura": 5}, correct={"hura": 3})
+    assert mods.delta.diff(line("2026-10-01", {"hura": 4}), b)["rate_changes"] is None
+    assert mods.delta.diff(a, {**b, "reference": "publication_reviewed"})["rate_changes"] is None
+    assert "once two updates have recorded it" in render(mods, [A, B])
 
 
 def labels_changed_cells(html):
