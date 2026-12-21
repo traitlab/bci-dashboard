@@ -199,3 +199,15 @@ def test_the_cache_holds_the_number_of_labels_core_says_it_covers(core):
     assert int(said.group(1).replace(",", "")) == len(cache), (
         f"core.py says the cache covers ~{said.group(1)} labels, it holds "
         f"{len(cache)}.")
+
+
+def test_a_checkout_without_the_name_cache_still_builds_its_flags(core, monkeypatch):
+    # The cache default is None when the file is absent; the help must say so, not fail.
+    import argparse
+    import re
+
+    monkeypatch.setitem(core.INPUT_FLAGS, "--wcvp-cache", (None, core.INPUT_FLAGS["--wcvp-cache"][1]))
+    p = argparse.ArgumentParser()
+    core.add_input_flags(p, "--wcvp-cache")
+    assert p.parse_args([]).wcvp_cache is None
+    assert "(default: none)" in re.sub(r"\s+", " ", p.format_help())
