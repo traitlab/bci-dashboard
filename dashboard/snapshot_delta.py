@@ -79,6 +79,31 @@ def model_age_words(version: str, built: str) -> str | None:
     return f"{months} month{'' if months == 1 else 's'} old"
 
 
+def rate(n: int, k: int):
+    """Right first guesses over labelled frames, None with no frames."""
+    return k / n if n else None
+
+
+def rate_changes(prev: dict, cur: dict):
+    """Per species in both lines, whose labelled frames or right first guesses
+    moved: ``(species, n_before, k_before, n_now, k_now)``, biggest change in
+    the rate first, a species with no rate on either side last. None when either
+    line did not record right first guesses, or the lines were scored against
+    other reference labels (the change would be the labels', not the model's)."""
+    kb, ka = prev.get("species_correct"), cur.get("species_correct")
+    if kb is None or ka is None or prev.get("reference") != cur.get("reference"):
+        return None
+    nb, na = prev["species_counts"], cur["species_counts"]
+    rows = [(sp, nb[sp], kb[sp], na[sp], ka[sp]) for sp in sorted(set(nb) & set(na) & set(kb) & set(ka))
+            if (nb[sp], kb[sp]) != (na[sp], ka[sp])]
+
+    def change(r):
+        a, b = rate(r[1], r[2]), rate(r[3], r[4])
+        return None if a is None or b is None else b - a
+    rows.sort(key=lambda r: (change(r) is None, -abs(change(r) or 0), r[0]))
+    return rows
+
+
 def diff(prev: dict, cur: dict) -> dict:
     """What changed from manifest line ``prev`` to the later line ``cur``."""
     before, after = prev["species_counts"], cur["species_counts"]
@@ -98,6 +123,7 @@ def diff(prev: dict, cur: dict) -> dict:
         "new_species": [(sp, after[sp]) for sp in sorted(set(after) - set(before))],
         "lost_species": sorted(set(before) - set(after)),
         "moved": moved,
+        "rate_changes": rate_changes(prev, cur),
         "top1_delta": top1,
         "crossed": crossed,
         "version_changed": ((prev["model_version"], cur["model_version"])
