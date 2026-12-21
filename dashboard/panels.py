@@ -376,7 +376,7 @@ def threshold_control(c):
 def _starts_hidden(d, status):
     """A row starts hidden when its rate is too thin to read.
 
-    "Never returned on any BCI photo" is exempt: it is the page's most actionable
+    "Never returned on any BCI frame" is exempt: it is the page's most actionable
     status, it does not depend on the rate being readable, and hiding it would
     leave the legend describing a status no visible row carries.
     """
@@ -597,7 +597,7 @@ def p_ceiling(c):
             f'the model has never heard of these species.</strong> Offline we can only check '
             f'whether a name turns up in the cached answers, and we asked for '
             f'{c.n_cand} candidates per frame. A species Pl@ntNet knows well, but which '
-            f'never made a list of {c.n_cand} on a BCI photo, looks exactly like one it '
+            f'never made a list of {c.n_cand} on a BCI frame, looks exactly like one it '
             f'cannot return. Do not spend expert time renaming or relabelling these; only '
             f'Pl@ntNet&rsquo;s own list for this project, or a re-run, can tell the two '
             f'apart.'

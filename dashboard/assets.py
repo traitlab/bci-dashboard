@@ -238,7 +238,7 @@ def filterable_table(headers, rows, *, options, row_attrs=None, thin_label=None,
     )
     # Every caller puts the species name in the first column and the filter
     # matches on it, so italics are a column rule, not a span on all 187 rows.
-    # The status labels are sentences ("Never returned on any BCI photo"), and a
+    # The status labels are sentences ("Never returned on any BCI frame"), and a
     # pill that cannot wrap makes the last column twice the width of any other.
     # Scoped here rather than on `.tag`: everywhere else a tag sits in prose,
     # where a break mid-phrase is worse than the width.

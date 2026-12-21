@@ -20,7 +20,7 @@ STATUS = {
     "reliable": ("Usually right", "Lower priority for checking model predictions. Keep labels needed for biodiversity work"),
     # core.diagnose reads in_corpus_vocabulary, true when the name came back on
     # ANY BCI photo, so 0.0% under a different status is not a contradiction.
-    "unreachable": ("Never returned on any BCI photo",
+    "unreachable": ("Never returned on any BCI frame",
                     "Use manual identification; absence from returned predictions does not establish absence from the model"),
     "out_of_scope": ("Not in the project's own species list",
                       "Use manual identification; this model's project checklist does not carry the species"),
@@ -29,7 +29,7 @@ STATUS = {
 
 def uncap(label):
     """A status label mid-sentence: only the first letter drops, since ``.lower()``
-    turns "Never returned on any BCI photo" into "any bci photo"."""
+    turns "Never returned on any BCI frame" into "any bci frame"."""
     return label[:1].lower() + label[1:]
 
 STATUS_REASON = {
@@ -42,8 +42,8 @@ STATUS_REASON = {
     "adequate": "Mixed results on labelled frames. Check each prediction against the photo.",
     "reliable": "Usually right on labelled frames, so lower priority for checking model predictions. "
                 "This does not measure the species' biodiversity importance.",
-    "unreachable": "Pl@ntNet never returned this name on any BCI photo. We ask each "
-                   f"photo for {hc.N_CANDIDATES} names. A species it carries but never "
+    "unreachable": "Pl@ntNet never returned this name on any BCI frame. We ask each "
+                   f"frame for {hc.N_CANDIDATES} names. A species it carries but never "
                    "ranks that high looks the same to us as one it lacks. A 0.0% "
                    f"\u201cTop-{hc.N_CANDIDATES} accuracy\u201d under another status means "
                    "the name did come back, just never on that species\u2019 frames.",
