@@ -91,7 +91,7 @@ def preview_table(c):
     return (f'<h3 class="sub">First {len(head)} photos in send_batches.csv</h3>'
             + table([("#", True), ("batch", True), ("photo", False),
                      ("Pl@ntNet's prediction", False), ("confidence", True),
-                     ("frames that species has", True), ("queue", False),
+                     ("labelled frames of that species", True), ("queue", False),
                      ("picked by", False)], rows, source="send_batches.csv"))
 
 
