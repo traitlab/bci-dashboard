@@ -148,6 +148,8 @@ def build(h, *, generated, verify_dir, fallback_tag, available_pages=None):
               + '<p class="note"><strong>This is a saved queue.</strong> It changes after '
                 'labels, predictions or ranking data are refreshed. Reloading this '
                 'browser page does not refresh the data. '
+                'The pages do not update in real time. The site refreshes by itself every Tuesday and Friday (UTC), '
+                'fetching new labels and ranking the queue again. '
                 'Sending status is not recorded here. Check the batch in Labelbox '
                 'before sending it.</p>'),
          pg.render(c, pg.CATALOG_PANELS if catalog else pg.INTERNAL_PANELS),
