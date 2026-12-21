@@ -285,7 +285,7 @@ def confound_note(c) -> str:
                 f'another camera. ')
     if not f:
         return (f'<p class="note"><b>What this ordering costs.</b> {head}'
-                f'Whether the head leans on that batch has not been tested here.</p>'
+                f'Whether those first photos lean on that batch has not been tested here.</p>'
                 + NOT_CONFOUNDED)
     lines = []
     for t in f["tests"]:
@@ -299,7 +299,7 @@ def confound_note(c) -> str:
                    if t["covariate"] == ANCHOR_COVARIATE else "their site could not be read")
             left_out = f' {t["n_unreconciled"]:,} photos were left out because {why}.'
         lines.append(
-            f'<li>On the {esc(t["population"])} ({t["n"] or 0:,}, {t["n_groups"] or 0} '
+            f'<li>On the {esc(t["population"])} ({t["n"] or 0:,} photos, {t["n_groups"] or 0} '
             f'{many}): the link {words}. Rank correlation {_corr(t["raw"])} before, '
             f'{_corr(t["partial"])} after, p {_p(t["p"])}; the {cov} explains '
             f'{_fmt_pct(100 * (t["eta2"] or 0))} of how new a photo looks.{left_out}</li>')
@@ -315,10 +315,10 @@ def confound_note(c) -> str:
     if equalised:
         headline = (f' With every species lending the same number of labelled frames the '
                     f'link is {_corr(equalised["partial"])}, against '
-                    f'{_corr(equalised["raw"])} uncontrolled.')
+                    f'{_corr(equalised["raw"])} without that.')
         why = (f'<p class="note">{framing}A photo is measured against the nearest '
                f'labelled frame, so a species with one has nothing of its own to be '
-               f'near. That is why the uncontrolled figure is largely a count of those '
+               f'near. That is why the figure without it is largely a count of those '
                f'frames.</p>')
         framing = ''
     return (f'<p class="note"><b>Is it the species, or the batch?</b> {head}{framing}'

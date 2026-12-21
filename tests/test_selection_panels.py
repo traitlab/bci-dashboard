@@ -132,11 +132,11 @@ def test_the_headline_is_the_number_with_every_species_lending_the_same_frames(
                         head_n=0)
     cf = sp.confound_note(c)
     assert ("With every species lending the same number of labelled frames the link "
-            "is +0.05, against +0.45 uncontrolled." in cf)
+            "is +0.05, against +0.45 without that." in cf)
     assert "a species with one has nothing of its own to be near" in cf
     # The fifth audit's own bullet, with the species it could not equalise
     # counted for the reason they were left out rather than the site's reason.
-    assert "1,564, 104 species" in cf
+    assert "1,564 photos, 104 species" in cf
     assert ("51 photos were left out because their species had too few labelled "
             "frames to lend an equal share" in cf)
     assert "is mostly the labelled-frames count per species" in cf
