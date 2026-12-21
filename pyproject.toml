@@ -2,4 +2,7 @@
 testpaths = ["tests"]
 # -ra: report every skip.
 addopts = "-ra --strict-markers"
-markers = ["private_data: independent checks against the local real-data snapshot (select with --private-data)"]
+markers = [
+    "private_data: independent checks against the local real-data snapshot (select with --private-data)",
+    "browser: built pages in headless Chromium, needs playwright and axe-playwright-python (select with -m browser)",
+]

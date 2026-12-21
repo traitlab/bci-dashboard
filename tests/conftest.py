@@ -82,6 +82,11 @@ def pytest_collection_modifyitems(config, items):
     # whether a private item was requested. Negation and mixed expressions
     # retain pytest's own semantics rather than a second expression parser.
     yield
+    # browser checks need Chromium, so they run only when -m names them
+    if "browser" not in (config.option.markexpr or ""):
+        browser = [item for item in items if item.get_closest_marker("browser")]
+        items[:] = [item for item in items if not item.get_closest_marker("browser")]
+        config.hook.pytest_deselected(items=browser)
     private = [item for item in items if item.get_closest_marker("private_data")]
     if config.getoption("--private-data"):
         missing = [str(path) for path in _private_required_inputs() if not path.exists()]
