@@ -198,7 +198,7 @@ def _flight_sentences(flight: dict) -> str:
     # once by someone checking us, so they wait behind a summary line.
     line = (f'<p class="note"><b>A second score, on flights held back whole.</b> '
             f'The top prediction is right on {pctf(held["top1"])} of the {held["n"]:,} '
-            f'frames on the {n_f:,} held-back flights that carry an answer. These are '
+            f'frames that carry an answer on the {n_f:,} held-back flights. These are '
             f'not the test frames, so do not subtract one rate from the other.</p>')
     rest = (f'<p class="note">The {ver} flight holdout holds {n_f:,} of the '
             f'{n_all:,} flights back, whole. ' if n_all else
