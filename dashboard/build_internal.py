@@ -142,7 +142,7 @@ def build(h, *, generated, verify_dir, fallback_tag, available_pages=None):
                 "", "send_first_queue.csv"),
                ("Queued", f"{c.n_unlab:,}", "unlabelled photos",
                 "", "send_first_queue.csv")], cls="wide",
-              tile=f"{c.n_unlab:,} unlabelled photos"),
+              tile=f"{c.n_unlab:,} photos queued for labelling"),
          more("About the batch files and this saved queue",
               batches_note(c)
               + '<p class="note"><strong>This is a saved queue.</strong> It changes after '
