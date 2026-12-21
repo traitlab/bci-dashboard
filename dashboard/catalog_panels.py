@@ -58,7 +58,7 @@ def links_note(c):
     cat = c.catalog
     return (f'<p class="note"><strong>The photos are in private Arbutus buckets.</strong> '
             f's3_uri in <a href="send_batches.csv">send_batches.csv</a> names where each whole '
-            f'frame sits, filled on {cat["n_s3"]:,} of {c.n_unlab:,} rows. It opens only with '
+            f'frame sits, for the {cat["n_s3"]:,} of {c.n_unlab:,} unlabelled photos that are in a batch. It opens only with '
             f'storage credentials, so this page shows no photo and links none. labelbox_url and '
             f'data_row_id are blank: <code>dispatch_round.py</code> looks each frame up in the '
             f'Labelbox dataset by its global_key.</p>')
@@ -113,7 +113,7 @@ def p_send(c):
                    f'<p class="note">{batch_rule(cat)} While other photos are waiting, a batch '
                    f'takes at most {queues.SPECIES_CAP} queue photos of one predicted species, '
                    f'{pk.MISSION_CAP} of one mission, '
-                   f'{pk.SITE_CAP} of one site and {pk.SEASON_CAP} of one season. {order} The random control and the queue picks are '
+                   f'{pk.SITE_CAP} of one site and {pk.SEASON_CAP} of one season. Priority-mission photos are placed first and are not held to these caps. {order} The random control and the queue picks are '
                    f'compared once a round is labelled.</p>'
                    + readout_block(c) + batches_table(c))
             + more("Queue sizes and where the photos are", pool_table(c) + links_note(c)))
@@ -121,6 +121,6 @@ def p_send(c):
     return panel(f"What to send to the botanist next: {c.n_batches} batches holding "
                  f"{n_batched:,} of {c.n_unlab:,} unlabelled photos",
                  f"<b>Send the batches in order.</b> {batch_rule(cat)} "
-                 f'<a href="send_first_queue.csv">send_first_queue.csv</a> holds the same '
-                 f"photos in queue order, one row per frame.",
+                 f'<a href="send_first_queue.csv">send_first_queue.csv</a> holds all '
+                 f"{c.n_unlab:,} in queue order, one row per frame.",
                  body, open_=True, anchor="what-to-send-first")
