@@ -56,7 +56,7 @@ def limit_note(transductive: dict, limits: dict) -> str:
             f'labelled ones, {pop["n_seeds"]} times over with a different half. '
             f'<i>{LIMIT_WORDS["resolved"]}</i>: the hidden frames come back right. '
             f'<i>{LIMIT_WORDS["classifier_limited"]}</i>: the labels are there and the '
-            f'nearest-photo rule still misses, so more labels will not close it. '
+            f'nearest-frame rule still misses, so more labels will not close it. '
             f'<i>{LIMIT_WORDS["sampling_limited"]}</i>: too few labels for the rule to '
             f'work from. Blank under {LIMIT_MIN_FRAMES} viewed frames. Over the '
             f'{len(shown)} species with that many: {count["resolved"]} no gap found, '
@@ -135,8 +135,8 @@ def reject_table(sweep: dict) -> str:
             # the rate beside the frame-by-frame one is the one that describes
             # them. Never printed alone: assessments.prepared refuses a sidecar
             # without it.
-            + '<p class="note">Photos from one flight overlap. The new-flight columns '
-              'judge each frame with a classifier that saw no photo from its flight. '
+            + '<p class="note">Frames from one flight overlap. The new-flight columns '
+              'judge each frame with a classifier that saw no frame from its flight. '
               'That is the case for any flight with no labels yet. The others can lean '
               'on near-copies from the same flight.</p>'
             + unplaced_note(pop)

@@ -203,7 +203,7 @@ def _flight_sentences(flight: dict) -> str:
             f'{n_all:,} flights back, whole. ' if n_all else
             f'<p class="note">The {ver} flight holdout holds {n_f:,} whole flights '
             f'back. ')
-    rest += ('No train frame sits on any of them, so nothing counted there is a '
+    rest += ('No training frame sits on any of them, so nothing counted there is a '
              'near-copy of a frame the labels already know. The two sets do not hold '
              'the same species in the same shares, so the two rates grade two '
              'different sets of frames.</p>')
@@ -211,7 +211,7 @@ def _flight_sentences(flight: dict) -> str:
         rest += (f'<p class="note">{n_ug:,} species cannot be graded this way, because '
                  f'each one sits on a single flight. Holding that flight would leave '
                  f'the model nothing to learn the species from, so it stays in '
-                 f'train.</p>')
+                 f'the training set.</p>')
     else:
         rest += ('<p class="note">Every species was flown more than once, so none is '
                  'left ungraded.</p>')
@@ -327,7 +327,7 @@ def note(result: dict, flight: dict | None = None) -> str:
                  f'right on {pctf(u["top1"])}, the new-flight subset within the test '
                  f'split. Those frames hold different species in different shares from '
                  f'the rest, so the gap between the two rates is not the size of a '
-                 f'leak. ')
+                 f'near-copy effect. ')
     elif not flight:
         line += ('A set held back by whole flights would grade frames that share a '
                  'flight with no labelled frame. ')
