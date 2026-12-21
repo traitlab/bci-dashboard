@@ -130,6 +130,7 @@ def measure_flight_holdout(sp_recs, manifest, flights: dict) -> dict | None:
             "n_all_flights": int(stats.get("n_groups", 0)),
             "n_drawn": int(stats.get("n_held", 0)),
             "n_ungradeable": int(stats.get("n_species_ungradeable", 0)),
+            "n_gradeable": int(stats.get("n_species_gradeable", 0)),
             "held": _rate(held),
             "mix": mix}
 
@@ -208,7 +209,8 @@ def _flight_sentences(flight: dict) -> str:
              'the same species in the same shares, so the two rates grade two '
              'different sets of frames.</p>')
     if n_ug:
-        rest += (f'<p class="note">{n_ug:,} species cannot be graded this way, because '
+        rest += (f'<p class="note">{n_ug:,} of the {n_ug + flight.get("n_gradeable", 0):,} '
+                 f'names in the draw cannot be graded this way, because '
                  f'each one sits on a single flight. Holding that flight would leave '
                  f'the model nothing to learn the species from, so it stays in '
                  f'the training set.</p>')
