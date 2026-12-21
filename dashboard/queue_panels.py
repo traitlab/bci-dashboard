@@ -143,7 +143,8 @@ def readout_block(c) -> str:
             'counts first.</p>'
             + table([("round", False), ("picked by", False), ("sent", True), ("labelled", True),
                      ("corrections", True), ("correction rate (interval)", True),
-                     ("new rows", True), ("long-tail rows", True)], rows))
+                     ("of a species not labelled before", True),
+                     (f"of a species under {hc.WELL_SAMPLED_MIN_N} labelled frames", True)], rows))
 
 
 # Above the 25 filenames, not below them: a reader who meets the list first has
@@ -353,7 +354,7 @@ def send_preview_table(c):
     # The other two follow the table, where a reader who already has the rows
     # in front of them reads what the order is not measured against and how to
     # read the confidence column.
-    body += ('<h3 class="sub">First ' + f'{len(head)}' + ' photos in the ranked pool</h3>'
+    body += ('<h3 class="sub">First ' + f'{len(head)}' + ' photos in queue order</h3>'
              + '<p class="note">"How new it looks" is the distance to '
                'labelled photos only, so it falls down the table overall but not row '
                'by row. It is not evidence of a new species.</p>'
