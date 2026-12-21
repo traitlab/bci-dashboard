@@ -256,7 +256,7 @@ HTML = r'''<!doctype html>
 ::selection{background:#cfe3d6}
 .site-nav a{box-sizing:border-box}
 #main-content{padding:28px max(24px,calc((100% - 1552px)/2)) 64px}#main-content:focus{outline:0}
-h1{margin:0;text-wrap:balance}h2{font-size:19px;line-height:1.3;font-weight:650;margin:44px 0 6px;text-wrap:balance}h3{font-size:16px;line-height:1.3;font-weight:650;margin:0}h4{font-size:14px;margin:16px 0 6px}
+h1{margin:0;text-wrap:balance}h2{font-size:22px;line-height:1.3;font-weight:650;letter-spacing:-.3px;margin:56px 0 6px;text-wrap:balance}h3{font-size:18px;line-height:1.3;font-weight:650;margin:0}h4{font-size:14px;margin:16px 0 6px}
 p{margin:0 0 10px;max-width:70ch;text-wrap:pretty}.lede{color:var(--slate);margin:6px 0 0}.build{display:inline-block;max-width:none;color:var(--ink);font-size:14px;margin:8px 0 14px;padding:3px 10px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}
 code{font:13px ui-monospace,Menlo,monospace;background:var(--pale);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
 ul,ol{margin:0 0 10px;padding-left:20px;max-width:74ch}li{margin-bottom:5px}
@@ -265,7 +265,7 @@ ul,ol{margin:0 0 10px;padding-left:20px;max-width:74ch}li{margin-bottom:5px}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:13px;font-weight:650;color:var(--slate)}
 td:last-child:not(:first-child),th:last-child{min-width:9ch}
 
-.work{display:grid;gap:24px}
+.work{display:grid;gap:24px;margin-top:28px}
 #diagram{position:relative;display:grid;gap:6px}
 #diagram h2{font-size:13px;font-weight:650;color:var(--slate);margin:14px 0 0}#diagram h2:first-child{margin-top:0}
 .node{display:block;padding:5px 12px;min-height:44px;box-sizing:border-box;background:var(--paper);border:1px solid #7a8d82;border-radius:var(--radius);color:var(--ink);text-decoration:none;line-height:1.35;transition:opacity .2s,border-color .2s,background-color .2s}
@@ -286,31 +286,39 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
  #diagram.tracing .node:not(.on){opacity:.6}#diagram.tracing .node:not(.on):hover,#diagram.tracing .node:not(.on):focus-visible{opacity:1}#diagram.tracing svg>path:not(.on){opacity:.16}
  .work{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
  #inspector{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;scrollbar-width:thin;scrollbar-color:#a8bdb0 transparent}
- #inspector:focus-visible{outline-offset:-3px}#inspector .ref{display:block;border:0;padding:0;margin:0}#inspector .back{display:none}#inspector .flow span{flex-basis:100%;padding-top:6px}#inspector .flow a{padding:3px 0}#inspector header{margin-bottom:10px}#inspector table{font-size:13px;table-layout:fixed}#inspector td,#inspector th{padding:6px 8px 6px 0;overflow-wrap:anywhere}
+ #inspector:focus-visible{outline-offset:-3px}#inspector .facts{grid-template-columns:minmax(0,1fr);row-gap:2px}#inspector .facts dt{padding-top:10px}#inspector h3{font-size:16px}#inspector .ref{display:block;border:0;padding:0;margin:0}#inspector .back{display:none}#inspector .flow span{flex-basis:100%;padding-top:6px}#inspector .flow a{padding:3px 0}#inspector header{margin-bottom:10px}#inspector table{font-size:13px;table-layout:fixed}#inspector td,#inspector th{padding:6px 8px 6px 0;overflow-wrap:anywhere}
  #inspector th{display:none}#inspector tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}#inspector td{display:block;padding:0;border:0}#inspector td:first-child{font-weight:650}#inspector td:not(:first-child):not(:empty)::before{content:attr(data-h);display:block;margin-top:6px;color:var(--slate);font-size:12px}
  #inspector button{min-height:36px;margin-bottom:12px;padding:4px 12px;border:1px solid var(--green);background:var(--paper);color:var(--green);font-size:14px;cursor:pointer}}
 @media(pointer:coarse){#inspector button{min-height:44px}}
 
 .stage{max-width:1080px}.stage>p{color:var(--slate)}
-.ref{border-top:1px solid var(--line);padding:16px 0 10px;scroll-margin-top:12px}.ref:target h3{color:var(--green)}
-.ref header p{color:var(--slate);font-size:13px;margin:2px 0 8px}.ref.people header p{color:var(--label)}
-.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 16px;margin:0 0 10px;font-variant-numeric:tabular-nums}.facts dt{color:var(--slate);font-size:13px;padding-top:2px}.facts dd{margin:0}
-.flow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:0}.flow span{color:var(--slate);font-size:13px;min-width:74px}.flow a,.back{display:inline-block;padding:6px 0}.flow small{color:var(--slate);font-size:13px}
+.ref{border-top:1px solid var(--line);padding:24px 0 14px;scroll-margin-top:12px}.stage,.gaps{scroll-margin-top:12px}.ref:target h3{color:var(--green)}
+.ref header p{color:var(--slate);font-size:13px;margin:2px 0 10px}.ref.people header p{color:var(--label)}
+.facts{display:grid;grid-template-columns:150px minmax(0,68ch);gap:10px 16px;margin:14px 0 16px;font-variant-numeric:tabular-nums}.facts dt{color:var(--slate);font-size:13px;padding-top:2px}.facts dd{margin:0}
+.flow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:0}.flow span{color:var(--slate);font-size:13px;width:152px}.flow a,.back{display:inline-block;padding:6px 0}.flow small{color:var(--slate);font-size:13px}
 .back{font-size:13px}
 .view{margin:0 0 6px;color:var(--slate);font-size:14px}.view a{display:block;padding:6px 0 2px;font-size:16px;font-weight:650}
 .more{margin:8px 0 4px}.more summary{padding:6px 0;cursor:pointer;font-weight:650;font-size:14px}.more>p:first-of-type,.more>h4:first-of-type{margin-top:6px}
-@media(min-width:760px) and (max-width:1359px){.stage .ref{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0 28px}}
-@media(min-width:1360px){.stage,section.gaps{max-width:none}.stage:not(#joins),.gaps ul{columns:2;column-gap:56px}.stage>h2,.stage>p{column-span:all}.stage .ref,.gaps li{break-inside:avoid}.gaps ul{max-width:none}}
+#read h2{font-size:18px;letter-spacing:0;margin-top:28px}
+.rail{display:none}
+@media(min-width:1200px){
+ #read h2{margin-top:4px}.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 56px;align-items:start}
+ .doc{display:grid;grid-template-columns:208px minmax(0,1fr);gap:0 48px;align-items:start}
+ .rail{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;margin-top:56px;font-size:13px;scrollbar-width:thin;scrollbar-color:#a8bdb0 transparent}
+ .rail ul{list-style:none;margin:0;padding:0;max-width:none}.rail li{margin:0}.rail>ul>li{margin-bottom:10px}
+ .rail a{display:block;padding:4px 10px;border-radius:var(--radius);color:var(--slate);text-decoration:none;line-height:1.35}.rail>ul>li>a{color:var(--ink);font-weight:650}
+ .rail a:hover,.rail a[aria-current]{background:var(--pale);color:var(--green)}.rail a:focus-visible{outline-offset:-3px}}
+@media(pointer:coarse){.rail a{padding:12px 10px}}
 .gaps{max-width:1080px;box-sizing:border-box;margin-top:44px;padding:16px 20px 8px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}.gaps h2{margin-top:0}
-@media(max-width:640px){#main-content{padding:22px 14px 40px}.facts{grid-template-columns:minmax(0,1fr)}.facts dt{padding-top:6px}}
+@media(max-width:640px){#main-content{padding:22px 14px 40px}.facts{grid-template-columns:minmax(0,1fr);row-gap:2px}.facts dt{padding-top:10px}}
 @media(prefers-reduced-motion:reduce){.node,#diagram svg>path{transition:none}}
-@media print{#inspector,.back,.site-nav,.site-skip{display:none}.work{display:block}.ref,.node,tr{break-inside:avoid}}
+@media print{#inspector,.back,.rail,.site-nav,.site-skip{display:none}.work{display:block}.ref,.node,tr{break-inside:avoid}}
 </style></head>
 <body>__SITE_NAV__
 <main id="main-content" tabindex="-1">
-<h1>How the tree map is built</h1>
+<div class="top"><div><h1>How the tree map is built</h1>
 <p class="lede">Every file that goes in, every rule that drops or joins something, and what comes out. Counts are from one build, named below. A later build can differ.</p>
-<p class="build">__BUILD__</p>
+<p class="build">__BUILD__</p></div>
 <section class="stage" id="read"><h2>How to read the map</h2>
 <p>The map has many controls. Go through them in this order.</p>
 <ol>
@@ -319,7 +327,7 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 <li>Choose a colour in <b>Colour and filter by</b> (<b>Family</b> or <b>Label vs prediction</b>), or in <b>More ways to colour</b> (<b>Score</b>, <b>Agreement</b>).</li>
 <li>Narrow the months in <b>Filter by image or label date</b>. The date is the day of the image or of the field record, not of a prediction.</li>
 <li>Click a crown. The <b>Tree</b> tab lists everything said about it, newest first.</li>
-</ol></section>
+</ol></section></div>
 <div class="work">
 <section aria-label="Diagram, from input files to the map">
 <div id="diagram">__DIAGRAM__
@@ -328,10 +336,10 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 </section>
 <aside id="inspector" tabindex="-1" aria-label="The chosen box"></aside>
 </div>
-__REFERENCE__
+<div class="doc">__RAIL__<div>__REFERENCE__
 <section class="stage" id="joins"><h2>Which column joins which file</h2>
 <p>Every place where rows of two files or layers are matched. Where no column is named, the match is on the shape of the outline.</p>__JOINS__</section>
-<section class="gaps"><h2>Not recorded, or not in the code</h2>__NOT_RECORDED__</section>
+<section class="gaps" id="gaps"><h2>Not recorded, or not in the code</h2>__NOT_RECORDED__</section></div></div>
 </main>
 <script>
 'use strict';
@@ -361,5 +369,9 @@ function leave(){const was=node(chosen),near=D.contains(document.activeElement)|
 addEventListener('keydown',e=>{if(e.key==='Escape'&&chosen)leave();});
 const fromHash=()=>choose(location.hash.slice(1).replace(/^n-/,''));addEventListener('hashchange',fromHash);fromHash();
 new ResizeObserver(draw).observe(D);draw();
+// the list beside the text marks the last heading that has passed the top of the window
+const marks=[...document.querySelectorAll('.rail a')].map(a=>[a,document.getElementById(a.hash.slice(1))]);
+function spy(){let on;for(const[a,t]of marks)if(t.getBoundingClientRect().top<140)on=a;for(const[a]of marks)a===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');}
+addEventListener('scroll',spy,{passive:true});spy();
 </script></body></html>
 '''
