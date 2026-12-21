@@ -487,7 +487,7 @@ def add_input_flags(p, *names: str, **help_overrides: str) -> None:
         default, help_ = INPUT_FLAGS[name]
         p.add_argument(name, default=default,
                        help=help_overrides.get(name.lstrip("-").replace("-", "_"), help_)
-                            + f" (default: {os.path.relpath(default, REPO)})")
+                            + f" (default: {os.path.relpath(default, REPO) if default else 'none'})")
 
 
 def add_label_source_flag(p) -> None:
