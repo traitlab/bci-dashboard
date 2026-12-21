@@ -316,7 +316,7 @@ def note(result: dict, flight: dict | None = None) -> str:
     if u["n"]:
         verdict = f'{u["n"]:,} test frames come from a flight with no labelled frame.'
     else:
-        verdict = ('Every held-back test frame shares its flight, one date over one site, with '
+        verdict = ('Every test frame shares its flight, one date over one site, with '
                    'at least one labelled frame, so no test frame comes from a flight the labels never '
                    'saw.')
     line = (f'<p class="note"><b>{verdict}</b> The rate to quote is the page\'s headline '

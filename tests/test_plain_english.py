@@ -271,7 +271,7 @@ MAX_PANEL_INTRO_SENTENCES = 8
 # to it to get a long note past the cap: the cap is the rule, and `more()` is
 # the escape.
 GUARD_NOTES = (
-    "Every held-back test frame shares its flight, one date over one site, with at "
+    "Every test frame shares its flight, one date over one site, with at "
     "least one labelled frame, so no test frame comes from a flight the labels never saw.",
 )
 

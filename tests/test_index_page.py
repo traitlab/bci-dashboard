@@ -254,7 +254,7 @@ EVALUATION = (
     '<li><a href="per_species_health.csv">10 scored on Model health</a> (2 species): since 2026-09-29, '
     'only frames whose species name was checked for the official BCI data publication, and with a Pl@ntNet '
     'answer naming at least one species</li>'
-    '<li>7 not scored: 4 with a Labelbox label not yet checked for publication, 2 with no usable Pl@ntNet '
+    '<li>7 not in that score: 4 with a Labelbox label not yet checked for publication, 2 with no usable Pl@ntNet '
     'answer, 1 with a label that stops above species</li></ul></li>'
     '<li><a href="scope.csv">19 not yet labelled</a>, already in the botanists\' Labelbox project</li></ul>'
     '<p>The reference labels changed on 2026-09-29; scores before then used the Labelbox labels.</p>')
