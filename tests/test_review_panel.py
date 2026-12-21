@@ -214,7 +214,7 @@ def test_a_shortfall_is_explained_rather_than_left_as_a_gap(panels):
     note = panels._link_note(
         {"n_linked": 40, "n_frames": 51, "n_unlinked": 11, "by_project": {"p": 40}},
         {"n_linked": 3000, "n_frames": 3781, "share": 0.79})
-    assert "The other 11 are not unlinkable" in note
+    assert "The other 11 are not linked yet" in note
     assert "names both the project and the data row" in note
 
 
@@ -225,7 +225,7 @@ def test_no_shortfall_means_no_sentence_about_one(external_page, core):
     panel = review_panel(external_page[0])
     if here["n_unlinked"]:
         pytest.skip(f"{here['n_unlinked']} frames are unlinked in this build")
-    assert "are not unlinkable" not in panel
+    assert "are not linked yet" not in panel
 
 
 def test_the_link_note_says_nothing_about_a_split_it_cannot_see(panels):
