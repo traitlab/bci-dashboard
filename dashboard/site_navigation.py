@@ -65,7 +65,7 @@ UNDATED = ("crown-map.html", "tree-map.html", "tree-map-workflow.html")
 
 def data_stamp(merged):
     """The one line every page states: the day the labels it shows were merged."""
-    return f"Data as of {merged} (Labelbox labels merged)" if re.fullmatch(DATE, merged or "") else ""
+    return f"Data as of {merged} (Labelbox labels merged that day; pages are rebuilt more often)" if re.fullmatch(DATE, merged or "") else ""
 
 
 def current_stamp():

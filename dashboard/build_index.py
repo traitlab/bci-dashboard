@@ -26,6 +26,7 @@ from site_navigation import CSS as NAVIGATION_CSS, FAVICON, navigation, recorded
 PAGES = [
     ("tree-map.html", "Tree map",
      ("Find a species among the mapped crowns, and see which trees have a species name from a person and which only a model's prediction. "
+     "Those predictions come from crown classifier runs on the drone mosaics, not from Pl@ntNet, which names close-up photos. "
      "Crowns are outlined on the whole-island drone mosaic of 16 June 2025 and on plot mosaics, or drawn by labellers. "
      "Members only, sign in."), ""),
     ("label_queue_dashboard.html", "Labelling queue",
@@ -66,7 +67,9 @@ AUDIENCE = ('<p>Drone photos of the canopy on Barro Colorado Island (BCI) and ot
             '<p>This site shows the current data: how the labelling is going, how well Pl@ntNet names the trees, '
             'and a tree crown map of Barro Colorado Island. '
             'Annotators work in Labelbox, where model predictions are hidden on purpose so they do not bias identifications. '
-            'It does not yet suggest where to fly the drone.</p>')
+            'It does not yet suggest where to fly the drone.</p>'
+            '<p>The pages do not update in real time. The site refreshes by itself every Tuesday and Friday: new Labelbox labels are fetched, '
+            'the labelling queue is ranked again and the pages are published. Nobody has to do it by hand.</p>')
 
 CAVEATS = ("Photo counts do not measure tree abundance.",
            "Model predictions need expert confirmation.",
