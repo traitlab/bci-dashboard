@@ -49,7 +49,7 @@ SPECIES_LOOKUP_LEDE = "Click a heading to sort. Type a name or pick a status to 
 HERO_WHICH_RATE = (
     "<b>Per species</b> asks how many kinds of tree the model can name, "
     "which is what a labelling programme moves. <b>Per frame</b> asks how often it is "
-    "right on a photo picked at random, which the commonest species decide."
+    "right on a frame picked at random, which the commonest species decide."
 )
 
 # Derived and formatted once so it cannot be printed at two different roundings.
@@ -74,7 +74,7 @@ def hero_terms(k):
         "A frame's <b>label</b> is the species whose outlined crowns cover the most "
         "area in the <i>whole</i> frame.",
         f"The <b>centre crop</b> is {CENTRE_CROP_IS}. Every rate over all the "
-        f"labelled frames is scored on it. We ask Pl@ntNet for {k} names per photo, "
+        f"labelled frames is scored on it. We ask Pl@ntNet for {k} names per frame, "
         f"a setting of ours and not a limit of the model.",
         "The <b>top prediction</b> is the top-ranked of those names, and <b>right</b> "
         "means it matches the frame's label.",
@@ -238,7 +238,7 @@ def _link_note(here, wide):
     out = (f'<p class="note">{here["n_linked"]} of {here["n_frames"]} frames link to '
            f'their row in Labelbox{_project_split(here)}.')
     if here["n_unlinked"]:
-        out += (f' The other {here["n_unlinked"]} are not unlinkable: no file here '
+        out += (f' The other {here["n_unlinked"]} are not linked yet: no file here '
                 f'names both the project and the data row. An export of their project '
                 f'would close it.')
     return (out + f' {wide["n_linked"]:,} of {wide["n_frames"]:,} labelled frames '
@@ -584,7 +584,7 @@ def p_ceiling(c):
             + sp_table(c.out_of_scope)
             + f'<p class="note"><strong>The other {c.unproven_absent_frames} frames, '
             f'on {len(c.unproven_absent)} species, are on that list but never ranked in '
-            f'the top {c.n_cand} for any photo.</strong> That shows we asked for too few '
+            f'the top {c.n_cand} for any frame.</strong> That shows we asked for too few '
             f'names, not that the model cannot return them. A re-run asking for more '
             f'could recover some.</p>'
             + sp_table(c.unproven_absent)
@@ -596,7 +596,7 @@ def p_ceiling(c):
             f'<div class="warn"><strong>This is a limit of the question we asked, not proof '
             f'the model has never heard of these species.</strong> Offline we can only check '
             f'whether a name turns up in the cached answers, and we asked for '
-            f'{c.n_cand} candidates per photo. A species Pl@ntNet knows well, but which '
+            f'{c.n_cand} candidates per frame. A species Pl@ntNet knows well, but which '
             f'never made a list of {c.n_cand} on a BCI photo, looks exactly like one it '
             f'cannot return. Do not spend expert time renaming or relabelling these; only '
             f'Pl@ntNet&rsquo;s own list for this project, or a re-run, can tell the two '

@@ -358,7 +358,7 @@ def send_preview_table(c):
                'labelled photos only, so it falls down the table overall but not row '
                'by row. It is not evidence of a new species.</p>'
              + table([("#", True), ("photo", False), ("Pl@ntNet's prediction", False),
-                      ("confidence", True), ("frames that species has", True),
+                      ("confidence", True), ("labelled frames of that species", True),
                       ("how new it looks", True)],
                      [[f"{i}", photo_links(stem),
                        f'<span class="sp">{tree_map_link(c, pred, esc(cap(pred)))}</span>',
