@@ -61,7 +61,7 @@ a.card small{display:block;font-size:12px;color:var(--slate);margin-top:14px}
 """
 
 # The landing page's two-sentence intro, in full.
-AUDIENCE = ('<p>Drone photos of the canopy on Barro Colorado Island and other Panama field sites. '
+AUDIENCE = ('<p>Drone photos of the canopy on Barro Colorado Island (BCI) and other Panama field sites. '
             'Pl@ntNet predicts a name for each photo. Botanists label the photos in Labelbox.</p>'
             '<p>This site shows the current data: how the labelling is going, how well Pl@ntNet names the trees, '
             'and a tree crown map of Barro Colorado Island. '
