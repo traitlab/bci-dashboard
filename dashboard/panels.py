@@ -771,7 +771,9 @@ def p_coverage(c):
         + f'<p class="note">{dropped:,} of the {c.n:,} scored frames are in no row. '
           f'Either no crown geometry was recorded for their crop, or its largest crown '
           f'is a different species from the label. The rates at the top of this page apply no '
-          f'coverage requirement, so they equal the top row.</p>'
+          f'coverage requirement'
+        + (f' and count those {dropped:,} frames too, so they differ a little from the top row.</p>'
+           if dropped else ', so they equal the top row.</p>')
 )
     return panel(
         "What the rates become when the crop really shows the labelled tree",
