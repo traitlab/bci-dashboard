@@ -166,8 +166,8 @@ def method_panel(*, tag, n, n_sp, n_cand, checks, out_of_scope=None, out_of_scop
             # questions, not a reader's, and naming a folder on a machine the
             # reader has no access to answers neither. What a reader can use is
             # that the numbers are recomputed and cross-checked every build.
-            f'<li>Snapshot: one dated folder, the latest state, with no trend over '
-            f'earlier folders. Every number is recomputed at build time and checked '
+            f'<li>Snapshot: the latest data only, with no trend over '
+            f'earlier dates. Every number is recomputed at build time and checked '
             f'against the {len(checks)} tables the measurement pass wrote. A mismatch '
             f'aborts the build.</li></ul>')
     # This one is provenance: which model, which frames, which files.
