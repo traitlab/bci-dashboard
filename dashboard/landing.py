@@ -162,8 +162,8 @@ def by_frames(c) -> str:
                 svg_hbar(rows, title="top prediction right, by labelled frames per species")
                 + f'<p class="note">Species with more labelled frames are named far more '
                   f'often. {few} of the {c.n_sp} species have {THIN_MAX} frames or fewer. '
-                  f'<a href="#why-the-two-headline-scores-differ">Why the two top-1 rates '
-                  f'differ</a>.</p>')
+                  f'<a href="#why-the-two-headline-scores-differ">Why the two headline '
+                  f'scores differ</a>.</p>')
 
 
 def review_line(c) -> str:
