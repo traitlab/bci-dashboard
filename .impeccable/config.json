@@ -74,6 +74,12 @@
         ],
         "createdAt": "2026-12-21T22:22:53.420Z",
         "reason": "Claude: rendered in Chromium at 1280 and 375 px by tests/test_pages_browser.py; padding 8px or more in boxes 36 to 48 px tall, not cramped"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "next\",avenir,system-ui,sans-serif",
+        "createdAt": "2026-12-21T22:28:54.604Z",
+        "reason": "Claude: the value is a fragment of the 'Avenir Next', Avenir, system-ui, sans-serif stack that DESIGN.md declares as the body font"
       }
     ]
   }
