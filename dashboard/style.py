@@ -125,7 +125,7 @@ details.panel[open]>summary{border-bottom:1px solid #f0f0f0;margin-bottom:4px}
   border:1px solid #cfd8dc;border-radius:6px;background:#fff;
 }
 .controls .count{font-size:0.82rem;color:#52665e}
-.controls .showall{font-size:0.85rem;color:#37474f;display:flex;align-items:center;gap:6px}
+.controls .showall{font-size:0.85rem;color:#37474f;display:flex;align-items:center;gap:6px;min-height:24px}
 /* The headings wrap, so the table fits the page. Ten columns of headings on one
    line each made the widest thing on the page a row of words, and pushed the
    species name off the left edge of its own scroll box the moment a reader
@@ -226,6 +226,8 @@ details.more>summary{font-size:0.84rem;font-weight:600}
    underline is the long-standing "there is a definition here" mark; no
    cursor:help, because the heading is still a click target that sorts. */
 th abbr{text-decoration:underline dotted;text-underline-offset:3px}
+/* The source link is 18px tall; padding brings it to the 24px target minimum without moving the line much. */
+a.src{display:inline-block;padding:3px 0}
 /* Every panel carries an id, so it must be findable once scrolled to. */
 details.panel:target>summary{background:#e3f2fd}
 

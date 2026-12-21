@@ -108,3 +108,17 @@ def test_every_rule_in_the_stylesheet_matches_something(style):
     dead = [c for c in sorted(_css_classes(style))
             if not re.search(r"[\"'\s>]" + re.escape(c) + r"[\"'\s<{]", src)]
     assert not dead, f"stylesheet rules matching no markup and no script: {dead}"
+
+
+def _last_block(html, selector):
+    blocks = re.findall(re.escape(selector) + r"\{([^}]*)\}", html)
+    assert blocks, selector
+    return blocks[-1]
+
+
+def test_the_report_pages_do_not_paint_sort_arrows_focus_or_the_target_panel_blue(style):
+    html = style.CSS
+    ws = "body[data-workspace=reports] "
+    assert "var(--focus)" in _last_block(html, ws + "th.sortable:focus-visible")
+    assert "var(--green)" in _last_block(html, ws + "th.sortable.asc:after,body[data-workspace=reports] th.sortable.desc:after")
+    assert "var(--pale)" in _last_block(html, ws + "details.panel:target>summary")
