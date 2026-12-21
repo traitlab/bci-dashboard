@@ -114,7 +114,7 @@ NODES = (
      + "<h4>First join, inside the crown table</h4>"
      + _list(JOIN + " A trail crown joins the plot crown with the same tag number when they are within 30 m.",
              JOIN + " Crowns from different sources join when they overlap by half or more. Overlap is measured against the smaller crown, or against the combined area when one of them is a close-up.",
-             REFUSE + " A join that would put two different tag numbers in one tree. 32 pairs were refused.",
+             REFUSE + " A join that would put a plot tag and a different trail tag in one tree. 32 pairs were refused.",
              REFUSE + " A join that would put two crowns of the same source in one tree, unless they share a plot tag.")),
     ("names", 2, 9, 2, "Names per outline", "641,070 observations: prediction (model), label (person) or name from a photo placed by position. No-name rows dropped.", False,
      "Every name given to an outline, one row per name: a prediction from a model or a label from a person.",
@@ -129,7 +129,7 @@ NODES = (
          ("June model, five retrained runs combined (24 Nov)", "prediction", "island outlines", "220,744"),
          ("Release 2 (27 Nov)", "prediction", "plot outlines", "73,876"), ("v1.0-kd (1 Dec)", "prediction", "plot outlines", "73,876")))),
 
-    ("link", 3, 1, 4, "Link outlines into trees", "1. Same tree in crown table\n2. Same tag, within 30 m\n3. Overlap of half or more between different layers\nRefused when it would put two tags, or two crowns of one label source, in a tree\n2,623 cases set aside for review", False,
+    ("link", 3, 1, 4, "Link outlines into trees", "1. Same tree in crown table\n2. Same tag, within 30 m\n3. Overlap of half or more between different layers\nRefused when it would put a plot tag and a different trail tag, or two crowns of one label source, in a tree\n2,623 cases listed for review", False,
      "Three layers go in: island outlines, plot outlines and the crown table. A tree is a group of outlines that the rules say are the same crown.", (),
      _list(JOIN + " Outlines already in one tree in the crown table stay together.",
            JOIN + " Outlines with the same tag join, whatever the overlap, if within 30 m of each other.",
@@ -137,7 +137,7 @@ NODES = (
            REFUSE + " Same refusals as in the crown table, plus: a close-up crown only joins a labelled crown at 0.5 or more.",
            "Tree ids are kept from the previous build where a crown still matches, so a link to a tree stays valid. Crowns that drift over 30 m are split. Two trees were merged into another by hand (<code>merges.csv</code>), so the map draws 2 trees fewer than the database holds.",
            "Status is alive for 265,564 trees and \"possibly dead\" for 500 (a later layer covers the spot and does not show the tree). Death is never inferred.",
-           "2,623 cases are set aside for review.",
+           "2,623 cases are listed for a person to review. They all stay on the map.",
            "The tree count is a count of outline groups, not of distinct trees. The overlap rule compares the overlap with the combined area of both outlines, so a small outline inside a large one stays below half and becomes its own tree. About 22,000 plot outlines sit on canopy that an island outline already covers. Whether such a pair is one tree or several is not known: 10,448 of them share their island outline with another plot outline.")
      + _table(("Tree is made of", "Trees", "What it means"), (
          ("Island outline only", "177,178", "Model crown, no label"),
@@ -145,9 +145,9 @@ NODES = (
          ("Island + plot outline", "25,633", "Both segmentations agree"), ("Island + labelled crown", "9,171", ""),
          ("Island + plot + labelled crown", "8,760", ""), ("Labelled crown only", "5,840", "Label that found no model crown at half overlap. 2,084 lie at least half inside one island outline and 711 touch none."),
          ("Plot + labelled crown", "2,011", ""), ("<strong>All trees</strong>", "<strong>266,066</strong>", "220,742 of them have an island outline")))),
-    ("pick", 3, 5, 2, "One name per tree", "Label beats prediction. Latest label wins, no rank between sources. Lianas kept apart.", False,
+    ("pick", 3, 5, 2, "One name per tree", "Label beats prediction. Latest dated label wins. Close-up labels have no date. Lianas kept apart.", False,
      "Of all the names on a tree's outlines, one is shown on the map.", (),
-     _list("Label on a tree: the latest dated label that is not a liana. All label sources count the same, there is no ranking between plot census, trail and close-up.",
+     _list("Label on a tree: the latest dated label that is not a liana. There is no ranking between plot census and trail. A close-up label has no date, so it only names a tree that has no dated label.",
            "Prediction on a tree: from the newest run that has one.",
            "Name on the map: the label if there is one, otherwise the prediction.",
            "Lianas are not dropped. A liana name is kept on the tree in its own field and does not compete with the tree's species.")),
@@ -159,9 +159,9 @@ NODES = (
      (("Rows", "266,064 trees drawn"),), '<p>The dashboard shows the tree map to signed-in members.</p>'),
 
     ("disagree", 3, 7, 1, "Label sources disagree", "314 trees", False,
-     "314 trees carry labels from two sources that give different names. The map draws these trees with a dashed outline.", (("Trees", "314"),), ""),
+     "314 trees carry two or more labels that give different names, mostly from two sources. The map draws these trees with a dashed outline.", (("Trees", "314"),), ""),
     ("held", 3, 9, 2, "Held out of the 16 June 2025 view", "351 trees", False,
-     "The 16 June 2025 view leaves out 351 trees, a list fixed on 15 Dec 2026: 281 trees where label sources then disagreed and 70 close-up labels that then named only a genus or family. Of the 314 trees where label sources disagree now, 224 are on that list and 90 are not. They stay on the map in every other view.", (("Trees", "351"),), ""),
+     "The 16 June 2025 view leaves out 351 trees, a list fixed on 15 Dec 2026: 281 trees whose labels then disagreed and 70 close-up labels that then named only a genus or family. Of the 314 trees whose labels disagree now, 224 are on that list and 90 are not. They stay on the map in every other view.", (("Trees", "351"),), ""),
 )
 
 # Box key -> (page of the map in that view, name of the view on the map, note beside the link). The map opens in the view named by the hash.
