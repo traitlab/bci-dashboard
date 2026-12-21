@@ -560,8 +560,8 @@ def prepare(h, *, verify_dir, fallback_tag) -> SimpleNamespace:
            "crop_half": len(hc.coverage_split(sp_recs)[1]),
            "crop_none": sum(1 for r in sp_recs
                             if (r.get("crop_coverage") or 0) == 0),
-           # Every frame a botanist has labelled at all, whatever rank the name
-           # stops at and cached answer or not. The widest of the three counts.
+           # Every frame in the label population the rates are graded against,
+           # cached answer or not. The widest of the three counts.
            "n_gt": len(h.gt_rows),
            # What the headline is scored against, and each label_source
            # population's own counts, the one printed beside it included.

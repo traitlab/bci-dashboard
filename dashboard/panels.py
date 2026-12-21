@@ -811,6 +811,8 @@ def p_counts(c):
            f'</p><p class="note"><b>{c.n_pred:,}</b> frames have a cached Pl@ntNet answer: the '
            f'{c.n:,} above, plus {c.gn:,} labelled only to a genus and {c.fam_n:,} labelled '
            f'only to a family.</p>') +
-        f'<p class="note"><b>{c.n_gt:,}</b> frames a botanist has labelled at all, the '
-        f'{c.n_gt - c.n_pred} with no cached answer included.</p>'
+        f'<p class="note"><b>{c.n_gt:,}</b> frames carry a label these rates are graded '
+        f'against, the {c.n_gt - c.n_pred} with no cached answer included.'
+        + (' Frames whose label is not reviewed yet are not counted here.</p>'
+           if c.reference == hc.LABEL_SOURCE_REVIEWED else '</p>')
         + ap.richness_note(c.richness))
