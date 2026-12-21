@@ -288,7 +288,8 @@ def p_review(c):
                    _link_note(here, wide))
             + (_review_table(c, groups, urls) if groups
                else '<p class="note">None at this confidence.</p>')
-            + '<p class="note">Work this list after the label queue. A recurring pair '
+            + '<p class="note">Work this list after the '
+              '<a href="label_queue_dashboard.html">Labelling queue</a>. A recurring pair '
               'says something about the species, not just the photo.</p>')
     if c.n_adjudicated:
         body += (f'<p class="note">{c.n_adjudicated} further frame'
