@@ -83,6 +83,12 @@ def test_the_counts_of_the_build_are_on_the_page(workflow_page):
         assert count in page, count
 
 
+def test_the_page_counts_test_crowns_and_canopy_per_species_as_of_the_build(workflow_page):
+    for sentence in ("In the build of 17 Dec 2026, 116 of the 210 species on the map table have at least 10 test crowns", "and 209 have at least one, so a score of their own",
+                     "80 species add up to 90% of the canopy. Of those 80, 53 are among the 65 species that Release 2 and v1.0-kd name", "The best of the 80 is 85%."):
+        assert sentence in workflow_page, sentence
+
+
 def test_the_page_calls_nothing_and_links_no_map_or_bucket(workflow_page):
     page = workflow_page
     assert set(re.findall(r"https?://([a-z0-9.]+)", page)) == {"www.w3.org"}
