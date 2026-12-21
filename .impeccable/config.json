@@ -80,6 +80,12 @@
         "value": "next\",avenir,system-ui,sans-serif",
         "createdAt": "2026-12-21T22:28:54.604Z",
         "reason": "Claude: the value is a fragment of the 'Avenir Next', Avenir, system-ui, sans-serif stack that DESIGN.md declares as the body font"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "roboto",
+        "createdAt": "2026-12-21T23:21:32.324Z",
+        "reason": "vendored _BASE_CSS system-font fallback, overridden by the site root font stack; no font file is loaded"
       }
     ]
   }
