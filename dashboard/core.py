@@ -191,10 +191,9 @@ TABLES_DIR = os.environ.get("BCI_DASHBOARD_TABLES") or os.path.join(REPO, "build
 
 # Warm WCVP cache from GBIF dataset f382f0ce-323a-4091-bb9f-add557f3a9a2.
 # Covers the ~249 BCI labels only. None disables match tier (d).
-WCVP_CACHE_JSON = os.environ.get("BCI_WCVP_CACHE") or os.path.join(
+_WCVP_CACHE = os.environ.get("BCI_WCVP_CACHE") or os.path.join(
     REPO, "data", "wcvp_cache.json")
-if not os.path.exists(WCVP_CACHE_JSON):
-    WCVP_CACHE_JSON = None
+WCVP_CACHE_JSON: str | None = _WCVP_CACHE if os.path.exists(_WCVP_CACHE) else None
 
 # global_key in the CSVs is "comb_<stem>.JPG"; cache file is "<stem>.JPG.json"
 GT_KEY_PREFIX = "comb_"
@@ -652,7 +651,7 @@ def inventory_origins(path=LEGACY_INVENTORIES) -> dict[str, tuple[str, str]]:
     second part, as labelling/draw_field_sample.py reads it. A frame with
     neither gets no entry, so the cell is blank rather than guessed.
     """
-    out = {}
+    out: dict = {}
     for path_ in ((path,) if isinstance(path, str) else path):
         if not os.path.exists(path_):
             continue

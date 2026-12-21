@@ -47,25 +47,8 @@ jobs:
         run: |
           ruff check --isolated tests/public_snapshot.py tests/test_public_pages.py tests/test_private_selection.py tests/conftest.py tests/test_explain.py tests/test_readme.py
           ruff format --isolated --check tests/public_snapshot.py tests/test_public_pages.py tests/test_private_selection.py
-      - name: Type-check the modified tests and the clean dashboard modules
-        run: |
-          mypy --follow-imports=skip --ignore-missing-imports \
-            tests/public_snapshot.py tests/test_public_pages.py tests/test_private_selection.py tests/conftest.py tests/test_explain.py tests/test_readme.py \
-            dashboard/assess_panels.py dashboard/assessments.py dashboard/atlas_inventory.py \
-            dashboard/build_crown_map.py dashboard/build_embedding_atlas.py dashboard/build_external.py \
-            dashboard/build_internal.py dashboard/build_tree_map.py dashboard/build_tree_map_workflow.py \
-            dashboard/catalog_panels.py dashboard/catalog_queue.py dashboard/checklist.py \
-            dashboard/confirmatory_panels.py dashboard/confused_pairs.py dashboard/crop_overlap.py \
-            dashboard/crown_map_assets.py dashboard/crown_ops_panels.py dashboard/embedding_atlas_assets.py \
-            dashboard/explain.py dashboard/figures.py dashboard/gbif_keys.py dashboard/health.py \
-            dashboard/held_out.py dashboard/history.py dashboard/history_panels.py dashboard/landing.py \
-            dashboard/manifest.py dashboard/measure.py dashboard/mission_buckets.py dashboard/page.py \
-            dashboard/panels.py dashboard/queue_filters.py dashboard/queue_panels.py \
-            dashboard/queue_why_panels.py dashboard/reference.py dashboard/refresh_site_ui.py \
-            dashboard/retired_pages.py dashboard/run_log.py dashboard/score_confirmatory.py \
-            dashboard/selection_panels.py dashboard/signin_assets.py dashboard/site_navigation.py \
-            dashboard/snapshot_delta.py dashboard/status_words.py dashboard/style.py \
-            dashboard/taxon_colours.py dashboard/tree_map_assets.py
+      - name: Type-check the modified tests and every dashboard module
+        run: mypy --follow-imports=skip --ignore-missing-imports tests/public_snapshot.py tests/test_public_pages.py tests/test_private_selection.py tests/conftest.py tests/test_explain.py tests/test_readme.py dashboard/*.py
 
   private-libs:
     runs-on: ubuntu-latest

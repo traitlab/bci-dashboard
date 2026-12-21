@@ -146,10 +146,10 @@ def _evaluation(build_dir: str) -> dict | None:
     # stamps in the frame names set the range and the folder date fills in
     # for a row without one. The date in a file name is when it was written, not flown.
     dates = sorted(d for r in scope for d in (
-        (r.get("first_capture"), r.get("last_capture")) if r.get("first_capture")
+        (r["first_capture"], r["last_capture"]) if r.get("first_capture")
         else re.findall(r"^\d{8}", r["mission"])))
     first, last = (f"{d[:4]}-{d[4:6]}-{d[6:]}" for d in (dates[0], dates[-1])) if dates else ("", "")
-    out = {"frames": frames, "labelled": labelled, "scored": None, "species": None, "not_scored": (),
+    out: dict = {"frames": frames, "labelled": labelled, "scored": None, "species": None, "not_scored": (),
            "missions": len({r["mission"] for r in scope if r["mission"]}),
            "sites": len({r["site"] for r in scope if r["site"]}),
            "flown": f"{first} to {last}" if first != last else f"on {first}" if dates else ""}
@@ -197,7 +197,7 @@ def _outgoing(build_dir: str) -> dict | None:
     # only a frame with no row in the queue has no species in its answer.
     queued = {r["global_key"] for r in queue}
     no_species = sum(r["status"] == "no_answer" and r["global_key"] not in queued for r in frames)
-    out = {"pool": len(frames), "sent": status["already_sent"], "no_species": no_species,
+    out: dict = {"pool": len(frames), "sent": status["already_sent"], "no_species": no_species,
            "ready": len(ready), "ready_ids": _batch_ids(ready), "priority": sum(r["global_key"] in priority for r in ready),
            "packed": len(packed), "packed_ids": _batch_ids(packed),
            "pushed_down": why[PUSHED_DOWN], "liana": why[PREDICTED_LIANA]}

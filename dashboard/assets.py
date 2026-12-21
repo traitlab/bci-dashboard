@@ -260,7 +260,7 @@ def sort_key(value) -> str:
     return v
 
 
-def num_cell(value, shown: str) -> str:
+def num_cell(value, shown: str) -> str | Cell:
     """A table cell, carrying the number to sort on only when it differs.
     The sort reads ``data-sort`` and falls back to the cell's own text, so a
     plain integer needs no attribute: "392" already sorts as 392. A rounded
