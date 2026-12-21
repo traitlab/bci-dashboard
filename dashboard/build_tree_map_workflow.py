@@ -60,8 +60,15 @@ def _reference():
                 # the long text is open further down the page and folded in the panel beside the diagram
                 + (f'<details class="more" open><summary>Rules and detail</summary>{body}</details>' if body else "")
                 + f'<a class="back" href="#n-{key}">Show in the diagram</a></div></article>')
-        stages.append(f'<section class="stage"><h2>{stage}</h2><p>{intro}</p>{"".join(boxes)}</section>')
+        stages.append(f'<section class="stage" id="stage-{number}"><h2>{stage}</h2><p>{intro}</p>{"".join(boxes)}</section>')
     return "".join(stages)
+
+
+def _rail():
+    """Every heading below the diagram, in reading order: the list that stays beside the text on a wide screen."""
+    stages = "".join(f'<li><a href="#stage-{number}">{stage}</a><ul>' + "".join(f'<li><a href="#{node[0]}">{escape(node[4])}</a></li>' for node in assets.NODES if node[1] == number) + "</ul></li>"
+                     for number, (stage, _) in enumerate(assets.STAGES, 1))
+    return f'<nav class="rail" aria-label="On this page"><ul>{stages}<li><a href="#joins">Which column joins which file</a></li><li><a href="#gaps">Not recorded, or not in the code</a></li></ul></nav>'
 
 
 def _joins():
@@ -79,7 +86,7 @@ def _items(lines):
 
 def build(output):
     page = (assets.HTML.replace("__FAVICON__", site.FAVICON).replace("__SITE_CSS__", site.CSS).replace("__SITE_NAV__", site.navigation(PAGE))
-            .replace("__BUILD__", assets.BUILD).replace("__DIAGRAM__", _diagram()).replace("__REFERENCE__", _reference())
+            .replace("__BUILD__", assets.BUILD).replace("__DIAGRAM__", _diagram()).replace("__RAIL__", _rail()).replace("__REFERENCE__", _reference())
             .replace("__JOINS__", _joins()).replace("__EDGES__", json.dumps(assets.EDGES)).replace("__NOT_RECORDED__", _items(assets.NOT_RECORDED)))
     destination = Path(output)
     destination.parent.mkdir(parents=True, exist_ok=True)

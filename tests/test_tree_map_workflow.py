@@ -32,7 +32,9 @@ def test_every_box_has_a_link_in_the_diagram_and_its_text_below(builder, workflo
     assert len(nodes) == len(set(nodes)) == 19
     for key in nodes:
         assert f'id="n-{key}" href="#{key}"' in page and '<article class="ref' in page and f'id="{key}"><header>' in page, key
-    assert set(re.findall(r'href="#([a-z0-9-]+)"', page)) <= set(nodes) | {"n-" + key for key in nodes} | {"main-content"}
+    # every link inside the page lands on something: a box, its text, or a heading in the list beside the text
+    assert set(re.findall(r'href="#([a-z0-9-]+)"', page)) <= set(re.findall(r' id="([a-z0-9-]+)"', page))
+    assert all(f'<a href="#{key}">' in page.split('<nav class="rail"')[1].split("</nav>")[0] for key in (*nodes, "joins", "gaps"))
 
 
 def test_every_arrow_joins_two_boxes_and_every_input_file_reaches_the_map(builder):
