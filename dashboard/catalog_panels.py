@@ -75,7 +75,7 @@ def batches_table(c):
                      f"{len(brows):,}"]
                     + [f"{n[q]:,}" for q in queues.QUEUE_ORDER]
                     + [f'{sum(r["picked_by"] == "control" for r in brows):,}'])
-    return table([("batch", True), ("growth form", False), ("priority missions", True),
+    return table([("batch", True), ("growth form", False), ("photos from priority missions", True),
                   ("photos", True)]
                  + [(_rule(q)[0], True) for q in queues.QUEUE_ORDER]
                  + [("random control", True)], rows, source="send_batches.csv")
