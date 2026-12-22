@@ -25,15 +25,15 @@ INPUTS = (
     ("Trail census crowns", "trail", True, "Crowns along the trails that the census has visited, with their species.",
      "From the 2025 and the 2026 trail layer. {trail_unvisited} more trail crowns wait for a visit. Their outlines are not checked, so they stay out."),
     ("Close-up photos", "photos", True, "Drone photos of single crowns, with the species botanists gave them in Labelbox.",
-     "From three Labelbox projects only: 2024_bci, 2024_BCI_old and 2024_BCI_plots, export of {labels_date}. {photo_crowns} crowns have a photo, and each links to its photo in Labelbox."),
+     "From three Labelbox projects only: 2024_bci, 2024_BCI_old and 2024_BCI_plots, export of {labels_date}. {photo_crowns} crowns have a photo, and {closeup_named} of them got a species from it. Each links to its photo in Labelbox."),
 )
 RULES = (
-    ("The census outline wins.", "A plot or trail crown takes the place of every CanopyRS crown it covers by half or more. All other crowns keep the CanopyRS outline. A tree in two censuses keeps its newest outline."),
+    ("The census outline wins.", "A plot or trail crown takes the place of every CanopyRS crown it covers by half or more. All other crowns keep the CanopyRS outline. A tree in two censuses keeps its newest outline. The sum: {canopyrs} CanopyRS crowns, less {replaced} replaced, plus {plot} plot and {trail} trail crowns, less {older} older outlines of the same trees, is {crowns}."),
     ("A photo belongs to the crown below the drone.", "Its species goes to that crown. {unplaced} photos are over no crown."),
     ("No species overrules another.", "The field species and the close-up species stay side by side, so you can see where they disagree."),
-    ("Existing splits stay.", "A crown that already was in training, validation or test stays there, and the check plots are never trained on. Crowns added since have no split yet."),
+    ("Existing splits stay.", "A crown that already was in training, validation or test stays there. Another {check} crowns, in the check plots, are marked as check. One of those plots, p25, also holds training crowns. {splits_not_placed} crowns with a split could not be found on this map. All other crowns have no split yet."),
 )
-SPECIES = (("field", "Field census only"), ("closeup", "Close-up photo only"), ("agree", "Both, and they agree"), ("differ", "Both, and they disagree"), ("none", "No species yet"))
+SPECIES = (("field", "Field census only"), ("closeup", "Close-up photo only"), ("agree", "Both, and they agree"), ("differ", "Both, and they disagree"), ("photos", "Photos disagree with each other"), ("none", "No species yet"))
 LEFT_OUT = ("Species predictions of any model", "Crowns that a model drew on the plot mosaics", "Mosaics of other dates")
 
 HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How the map is built</title><meta name="description" content="The four inputs of the tree map of Barro Colorado Island, and how they become one layer of crowns.">__FAVICON__<style>__SITE_CSS__
@@ -74,6 +74,8 @@ def build(output, stats=None):
     counts = stats["counts"]
     text = {name: f"{n:,}" for name, n in counts.items() if isinstance(n, int)}
     text["unplaced"] = f"{counts['photos'] - counts['photos_placed']:,}"
+    text["older"] = f"{counts['canopyrs'] - counts['replaced'] + counts['plot'] + counts['trail'] - counts['crowns']:,}"
+    text["check"] = f"{counts['split']['check']:,}"
     for name in ("island_date", "labels_date"):
         day = date.fromisoformat(stats[name])
         text[name] = f"{day.day} {day:%B %Y}"
