@@ -3,11 +3,15 @@
 Needs ``playwright`` (and ``playwright install chromium``) and ``axe-playwright-python``, which ships axe-core, so
 nothing is fetched at test time. Known defects are strict xfails in ``KNOWN`` so each one is tracked, and a fix
 turns its xfail into a failure until the entry is removed.
+
+``docs/`` holds the queue and health pages as last committed; the deploy rebuilds them. To check what is
+published, point the gate at the site: ``BCI_PAGES_URL=https://bci.kanopia.org pytest -m browser``.
 """
 
 from __future__ import annotations
 
 import functools
+import os
 import pathlib
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -29,6 +33,9 @@ IGNORED_CONSOLE = ("Failed to load resource",)
 BLOCKING = {"serious", "critical"}
 # (page, width, check) -> reason, for defects this gate found and the branch did not fix
 KNOWN: dict[tuple[str, int, str], str] = {}
+LIVE = os.environ.get("BCI_PAGES_URL", "").rstrip("/")
+# rebuilt at deploy, so the copy in docs/ predates the current stylesheet
+REBUILT_AT_DEPLOY = {"label_queue_dashboard", "model_health_dashboard"}
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -38,6 +45,9 @@ class Quiet(SimpleHTTPRequestHandler):
 
 @pytest.fixture(scope="module")
 def base():
+    if LIVE:
+        yield LIVE
+        return
     server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(DOCS)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{server.server_port}"
@@ -120,6 +130,25 @@ def test_axe_finds_no_serious_or_critical_violation(request, visits, name, width
     found = [
         f"{v['id']} ({v['impact']}): {n['target']}"
         for v in results.response["violations"]
+        if v["impact"] in BLOCKING
+        for n in v["nodes"]
+    ]
+    assert found == []
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_every_panel_open_fits_a_320px_screen_and_passes_axe(request, visits, name):
+    """Closed panels hide their tables and filters from the checks above; 320px is the WCAG reflow width."""
+    if name in REBUILT_AT_DEPLOY and not LIVE:
+        pytest.skip("docs/ copy predates the stylesheet: set BCI_PAGES_URL to check the published page")
+    _known(request, name, 320, "open")
+    page = visits(name, 320)["page"]
+    page.evaluate("() => document.querySelectorAll('details').forEach(d => { d.open = true })")
+    wide = page.evaluate("() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+    assert wide[0] <= wide[1], f"scrollWidth {wide[0]} > viewport {wide[1]}"
+    found = [
+        f"{v['id']} ({v['impact']}): {n['target']}"
+        for v in axe_api.Axe().run(page).response["violations"]
         if v["impact"] in BLOCKING
         for n in v["nodes"]
     ]
