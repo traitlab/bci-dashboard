@@ -234,7 +234,15 @@ details.panel:target>summary{background:#e3f2fd}
 
 /* A phone shows six short columns without a sideways scroll only with tighter cells. */
 @media(max-width:480px){.tscroll th,.tscroll td{padding-left:2px;padding-right:2px;font-size:0.78rem}
-  .tscroll td:last-child,.tscroll th:last-child{padding-left:6px}}
+  .tscroll td:last-child,.tscroll th:last-child{padding-left:6px}
+  .tscroll td.num+td:not(.num){padding-left:10px}}
+/* Seven or more columns cannot fit a phone: squeezed, a cell breaks to a word per line.
+   They keep a readable width and the box scrolls; the species name stays in view. */
+@media(max-width:640px){.tscroll table:has(th:nth-child(7)){min-width:48rem}
+  #species-table td:first-child,#species-table th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}
+  #species-table th:first-child{background:var(--pale)}}
+/* A scroll box traps a sticky heading, and at this width the species table needs no box. */
+@media(min-width:1168px){.tscroll:has(#species-table){overflow-x:visible}#species-table th{position:sticky;top:0;z-index:1}}
 
 /* Paper does not scroll, so a scroll box prints as a clipped table. */
 @media print{
@@ -245,7 +253,7 @@ details.panel:target>summary{background:#e3f2fd}
 @media(max-width:640px){
   .hero,.hero.wide{grid-template-columns:1fr}
   .controls .showall{min-height:44px}
-  a.src{display:inline-block;padding:11px 0}
+  a.src{display:inline-block;padding:12px 0}
 }
 """
 

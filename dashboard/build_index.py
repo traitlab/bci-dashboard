@@ -54,7 +54,7 @@ a.card:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 a.card b{display:block;font-size:20px;font-weight:650;color:var(--green);margin-bottom:8px}
 a.card span{display:block;font-size:14px;max-width:52ch;color:var(--ink)}
 a.card small{display:block;font-size:12px;color:var(--slate);margin-top:14px}
-.more{margin-top:20px;font-size:14px}.more a{display:inline-block;padding:10px 0;margin-right:22px}
+.more{margin-top:20px;font-size:14px}.more a{display:inline-block;padding:12px 0;margin-right:22px}
 .scope{font-size:13px;color:var(--slate);margin:26px 0 0;max-width:86ch;border-top:1px solid var(--line);padding-top:18px}
 .about h2{font-size:20px;margin:28px 0 8px}.about ul,.about dl{max-width:75ch}.about li,.about dd{margin:6px 0 6px 18px}.about dt{font-weight:650;margin-top:10px}.about p{max-width:75ch;margin:8px 0}
 @media(max-width:900px){.tasks{grid-template-columns:repeat(2,minmax(0,1fr))}}
