@@ -20,6 +20,12 @@ def tree_page(tmp_path_factory):
     return out.read_text()
 
 
+def test_the_committed_page_is_the_one_the_source_builds(tree_page):
+    """Pages publishes docs/ as committed, so a source edit without a rebuild never reaches the site."""
+    committed = Path(__file__).parents[1] / "docs" / "tree-map.html"
+    assert committed.read_text() == tree_page, "run dashboard/build_tree_map.py and commit docs/"
+
+
 def test_the_tree_map_page_has_the_nav_the_signin_and_the_one_document_it_reads(tree_page):
     assert "__" not in tree_page.replace("__proto__", "")
     assert 'aria-current="page">Tree map</a>' in tree_page and 'href="crown-map.html"' not in tree_page
