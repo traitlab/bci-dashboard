@@ -48,7 +48,7 @@ def test_it_names_every_page_it_ships(build_index):
     """A page added to the build without a card or link here is a page nobody can reach
     from the address that was bookmarked."""
     assert [card[0] for card in build_index.PAGES] == ["tree-map.html", "label_queue_dashboard.html"]
-    assert {*_PAGES, "tree-map-workflow.html"} <= {page[0] for page in [*build_index.PAGES, *build_index.OPTIONAL_PAGES]}
+    assert {*_PAGES, "input-data.html", "tree-map-workflow.html"} <= {page[0] for page in [*build_index.PAGES, *build_index.OPTIONAL_PAGES]}
 
 
 def test_the_date_is_read_off_the_pages_not_typed(build_index, tmp_path):
@@ -277,7 +277,7 @@ def outgoing(apart=""):
 
 
 OUTGOING = outgoing()
-LEAD = ("<p>Drone photos of tree crowns only. A tree whose crown was not photographed is not here. "
+LEAD = ("<p>These counts are of drone photos of tree crowns. The tree map also holds crowns without a photo. "
         "A frame is one drone photo.</p>")
 
 

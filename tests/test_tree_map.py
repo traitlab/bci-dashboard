@@ -51,7 +51,7 @@ def test_the_nav_puts_the_tree_map_after_home_and_states_no_date():
     nav = importlib.util.module_from_spec(site)
     site.loader.exec_module(nav)
     pages = [page for page, _ in nav.LINKS]
-    assert pages[:2] == ["index.html", "tree-map.html"] and len(pages) == 7 and "tree-map.html" in nav.UNDATED
+    assert pages[:2] == ["index.html", "tree-map.html"] and len(pages) == 8 and "tree-map.html" in nav.UNDATED
     assert "crown-map.html" not in pages and not any(label in ("Drone map", "Crown map") for _, label in nav.LINKS)
     assert "site-stamp" not in nav.navigation("tree-map.html")
 

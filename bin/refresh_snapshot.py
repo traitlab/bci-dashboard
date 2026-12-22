@@ -71,6 +71,7 @@ PUBLIC_FILES = frozenset(
         "label_review_queue.csv",
         "model_health_dashboard.html",
         "name_reconciliation.csv",
+        "input-data.html",
         "per_species_health.csv",
         "photo-points.json",
         "refresh_status.json",
@@ -581,7 +582,7 @@ def refresh(
             (published / name).write_text(redirect_page(), encoding="utf-8")
         # The two dashboards link only pages that sit beside them, so the crown and tree
         # maps and the page on how the map is built must be there before they are built.
-        for name in ("crown-map.html", "tree-map.html", "tree-map-workflow.html", "tree-map-views.json"):
+        for name in ("crown-map.html", "tree-map.html", "input-data.html", "tree-map-workflow.html", "tree-map-views.json"):
             if (published / name).is_file():
                 shutil.copy2(published / name, rendered / name)
         for script, name in zip(("build_external.py", "build_internal.py"), PAGES):

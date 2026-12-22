@@ -1,0 +1,44 @@
+{
+  "counts": {
+    "crowns": 217956,
+    "canopyrs": 220744,
+    "replaced": 14833,
+    "plot": 5266,
+    "trail": 6927,
+    "trail_unvisited": 10247,
+    "no_outline": 0,
+    "photos": 7304,
+    "photos_placed": 7130,
+    "photo_crowns": 6811,
+    "outline": {
+      "canopyrs": 205911,
+      "avuelo": 5213,
+      "trail_rtk_2025": 4358,
+      "trail_no_rtk_2026": 2474
+    },
+    "known_by": {
+      "none": 202652,
+      "field": 9898,
+      "closeup": 3357,
+      "agree": 1742,
+      "differ": 307
+    },
+    "closeup_status": {
+      "labelled": 5406,
+      "no species given": 1090,
+      "species differ": 118,
+      "not labelled yet": 105,
+      "skipped": 85,
+      "only a liana named": 7
+    },
+    "split": {
+      "train": 1671,
+      "check": 1169,
+      "test": 732,
+      "valid": 421
+    },
+    "splits_not_placed": 21
+  },
+  "island_date": "2025-06-16",
+  "labels_date": "2026-12-20"
+}

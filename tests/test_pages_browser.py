@@ -24,7 +24,7 @@ sync_api = pytest.importorskip("playwright.sync_api")
 axe_api = pytest.importorskip("axe_playwright_python.sync_playwright")
 
 DOCS = pathlib.Path(__file__).resolve().parents[1] / "docs"
-PAGES = ["index", "about", "label_queue_dashboard", "model_health_dashboard", "tree-map", "tree-map-workflow"]
+PAGES = ["index", "about", "label_queue_dashboard", "model_health_dashboard", "tree-map", "tree-map-workflow", "input-data"]
 WIDTHS = [1280, 375]
 # the thumbnail folder exists only on Pages
 IGNORED_PATHS = ("/thumbs/",)
