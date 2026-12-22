@@ -279,14 +279,14 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 .key{color:var(--slate);font-size:13px;margin:12px 0 0;max-width:86ch}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line);vertical-align:-1px}.key .wide{display:none}
 #inspector{display:none}
 @media(min-width:760px){
- #diagram{grid-template-columns:1.2fr 1fr 1fr .9fr;gap:6px 46px;grid-template-rows:auto repeat(7,auto) 14px auto auto auto auto}
+ #diagram{grid-template-columns:1.2fr 1fr 1fr .9fr;gap:12px 46px;grid-template-rows:auto repeat(7,auto) 14px auto auto auto auto}
  #diagram h2{grid-row:1;grid-column:var(--c);margin:0}.node{grid-column:var(--c);grid-row:calc(var(--r) + 1)/span var(--s)}.node .to{display:none}
  #diagram svg{display:block}.key .wide{display:inline}}
 @media(min-width:1200px){
- #diagram.tracing .node:not(.on){opacity:.6}#diagram.tracing .node:not(.on):hover,#diagram.tracing .node:not(.on):focus-visible{opacity:1}#diagram.tracing svg>path:not(.on){opacity:.16}
+ #diagram.tracing .node:not(.on){opacity:.8}#diagram.tracing .node:not(.on):hover,#diagram.tracing .node:not(.on):focus-visible{opacity:1}#diagram.tracing svg>path:not(.on){opacity:.16}
  .work{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
  #inspector{display:block;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;scrollbar-width:thin;scrollbar-color:#a8bdb0 transparent}
- #inspector:focus-visible{outline-offset:-3px}#inspector .facts{grid-template-columns:minmax(0,1fr);row-gap:2px}#inspector .facts dt{padding-top:10px}#inspector h3{font-size:16px}#inspector .ref{display:block;border:0;padding:0;margin:0}#inspector .back{display:none}#inspector .flow span{flex-basis:100%;padding-top:6px}#inspector .flow a{padding:3px 0}#inspector header{margin-bottom:10px}#inspector table{font-size:13px;table-layout:fixed}#inspector td,#inspector th{padding:6px 8px 6px 0;overflow-wrap:anywhere}
+ #inspector:focus-visible{outline-offset:-3px}#inspector .facts{grid-template-columns:minmax(0,1fr);row-gap:2px}#inspector .facts dt{padding-top:10px}#inspector h3{font-size:16px}#inspector .ref{display:block;border:0;padding:0;margin:0}#inspector .back{display:none}#inspector .flow{padding-left:0}#inspector .flow>span:first-child{flex-basis:100%;margin-left:0;padding-top:6px}#inspector .flow a{padding:3px 0}#inspector header{margin-bottom:10px}#inspector table{font-size:13px;table-layout:fixed}#inspector td,#inspector th{padding:6px 8px 6px 0;overflow-wrap:anywhere}
  #inspector th{display:none}#inspector tr{display:block;padding:6px 0;border-bottom:1px solid var(--line)}#inspector td{display:block;padding:0;border:0}#inspector td:first-child{font-weight:650}#inspector td:not(:first-child):not(:empty)::before{content:attr(data-h);display:block;margin-top:6px;color:var(--slate);font-size:12px}
  #inspector button{min-height:36px;margin-bottom:12px;padding:4px 12px;border:1px solid var(--green);background:var(--paper);color:var(--green);font-size:14px;cursor:pointer}}
 @media(pointer:coarse){#inspector button{min-height:44px}}
@@ -295,7 +295,7 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 .ref{border-top:1px solid var(--line);padding:24px 0 14px;scroll-margin-top:12px}.stage,.gaps{scroll-margin-top:12px}.ref:target h3{color:var(--green)}
 .ref header p{color:var(--slate);font-size:13px;margin:2px 0 10px}.ref.people header p{color:var(--label)}
 .facts{display:grid;grid-template-columns:150px minmax(0,68ch);gap:10px 16px;margin:14px 0 16px;font-variant-numeric:tabular-nums}.facts dt{color:var(--slate);font-size:13px;padding-top:2px}.facts dd{margin:0}
-.flow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:0}.flow span{color:var(--slate);font-size:13px;width:152px}.flow a,.back{display:inline-block;padding:6px 0}.flow small{color:var(--slate);font-size:13px}
+.flow{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin:0}.flow{padding-left:166px}.flow>span:first-child{color:var(--slate);font-size:13px;width:152px;margin-left:-166px}.flow a,.back{display:inline-block;padding:6px 0}.flow small{color:var(--slate);font-size:13px}
 .back{font-size:13px}
 .view{margin:0 0 6px;color:var(--slate);font-size:14px}.view a{display:block;padding:6px 0 2px;font-size:16px;font-weight:650}
 .more{margin:8px 0 4px}.more summary{padding:6px 0;cursor:pointer;font-weight:650;font-size:14px}.more>p:first-of-type,.more>h4:first-of-type{margin-top:6px}
@@ -312,7 +312,7 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
  .rail a:hover,.rail a[aria-current]{background:var(--pale);color:var(--green)}.rail a:focus-visible{outline-offset:-3px}}
 @media(pointer:coarse){.rail a{padding:12px 10px}.flow a{padding:11px 0}.back,.view a,.more summary{padding:12px 0}}
 .gaps{max-width:1080px;box-sizing:border-box;margin-top:44px;padding:16px 20px 8px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}.gaps h2{margin-top:0}
-@media(max-width:640px){#main-content{padding:22px 14px 40px}.facts{grid-template-columns:minmax(0,1fr);row-gap:2px}.facts dt{padding-top:10px}.tbl th{display:none}.tbl tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.tbl td{display:block;padding:0;border:0}.tbl td:first-child{font-weight:650}.tbl td:not(:first-child):not(:empty)::before{content:attr(data-h);display:block;margin-top:6px;color:var(--slate);font-size:12px}}
+@media(max-width:640px){#main-content{padding:22px 14px 40px}.facts{grid-template-columns:minmax(0,1fr);row-gap:2px}.facts dt{padding-top:10px}.flow{padding-left:0}.flow>span:first-child{margin-left:0;flex-basis:100%}.tbl th{display:none}.tbl tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.tbl td{display:block;padding:0;border:0}.tbl td:first-child{font-weight:650}.tbl td:not(:first-child):not(:empty)::before{content:attr(data-h);display:block;margin-top:6px;color:var(--slate);font-size:12px}}
 @media(prefers-reduced-motion:reduce){.node,#diagram svg>path{transition:none}}
 @media print{#inspector,.back,.rail,.site-nav,.site-skip{display:none}.work{display:block}.ref,.node,tr{break-inside:avoid}}
 </style></head>
@@ -373,7 +373,7 @@ const fromHash=()=>choose(location.hash.slice(1).replace(/^n-/,''));addEventList
 new ResizeObserver(draw).observe(D);draw();
 // the list beside the text marks the last heading that has passed the top of the window
 const marks=[...document.querySelectorAll('.rail a')].map(a=>[a,document.getElementById(a.hash.slice(1))]);
-function spy(){let on;for(const[a,t]of marks)if(t.getBoundingClientRect().top<140)on=a;for(const[a]of marks)a===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');}
+function spy(){let on;for(const[a,t]of marks)if(t.getBoundingClientRect().top<140)on=a;if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)on=marks[marks.length-1][0];for(const[a]of marks)a===on?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current');}
 addEventListener('scroll',spy,{passive:true});spy();
 </script></body></html>
 '''
