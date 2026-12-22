@@ -6,12 +6,12 @@ from html import escape, unescape
 FAVICON = '''<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='8' fill='%23245743'/></svg>">'''
 
 LINKS = (
+    ("index.html", "Panama canopy"),
     ("tree-map.html", "Tree map"),
     ("tree-map-workflow.html", "How the map is built"),
     ("model_health_dashboard.html", "Model health"),
     ("label_queue_dashboard.html", "Labelling queue"),
     ("embedding-atlas.html#view=photos", "Similar photos"),
-    ("index.html", "Panama canopy"),
     ("about.html", "About"),
 )
 
@@ -19,6 +19,8 @@ CSS = """
 :root{--ink:#14201a;--navy:#245743;--green:#245743;--slate:#46544b;--line:#c4cbc3;--paper:#fff;--pale:#eaf1ec;--surface:#f3f6f3;--focus:#287752;--radius:6px;font:15px/1.5 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink);background:var(--surface)}
 body{font-family:inherit;color:var(--ink);background:var(--surface);margin:0;max-width:none;padding:0;line-height:1.5}
 .site-shell{background:var(--paper);border-top:4px solid var(--green);border-bottom:1px solid var(--line);padding:18px max(24px,calc((100% - 1552px)/2)) 0}
+/* On the pages with a centred 1168px column the tabs start at the column's left edge. */
+@media(min-width:641px){body[data-workspace=home] .site-shell,body[data-workspace=reports] .site-shell{padding-inline:max(24px,calc((100% - 1120px)/2))}}
 .site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:8px 0 0;padding:0;font-size:14px;line-height:1.5}
 .site-nav a{display:inline-flex;align-items:center;min-height:48px;padding:10px 12px;color:var(--slate);text-decoration:none;border-radius:4px 4px 0 0;border-bottom:3px solid transparent;white-space:nowrap}
 .site-nav a:hover{background:var(--pale);color:var(--green)}

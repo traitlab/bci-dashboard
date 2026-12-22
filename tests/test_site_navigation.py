@@ -89,13 +89,13 @@ def test_experimental_comparison_is_not_a_primary_navigation_task():
     assert "crownfirst-atlas.html" not in markup
 
 
-def test_nav_leads_with_the_tree_map_and_names_no_retired_page():
+def test_nav_leads_with_the_home_page_and_names_no_retired_page():
     site = load("_site_navigation_brand", DASHBOARD / "site_navigation.py")
     markup = site.navigation("index.html")
     nav = markup[markup.index('<nav class="site-nav"'):]
     assert re.findall(r'<a href="([^"#]+)', nav) == [
-        "tree-map.html", "tree-map-workflow.html", "model_health_dashboard.html", "label_queue_dashboard.html",
-        "embedding-atlas.html", "index.html", "about.html"]
+        "index.html", "tree-map.html", "tree-map-workflow.html", "model_health_dashboard.html", "label_queue_dashboard.html",
+        "embedding-atlas.html", "about.html"]
     assert ">Similar photos<" in nav and ">Labelling queue<" in nav
     assert "explorer.html" not in markup and "crownfirst" not in markup
     assert "site-brand" not in markup

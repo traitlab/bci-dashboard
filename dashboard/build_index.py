@@ -57,6 +57,8 @@ a.card small{display:block;font-size:12px;color:var(--slate);margin-top:14px}
 .more{margin-top:20px;font-size:14px}.more a{display:inline-block;padding:12px 0;margin-right:22px}
 .scope{font-size:13px;color:var(--slate);margin:26px 0 0;max-width:86ch;border-top:1px solid var(--line);padding-top:18px}
 .about h2{font-size:20px;margin:28px 0 8px}.about ul,.about dl{max-width:75ch}.about li,.about dd{margin:6px 0 6px 18px}.about dt{font-weight:650;margin-top:10px}.about p{max-width:75ch;margin:8px 0}
+/* Wide screens: the glossary sits beside the text it explains instead of leaving the right half empty. */
+@media(min-width:1100px){main.about{display:grid;grid-template-columns:minmax(0,75ch) minmax(0,1fr);column-gap:64px;align-content:start}main.about>*{grid-column:1}main.about>.glossary{grid-column:2;grid-row:2/span 40}main.about>.glossary h2{margin-top:28px}}
 @media(max-width:900px){.tasks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){main{padding:24px 14px 36px}h1{font-size:27px}.tasks{grid-template-columns:1fr;gap:12px}a.card{padding:18px;min-height:0}a.card b{font-size:18px}}
 """
@@ -372,12 +374,12 @@ def build_about(available, scope: str = "") -> str:
             + '<h2>What each page is for</h2><ul>' + pages + '</ul>'
             + ('<h2 id="scope">Data scope</h2>' + _scope_html(scope, available) if scope else "")
             + '<h2>Read the numbers with care</h2>' + "".join(f"<p>{c}</p>" for c in CAVEATS)
-            + '<h2>Glossary</h2><dl>'
+            + '<section class="glossary"><h2>Glossary</h2><dl>'
               '<dt>Named by a person</dt><dd>The species name a botanist gave a photo.</dd>'
               '<dt>Pl@ntNet top prediction</dt><dd>The species Pl@ntNet ranks first for a photo.</dd>'
               '<dt>Labelled frame</dt><dd>A drone photo that a person named.</dd>'
               + "".join(f"<dt>{term}</dt><dd>{html.escape(meaning)}</dd>" for term, meaning in GLOSSARY)
-              + '</dl>'
+              + '</dl></section>'
             + "</main></body></html>\n")
 
 
