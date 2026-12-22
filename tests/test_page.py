@@ -208,6 +208,14 @@ def test_document_embeds_css_and_js_inline_with_no_external_reference(assets, pa
     assert "script src" not in html
 
 
+def test_document_numbers_scroll_boxes_that_share_a_name(pagemod):
+    box = '<div role="region" aria-label="Table: Species / Frames"></div>'
+    html = pagemod.document("T", box + box + '<div role="region" aria-label="Table: Other"></div>')
+    assert html.count('aria-label="Table: Species / Frames"') == 1
+    assert 'aria-label="Table: Species / Frames (2)"' in html
+    assert 'aria-label="Table: Other"' in html
+
+
 def test_document_is_one_self_contained_html_document(pagemod):
     html = pagemod.document("T", "body")
     assert html.startswith("<!DOCTYPE html>")

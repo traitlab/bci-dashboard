@@ -246,6 +246,17 @@ def scoped_photo_page(template: str, scope_dir: str, available) -> str:
     return head + sep + mark_first_use(rest.replace("__SCOPE__", byline))
 
 
+def _name_regions_once(body: str) -> str:
+    """A scroll box is named by its columns, so two tables with the same columns
+    on one page get one name. A screen reader lists regions by name: the repeats are numbered."""
+    seen: dict[str, int] = {}
+
+    def numbered(m: re.Match) -> str:
+        n = seen[m[1]] = seen.get(m[1], 0) + 1
+        return m[0] if n == 1 else f'role="region" aria-label="{m[1]} ({n})"'
+    return re.sub(r'role="region" aria-label="((?:Table|Chart): [^"]*)"', numbered, body)
+
+
 def document(title: str, body: str, *, current: str = "", available=None, merged: str = "") -> str:
     """One self-contained file: every style and script inlined, nothing fetched.
 
@@ -253,7 +264,7 @@ def document(title: str, body: str, *, current: str = "", available=None, merged
     """
     available = OPERATIONAL_PAGES if available is None else available
     body = (navigation(current, available=available, stamp=data_stamp(merged))
-            + '<main id="main-content" tabindex="-1">' + mark_first_use(body) + '</main>')
+            + '<main id="main-content" tabindex="-1">' + _name_regions_once(mark_first_use(body)) + '</main>')
     return ("<!DOCTYPE html>\n"
             '<html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
