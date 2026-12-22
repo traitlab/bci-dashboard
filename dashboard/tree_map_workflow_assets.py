@@ -1,8 +1,6 @@
 """Content and template of the page that shows how the tree map is built: every input file, layer, rule and output of one build, and what flows where.
 
-The counts are those of the build named in BUILD. They are written here by hand from that build's log and tables, and only in this file, so a new build means a new read of this file."""
-
-BUILD = "Counts from <b>the build of 22 Dec 2026</b> · code 1c868e4 · written 22 Dec 2026"
+The counts are those of the map build in input/tree_map_build.json, typed here from that build's log and tables. The builder replaces each count that the map publishes with that of the live build and names the build; the other counts stay as typed until this file is read against a new build."""
 
 JOIN, DROP, REFUSE = ('<b class="tag join">join</b>', '<b class="tag drop">drop</b>', '<b class="tag drop">refuse</b>')
 UNKNOWN = '<b class="tag unknown">date not recorded</b>'

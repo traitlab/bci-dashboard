@@ -400,6 +400,30 @@ jobs:
         # docs/embedding-atlas.html is not in git. The build above writes it; if its
         # rebuild failed, the build keeps the page the site serves now. With neither, the site must not ship.
         run: test -s docs/embedding-atlas.html || { echo '::error::docs/embedding-atlas.html was not built; refusing to publish.'; exit 1; }
+      - name: Take the counts of the live tree map for the page on how the map is built
+        # The map is built and published elsewhere. Its counts and code version are read here on every
+        # run, so the page follows a new map with no edit. Only whole numbers leave the two files. On a
+        # failure the page keeps the counts in git and names the build they are from.
+        continue-on-error: true
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.ARBUTUS_S3_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.ARBUTUS_S3_SECRET_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+          AWS_EC2_METADATA_DISABLED: 'true'
+          ARBUTUS_S3_ENDPOINT: ${{ vars.ARBUTUS_S3_ENDPOINT }}
+          BCI_TREE_MAP_FOLDER: ${{ secrets.BCI_TREE_MAP_FOLDER }}
+        run: |
+          umask 077
+          map="$RUNNER_TEMP/bci-private/tree-map"
+          mkdir -p "$map"
+          # stderr is dropped: an error of the client can name the folder.
+          for name in stats.json inputs.json; do
+            aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 cp "s3://$BCI_TREE_MAP_FOLDER/$name" "$map/$name" --only-show-errors 2>/dev/null
+          done
+          # the day the statistics were uploaded, in UTC: the first column of the listing
+          modified=$(aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 ls "s3://$BCI_TREE_MAP_FOLDER/stats.json" 2>/dev/null | awk '{print $1; exit}')
+          python dashboard/build_tree_map_workflow.py --stats "$map/stats.json" --inputs "$map/inputs.json" --date "$modified"
+          grep -o '<p class="build">[^<]*<b>[^<]*</b>[^<]*' docs/tree-map-workflow.html
       - name: Upload only the verified public site
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
