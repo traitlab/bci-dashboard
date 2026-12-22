@@ -424,6 +424,23 @@ jobs:
           modified=$(aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 ls "s3://$BCI_TREE_MAP_FOLDER/stats.json" 2>/dev/null | awk '{print $1; exit}')
           python dashboard/build_tree_map_workflow.py --stats "$map/stats.json" --inputs "$map/inputs.json" --date "$modified"
           grep -o '<p class="build">[^<]*<b>[^<]*</b>[^<]*' docs/tree-map-workflow.html
+      - name: Open or close the issue on counts typed for an older map build
+        # One issue, stable title, opened once: the page says its typed counts are from an
+        # older build than the live map. Closed when both are one build again. Never fails the refresh.
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title='Explainer counts are from an older map build'
+          number=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if grep -q 'The other counts are from' docs/tree-map-workflow.html; then
+            if [ -z "$number" ]; then
+              gh issue create --title "$title" --body 'The tree map was built again. On the page on how the map is built, the counts that the map publishes follow the live map. The counts typed in `dashboard/tree_map_workflow_assets.py` are still those of the build in `input/tree_map_build.json`, and the line under the title of the page says so. To close this: read the typed counts against the log of the new build, then run `dashboard/build_tree_map_workflow.py` with `--stats`, `--inputs`, `--date` and `--write-build`, and commit. The next deploy closes this issue.'
+            fi
+          elif [ -n "$number" ]; then
+            gh issue close "$number" --comment 'The page and the live map are one build again.'
+          fi
       - name: Upload only the verified public site
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
         with:
