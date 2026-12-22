@@ -242,8 +242,8 @@ def test_a_moves_key_that_parses_to_nothing_is_an_error(tmp_path, line):
         hc.link_project_moves(str(p))
 
 
-def test_the_shipped_config_moves_plots_old_into_plots():
-    assert hc.link_project_moves() == {"cm7axzuax0lat07vw4o2va3zk": LEGACY_B}
+def test_the_shipped_config_moves_the_retired_projects_into_their_successors():
+    assert hc.link_project_moves() == {"cm7axzuax0lat07vw4o2va3zk": LEGACY_B, "cm66wsv5u05pl070g92gt9vfv": LEGACY_A}
 
 
 # --- Coverage, so a page never ships a half-empty column silently ---
