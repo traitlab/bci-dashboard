@@ -232,7 +232,7 @@ Gap: `--radius` is used 21 times, but literal radii of 3px, 4px, 5px, 6px, 7px, 
 ## Components
 
 ### Navigation
-- **Style:** a row of text tabs in slate at 14px, each 48px tall (44px on a phone) with 10px by 12px padding. Hover gives a pale fill and green text.
+- **Style:** a row of text tabs in slate at 14px, each 48px tall (44px on a phone) with 10px by 12px padding and square corners, 8px above the line that closes the bar. Hover gives a pale fill and green text.
 - **Current page:** pale fill, green text at weight 650, 3px green underline, marked with `aria-current`.
 - **Phone:** the row stops wrapping and scrolls sideways with the scrollbar hidden. **Skip link:** first in the page, off-screen until focused.
 - **Data stamp:** one slate line under the tabs stating the day the labels were merged. Shown on the landing, model-health and queue pages, not on pages whose data has no single date.
