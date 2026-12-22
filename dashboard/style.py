@@ -253,7 +253,8 @@ details.panel:target>summary{background:#e3f2fd}
 
 /* No room for two columns on a phone; the vendored 640px query stays as it is. */
 @media(max-width:640px){
-  .hero,.hero.wide{grid-template-columns:1fr}
+  .hero,.hero.wide{grid-template-columns:minmax(0,1fr)}
+  .metric .row{flex-wrap:wrap}
   .controls .showall{min-height:44px}
   a.src{display:inline-block;padding:12px 0}
 }
