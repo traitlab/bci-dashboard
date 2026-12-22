@@ -10,6 +10,8 @@
     "photos": 7304,
     "photos_placed": 7130,
     "photo_crowns": 6811,
+    "named": 15304,
+    "closeup_named": 5406,
     "outline": {
       "canopyrs": 205911,
       "avuelo": 5213,
@@ -17,11 +19,12 @@
       "trail_no_rtk_2026": 2474
     },
     "known_by": {
-      "none": 202652,
-      "field": 9898,
+      "none": 202612,
+      "field": 9820,
       "closeup": 3357,
       "agree": 1742,
-      "differ": 307
+      "differ": 307,
+      "photos": 118
     },
     "closeup_status": {
       "labelled": 5406,
