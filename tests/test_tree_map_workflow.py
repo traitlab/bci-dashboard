@@ -70,7 +70,45 @@ def test_every_input_file_states_its_version(builder):
 
 def test_the_counts_live_in_the_assets_file_only(builder):
     assert not re.search(r"\d,\d{3}", (DASHBOARD / "build_tree_map_workflow.py").read_text(encoding="utf-8"))
-    assert builder.assets.BUILD.startswith("Counts from <b>the build of 22 Dec 2026</b>")
+    assert ">Counts from <b>the build of 22 Dec 2026</b> · code 1c868e4</p>" in (DASHBOARD.parent / "docs" / builder.PAGE).read_text(encoding="utf-8")
+
+
+def test_every_count_that_the_map_publishes_is_on_the_page(builder, workflow_page):
+    base = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))
+    assert set(base["counts"]) == set(builder.COUNTS)
+    for name, count in base["counts"].items():
+        assert re.search(rf"(?<![\w,]){count:,}(?![\w,])", workflow_page), name
+
+
+def test_a_later_map_build_changes_the_counts_and_the_build_line_with_no_edit(builder, tmp_path):
+    base = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))
+    later = {"date": "2027-01-05", "code": "abcdef0", "counts": base["counts"] | {"trees that disagree": 301, "trees": 270001}}
+    builder.build(tmp_path / "page.html", later)
+    page, views = (tmp_path / "page.html").read_text(encoding="utf-8"), (tmp_path / "tree-map-views.json").read_text(encoding="utf-8")
+    assert "<span>301 trees</span>" in page and "<dd>301</dd>" in page and "Of the 301 trees whose labels disagree now" in page
+    assert "288" not in re.sub(r"<style.*?</style>|<script.*?</script>", "", page, flags=re.S) and '"301 trees"' in views
+    assert "vector tiles of 270,001 trees" in page and "266,064" not in page + views
+    assert "from <b>the build of 5 Jan 2027</b> · code abcdef0. The other counts are from <b>the build of 22 Dec 2026</b> · code 1c868e4." in page
+    # numbers in styles, and counts the map does not publish, stay
+    assert "font-size:26px" in page and "266,066" in page
+
+
+def test_the_build_is_read_from_the_two_files_of_the_map_and_holds_whole_numbers_only(builder, tmp_path):
+    import gzip
+    base = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))
+    stats = {"runs": [{"run": run, "n": 5} for run in ("closeup-waypoint", "avuelo", "trail_rtk_2025", "trail_no_rtk_2026")], "views": {"trees": 9, "held": ["a", "b"]},
+             "right": {"relabelled": [4, 3, 2, 1]}, "trees": 7, "observations": 8, "labelled": 6, "labelbox": 5,
+             "outlines": {"layers": {"island-20250616": 1, "plots": 2, "labels": 3}, "sources": {"labels/" + key: 4 for key in ("trail_rtk_2025", "trail_no_rtk_2026", "avuelo", "closeup_benchmark", "closeup")}},
+             "layers": {key: 1 for key in ("island-20250616", "plots", "island-20250616,plots", "island-20250616,labels", "island-20250616,plots,labels")},
+             "sets": {key: 2 for key in ("guess:june-model-mosaic", "guess:june-model-photos", "label:closeup", "waypoint:closeup-waypoint")}, "origins": {"Manual,Predicted": 3}, "month_sets": {"": 1}}
+    (tmp_path / "stats.json").write_bytes(gzip.compress(json.dumps(stats).encode()))
+    build = builder.read_build(builder._json(tmp_path / "stats.json"), {"code": "abcdef0123", "config": "/a/path"}, "2027-01-05")
+    assert build["code"] == "abcdef0" and build["counts"]["trees held out"] == 2 and build["counts"]["trees that disagree"] == 3 and build["counts"]["placed photos"] == 5
+    assert set(build) == set(base) and all(type(count) is int for count in build["counts"].values())
+    with pytest.raises(SystemExit, match="has no labelled"):
+        builder.read_build({key: value for key, value in stats.items() if key != "labelled"}, {"code": "abcdef0"}, "2027-01-05")
+    with pytest.raises(SystemExit, match="no code version"):
+        builder.read_build(stats, {}, "2027-01-05")
 
 
 def test_the_page_names_no_token_project_id_or_address_of_labelbox(workflow_page):
