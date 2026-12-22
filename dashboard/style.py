@@ -239,6 +239,8 @@ details.panel:target>summary{background:#e3f2fd}
 /* Seven or more columns cannot fit a phone: squeezed, a cell breaks to a word per line.
    They keep a readable width and the box scrolls; the species name stays in view. */
 @media(max-width:640px){.tscroll table:has(th:nth-child(7)){min-width:48rem}
+  .tscroll table:has(th:nth-child(6)) td:first-child{min-width:8rem}
+  .controls label,.controls select{max-width:100%}
   #species-table td:first-child,#species-table th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}
   #species-table th:first-child{background:var(--pale)}}
 /* A scroll box traps a sticky heading, and at this width the species table needs no box. */
