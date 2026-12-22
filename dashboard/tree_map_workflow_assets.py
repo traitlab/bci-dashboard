@@ -27,7 +27,7 @@ ENTRY = {
     "plot-census": ("SpeciesName and Sp6", DROP + " plots gigante and sherman. A code that is not six characters is left empty."),
     "trail-2025": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 6,551 crowns without a species stay as outlines."),
     "trail-2026": ("First filled of: especie_arbol_nueva, tree_specie_bcnm, tree_specie", "No row is dropped. The 3,793 crowns without a species stay as outlines."),
-    "closeup": ("The Labelbox label at the centre of the close-up photo", "No polygon is dropped. The 562 crowns without a species stay as outlines. 2,945 are marked as benchmark crowns (they have a train, valid or test split), 2,473 are the rest."),
+    "closeup": ("The Labelbox label at the centre of the close-up photo", "No polygon is dropped. The 562 crowns without a species stay as outlines. 2,945 are marked as benchmark crowns (they have a train, valid or test split), 2,473 are the rest. The run notes of the 1 Dec model give the split as 1,757 train, 432 valid and 756 test crowns."),
     "labelbox": ("The species of the close-up crowns", "Also adds the photo link, the photo day and the label days, matched on the photo file name. A crown whose photos sit on two Labelbox rows gets no link, and one whose photos are from two days gets no photo day."),
 }
 
@@ -113,7 +113,7 @@ NODES = (
     ("plot-outlines", 2, 2, 1, "Plot outlines", "second model segmentation", False,
      "The plot-mosaic segmentation as a second layer of model outlines.", (("Rows", "73,876"),), ""),
     ("crown-table", 2, 3, 5, "Crown table", "27,858 labelled-source crowns\nOne row per crown, with source, tag, species, date, mosaic, photo link\nFirst join: crowns of different sources into one tree", True,
-     "All crowns that come from people. The four labelled sources are put in one table, one row per crown. This is where the first joins and the first drops happen.",
+     "All crowns that come from people. The four labelled sources are put in one table, one row per crown. This is where the first joins and the first drops happen. No source holds exactly 7,000 labels, a figure used in meetings. The nearest count is the 6,830 named trail crowns: 4,434 in the 2025 layer and 2,396 in the 2026 layer.",
      (("Rows", "27,858"), ("Columns", "source, tag, species, date, mosaic, photo link")),
      _table(("Source", "Species taken from", "What is dropped or changed"),
             [(name, *ENTRY[key]) for name, key in (("Plot census", "plot-census"), ("Trail, 2025 layer", "trail-2025"), ("Trail, 2026 layer", "trail-2026"), ("Close-up", "closeup"), ("Labelbox", "labelbox"))])
@@ -165,7 +165,7 @@ NODES = (
      (("Rows", "266,064 trees drawn"),), '<p>The dashboard shows the tree map to signed-in members.</p>'
      "<p>The count at the bottom left of the map is the trees with a dated outline in the months chosen on the date slider. With all months chosen it is 222,797: the 220,742 trees with an island outline, plus 2,055 trees that have a dated plot or trail label and no island crown. That is why it is above the 220,744 island outlines. The 43,267 trees with no date are drawn but not in that count.</p>"
      "<p>Signed-in members can export the trees in view as CSV or GeoPackage, under \"Export the trees in view\". The data has no licence for reuse yet. Ask the team before reusing it.</p>"
-     "<p>A training set can also be exported from the tree database: one file per split, one row per crown.</p>"),
+     "<p>A training set can also be exported from the tree database: one file per split, one row per crown. The export carries no version id of the database it came from.</p>"),
 
     ("disagree", 3, 7, 1, "Label sources disagree", "314 trees", False,
      "314 trees carry two or more labels that give different names, mostly from two sources. The map draws these trees with a dashed outline.", (("Trees", "314"),), ""),
