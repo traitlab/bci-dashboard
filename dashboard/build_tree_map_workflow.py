@@ -19,7 +19,8 @@ import tree_map_workflow_assets as assets
 
 PAGE = "tree-map-workflow.html"
 BUILD_FILE = Path(__file__).resolve().parent.parent / "input" / "tree_map_build.json"
-# Count -> where the stats.json of the map holds it. A list counts as its length; a run is read by its name.
+# Count -> where the stats.json of the map holds it. A list counts as its length; a run is read by its name. A sum or difference of paths is written "a.b + c.d - e.f".
+# read_build adds kinds (runs of one kind), dated (trees with a date), source_trees (trees with a source) and species (rows of the species table) to what the map publishes.
 COUNTS = {
     "trees": "trees", "observations": "observations", "trees a person named": "labelled", "close-up crowns": "labelbox",
     "island outlines": "outlines.layers.island-20250616", "plot outlines": "outlines.layers.plots", "labelled crowns": "outlines.layers.labels",
@@ -31,8 +32,17 @@ COUNTS = {
     "trees with an island outline": "sets.guess:june-model-mosaic", "trees of the photo model": "sets.guess:june-model-photos",
     "close-up crowns with a species": "sets.label:closeup", "trees with a placed photo": "sets.waypoint:closeup-waypoint",
     "placed photos": "runs.closeup-waypoint", "plot census labels": "runs.avuelo", "trail labels 2025": "runs.trail_rtk_2025", "trail labels 2026": "runs.trail_no_rtk_2026",
-    "drawn by hand on a model crown": "origins.Manual,Predicted", "trees with no date": "month_sets.", "trees of the one-date view": "views.trees", "trees held out": "views.held",
+    "trees with no date": "month_sets.", "trees of the one-date view": "views.trees", "trees held out": "views.held",
     "trees that disagree": "right.relabelled.1", "genus beside species": "right.relabelled.3",
+    "trail crowns 2025 without a species": "outlines.sources.labels/trail_rtk_2025 - runs.trail_rtk_2025",
+    "trail crowns 2026 without a species": "outlines.sources.labels/trail_no_rtk_2026 - runs.trail_no_rtk_2026",
+    "close-up crowns without a species": "labelbox - sets.label:closeup", "predictions": "kinds.guess", "crowns with a species": "kinds.label",
+    "named trail crowns": "runs.trail_rtk_2025 + runs.trail_no_rtk_2026", "trees counted over all months": "dated", "trees counted with no island outline": "dated - sets.guess:june-model-mosaic",
+    "trees with a prediction": "trees - layers.labels", "held trees with an island outline": "sets.guess:june-model-mosaic - views.trees",
+    "trees of the plot census": "source_trees.labels/avuelo", "trees of the 2025 trail layer": "source_trees.labels/trail_rtk_2025", "trees of the 2026 trail layer": "source_trees.labels/trail_no_rtk_2026",
+    "species on the map table": "species.named", "species with a score": "species.scored", "species with 10 test crowns": "species.tested",
+    "trees in the database": "database.trees", "outlines in the database": "database.outlines", "cases to review": "database.review", "trees that are alive": "database.status.alive",
+    "labelled crown only": "database.layers.labels", "plot and labelled crown": "database.layers.plots,labels", "named trees with no island outline": "database.named_off_island",
 }
 MONTHS = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec"
 
@@ -43,23 +53,53 @@ def _json(path):
     return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
 
 
-def read_build(stats, inputs, day):
+def _walk(stats, path):
+    """What stats.json holds at one dotted path. A list is its length."""
+    value = stats
+    try:
+        for key in path.split("."):
+            value = value[int(key)] if isinstance(value, list) else value[key]
+    except (KeyError, IndexError, TypeError, ValueError):
+        raise LookupError(path) from None
+    return len(value) if isinstance(value, list) else value
+
+
+def _count(stats, expression):
+    """One path, or paths joined by " + " and " - ": a whole number, never below 0."""
+    terms = re.split(r" ([+-]) ", expression)
+    values = [_walk(stats, path) for path in terms[::2]]
+    if any(type(value) is not int for value in values):
+        raise SystemExit(f"{expression} in stats.json of the map is not a whole number")
+    total = values[0] + sum(value if sign == "+" else -value for sign, value in zip(terms[1::2], values[1:]))
+    if total < 0:
+        raise SystemExit(f"{expression} in stats.json of the map is below 0")
+    return total
+
+
+def read_build(stats, inputs, day, baseline=None):
     """The day, code version and COUNTS of one map build: whole numbers only, and nothing else of its two files."""
     code = str(inputs.get("code", ""))[:7]
     if not re.fullmatch(r"[0-9a-f]{7}", code):
         raise SystemExit("inputs.json of the map names no code version")
-    stats = stats | {"runs": {run["run"]: run["n"] for run in stats.get("runs", [])}}
-    counts = {}
+    runs, derived = stats.get("runs", []), {}
+    derived["runs"] = {run["run"]: run["n"] for run in runs}
+    derived["kinds"] = {kind: sum(run["n"] for run in runs if run["kind"] == kind) for kind in {run["kind"] for run in runs}}
+    if "month_sets" in stats:
+        derived["dated"] = sum(n for months, n in stats["month_sets"].items() if months)
+    if "sources" in stats:
+        derived["source_trees"] = {key: sum(n for combo, n in stats["sources"].items() if key in combo.split(",")) for key in {key for combo in stats["sources"] for key in combo.split(",")}}
+    if "species_table" in stats:
+        rows = [row for row in stats["species_table"] if "rank" not in row]
+        derived["species"] = {"named": len(rows), "scored": sum(row["test"] >= 1 for row in rows), "tested": sum(row["test"] >= 10 for row in rows)}
+    counts, stats = {}, stats | derived
     for name, path in COUNTS.items():
-        value = stats
         try:
-            for key in path.split("."):
-                value = value[int(key)] if isinstance(value, list) else value[key]
-        except (KeyError, IndexError, TypeError, ValueError):
-            raise SystemExit(f"stats.json of the map has no {path}") from None
-        counts[name] = len(value) if isinstance(value, list) else value
-        if type(counts[name]) is not int:
-            raise SystemExit(f"{path} in stats.json of the map is not a whole number")
+            counts[name] = _count(stats, path)
+        except LookupError as gone:
+            # shortcut: the map's database key is not published yet, so its counts keep the typed value; drop this once a map build publishes it
+            if not path.startswith("database.") or name not in (baseline or {}):
+                raise SystemExit(f"stats.json of the map has no {gone}") from None
+            counts[name] = baseline[name]
     return {"date": date.fromisoformat(day).isoformat(), "code": code, "counts": counts}
 
 
@@ -69,7 +109,7 @@ def _follow(text, base, live):
     if len(new) < len(COUNTS):
         raise SystemExit("two counts in tree_map_build.json are the same number, so the text cannot tell them apart")
     # shortcut: a count is found by its digits, so the same number typed for another thing would follow it too; name such a number apart in the text when a build makes the two differ
-    return re.sub(r"(?<![\w,.#+/=-])(?:" + "|".join(sorted(new, key=len, reverse=True)) + rf")(?![\w,+/=%]|\.\d| (?:{MONTHS}))", lambda found: new[found.group()], text)
+    return re.sub(r"(?<![\w,.#+/=-])(?:" + "|".join(sorted(new, key=len, reverse=True)) + rf")(?![\w+/=%]|[,.]\d| (?:{MONTHS}))", lambda found: new[found.group()], text)
 
 
 def _stamp(base, live):
@@ -176,7 +216,7 @@ if __name__ == "__main__":
     parser.add_argument("--date", help="day of that build, as 2026-12-22")
     parser.add_argument("--write-build", action="store_true", help="write that build to input/tree_map_build.json: only after the text was read against it")
     args = parser.parse_args()
-    live = read_build(_json(args.stats), _json(args.inputs), args.date) if args.stats else None
+    live = read_build(_json(args.stats), _json(args.inputs), args.date, json.loads(BUILD_FILE.read_text(encoding="utf-8"))["counts"]) if args.stats else None
     if args.write_build:
         BUILD_FILE.write_text(json.dumps(live, indent=1) + "\n", encoding="utf-8")
     build(args.output, live)

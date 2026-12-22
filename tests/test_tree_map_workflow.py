@@ -90,25 +90,81 @@ def test_a_later_map_build_changes_the_counts_and_the_build_line_with_no_edit(bu
     assert "vector tiles of 270,001 trees" in page and "266,064" not in page + views
     assert "from <b>the build of 5 Jan 2027</b> · code abcdef0. The other counts are from <b>the build of 22 Dec 2026</b> · code 1c868e4." in page
     # numbers in styles, and counts the map does not publish, stay
-    assert "font-size:26px" in page and "266,066" in page
+    assert "font-size:26px" in page and "10,448" in page
+
+
+def _stats():
+    """A map's stats.json with every path of COUNTS, each count a different small number where it can be."""
+    runs = [{"run": run, "kind": kind, "n": n} for run, kind, n in (("closeup-waypoint", "waypoint", 5), ("avuelo", "label", 6), ("trail_rtk_2025", "label", 7), ("trail_no_rtk_2026", "label", 8),
+                                                                    ("r2", "guess", 100), ("v1.0-kd", "guess", 20))]
+    return {"runs": runs, "views": {"trees": 9, "held": ["a", "b"]}, "right": {"relabelled": [4, 3, 2, 1]}, "trees": 700, "observations": 8, "labelled": 6, "labelbox": 50,
+            "outlines": {"layers": {"island-20250616": 1, "plots": 2, "labels": 3}, "sources": {"labels/" + key: 40 for key in ("trail_rtk_2025", "trail_no_rtk_2026", "avuelo", "closeup_benchmark", "closeup")}},
+            "layers": {key: 1 for key in ("island-20250616", "plots", "island-20250616,plots", "island-20250616,labels", "island-20250616,plots,labels", "labels")},
+            "sets": {key: 30 for key in ("guess:june-model-photos", "label:closeup", "waypoint:closeup-waypoint")} | {"guess:june-model-mosaic": 12}, "month_sets": {"": 1, "2025-06": 10, "2025-06,2026-01": 5},
+            "sources": {"labels/avuelo": 3, "labels/avuelo,labels/closeup": 2, "labels/trail_rtk_2025": 4, "labels/trail_no_rtk_2026": 1},
+            "species_table": [{"name": "a", "test": 12}, {"name": "b", "test": 1}, {"name": "c", "test": 0}, {"name": "d", "test": 50, "rank": "genus"}]}
 
 
 def test_the_build_is_read_from_the_two_files_of_the_map_and_holds_whole_numbers_only(builder, tmp_path):
     import gzip
     base = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))
-    stats = {"runs": [{"run": run, "n": 5} for run in ("closeup-waypoint", "avuelo", "trail_rtk_2025", "trail_no_rtk_2026")], "views": {"trees": 9, "held": ["a", "b"]},
-             "right": {"relabelled": [4, 3, 2, 1]}, "trees": 7, "observations": 8, "labelled": 6, "labelbox": 5,
-             "outlines": {"layers": {"island-20250616": 1, "plots": 2, "labels": 3}, "sources": {"labels/" + key: 4 for key in ("trail_rtk_2025", "trail_no_rtk_2026", "avuelo", "closeup_benchmark", "closeup")}},
-             "layers": {key: 1 for key in ("island-20250616", "plots", "island-20250616,plots", "island-20250616,labels", "island-20250616,plots,labels")},
-             "sets": {key: 2 for key in ("guess:june-model-mosaic", "guess:june-model-photos", "label:closeup", "waypoint:closeup-waypoint")}, "origins": {"Manual,Predicted": 3}, "month_sets": {"": 1}}
+    stats = _stats()
     (tmp_path / "stats.json").write_bytes(gzip.compress(json.dumps(stats).encode()))
-    build = builder.read_build(builder._json(tmp_path / "stats.json"), {"code": "abcdef0123", "config": "/a/path"}, "2027-01-05")
-    assert build["code"] == "abcdef0" and build["counts"]["trees held out"] == 2 and build["counts"]["trees that disagree"] == 3 and build["counts"]["placed photos"] == 5
-    assert set(build) == set(base) and all(type(count) is int for count in build["counts"].values())
+    build = builder.read_build(builder._json(tmp_path / "stats.json"), {"code": "abcdef0123", "config": "/a/path"}, "2027-01-05", base["counts"])
+    counts = build["counts"]
+    assert build["code"] == "abcdef0" and counts["trees held out"] == 2 and counts["trees that disagree"] == 3 and counts["placed photos"] == 5
+    assert set(build) == set(base) and set(counts) == set(base["counts"]) and all(type(count) is int for count in counts.values())
+    # sums and differences of what the map publishes
+    assert counts["predictions"] == 120 and counts["crowns with a species"] == 21 and counts["named trail crowns"] == 15 and counts["trail crowns 2025 without a species"] == 33
+    assert counts["close-up crowns without a species"] == 20 and counts["trees counted over all months"] == 15 and counts["trees with a prediction"] == 699 and counts["held trees with an island outline"] == 3 and counts["trees counted with no island outline"] == 3
+    assert (counts["trees of the plot census"], counts["trees of the 2025 trail layer"], counts["trees of the 2026 trail layer"]) == (5, 4, 1)
+    assert (counts["species on the map table"], counts["species with a score"], counts["species with 10 test crowns"]) == (3, 2, 1)
     with pytest.raises(SystemExit, match="has no labelled"):
         builder.read_build({key: value for key, value in stats.items() if key != "labelled"}, {"code": "abcdef0"}, "2027-01-05")
+    with pytest.raises(SystemExit, match="has no species.named"):  # a derived count of a table the map does not publish
+        builder.read_build({key: value for key, value in stats.items() if key != "species_table"}, {"code": "abcdef0"}, "2027-01-05")
     with pytest.raises(SystemExit, match="no code version"):
         builder.read_build(stats, {}, "2027-01-05")
+
+
+def test_a_count_is_a_path_or_a_sum_or_difference_of_paths_and_is_a_whole_number(builder):
+    stats = {"a": {"b": 10, "c,d": 4, "e/f-g": 3}, "h": [1, 2], "x": 2.5}
+    assert builder._count(stats, "a.b") == 10 and builder._count(stats, "h") == 2
+    assert builder._count(stats, "a.b + a.c,d - a.e/f-g + h") == 13
+    for bad in ("a.b + ", "a.b + a.zz", "a.b +a.c,d", "a.b  - a.c,d"):
+        with pytest.raises(LookupError):
+            builder._count(stats, bad)
+    with pytest.raises(SystemExit, match="x in stats.json of the map is not a whole number"):
+        builder._count(stats, "x")
+    with pytest.raises(SystemExit, match="a.b - x in stats.json of the map is not a whole number"):
+        builder._count(stats, "a.b - x")
+    with pytest.raises(SystemExit, match="below 0"):
+        builder._count(stats, "a.c,d - a.b")
+
+
+def test_a_count_under_database_keeps_its_typed_value_until_the_map_publishes_it(builder):
+    base = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))["counts"]
+    stats = _stats()
+    kept = builder.read_build(stats, {"code": "abcdef0"}, "2027-01-05", base)["counts"]
+    assert kept["trees in the database"] == 266066 and kept["trees that are alive"] == 265564 and kept["labelled crown only"] == base["labelled crown only"]
+    live = stats | {"database": {"trees": 1, "outlines": 2, "review": 3, "status": {"alive": 4}, "layers": {"labels": 5, "plots,labels": 6}, "named_off_island": 7}}
+    followed = builder.read_build(live, {"code": "abcdef0"}, "2027-01-05", base)["counts"]
+    assert [followed[name] for name in ("trees in the database", "outlines in the database", "cases to review", "trees that are alive", "labelled crown only", "plot and labelled crown",
+                                         "named trees with no island outline")] == [1, 2, 3, 4, 5, 6, 7]
+    # a path outside database stops the build, and so does a database path with no typed value to keep
+    with pytest.raises(SystemExit, match="has no trees"):
+        builder.read_build({key: value for key, value in stats.items() if key != "trees"}, {"code": "abcdef0"}, "2027-01-05", base)
+    with pytest.raises(SystemExit, match="has no database.trees"):
+        builder.read_build(stats, {"code": "abcdef0"}, "2027-01-05")
+
+
+def test_a_sum_follows_the_map_and_nothing_historical_moves(builder, tmp_path):
+    base = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))
+    later = {"date": "2027-01-05", "code": "abcdef0", "counts": base["counts"] | {"predictions": 623589, "trail crowns 2025 without a species": 6552, "species with 10 test crowns": 117}}
+    builder.build(tmp_path / "page.html", later)
+    page = (tmp_path / "page.html").read_text(encoding="utf-8")
+    assert "5 runs · 623,589 predictions" in page and "623,588" not in page and "The 6,552 crowns without a species" in page and "117 of the 210 species" in page
+    assert "235 are two different names" in page and "281 trees whose labels then disagreed" in page
 
 
 def test_the_page_names_no_token_project_id_or_address_of_labelbox(workflow_page):
