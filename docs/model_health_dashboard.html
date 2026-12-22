@@ -34,44 +34,46 @@ summary:hover{text-decoration:underline}
   body{background:#fff;max-width:none;padding:0}
   summary{color:#333}
 }
+:root{--grey-text:#424242;--grey-rule:#e0e0e0;--blue-ink:#1565c0;--ink-strong:#212121;--slate-ink:#37474f;--grey-quiet:#6d6d6d;--grey-note:#616161;--blue-rule:#cfd8dc;--grey-wash:#f5f5f5}
 body{max-width:1120px}
 h1{margin-bottom:2px}
-.intro{font-size:0.95rem;color:#424242;margin:10px 0 22px}
+.intro{font-size:0.95rem;color:var(--grey-text);margin:10px 0 22px}
 .caveat{font-size:0.85rem;color:#5d4037;background:#fbf3ec;border:1px solid #e3c3a8;
   border-radius:6px;padding:12px 16px;margin:14px 0 0}
 .caveat strong{color:#3e2723}
 .caveat p+p{margin-top:8px}
 .hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:6px}
 .hero .metric{
-  background:#fff;border:1px solid #e0e0e0;border-radius:8px;
+  background:var(--paper);border:1px solid var(--grey-rule);border-radius:8px;
   padding:14px 18px 16px;box-shadow:0 1px 3px rgba(0,0,0,0.04);
 }
 .hero .metric.first{border-color:#90caf9;background:#f3f9ff}
 .hero .metric .e{font-size:0.68rem;font-weight:700;letter-spacing:0.07em;
-  text-transform:uppercase;color:#1565c0;margin-bottom:6px}
-.hero .metric .v{font-size:2rem;font-weight:700;color:#212121;line-height:1.1}
-.hero .metric .l{font-size:0.86rem;font-weight:600;color:#37474f;margin-top:6px}
-.hero .metric .n{font-size:0.82rem;color:#6d6d6d;margin-top:4px}
-.hero .metric .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.hero .metric .src{font-size:0.82rem;font-weight:600;color:#1565c0;
+  text-transform:uppercase;color:var(--blue-ink);margin-bottom:6px}
+.hero .metric .v{font-size:2rem;font-weight:700;color:var(--ink-strong);line-height:1.1}
+.hero .metric .l{font-size:0.86rem;font-weight:600;color:var(--slate-ink);margin-top:6px}
+.hero .metric .n{font-size:0.82rem;color:var(--grey-quiet);margin-top:4px}
+.hero .metric .row{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;justify-content:space-between}
+.hero .metric .src{font-size:0.82rem;font-weight:600;color:var(--blue-ink);
   white-space:nowrap;text-align:right}
 .hero.wide{grid-template-columns:repeat(3,minmax(0,1fr))}
 .statusbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;
-  font-size:0.82rem;color:#424242;margin:14px 0 6px}
+  font-size:0.82rem;color:var(--grey-text);margin:14px 0 6px}
 .statusbar button{border:0;cursor:pointer;font-family:inherit}
-.note{font-size:0.82rem;color:#616161;margin-top:10px}
-.note strong{color:#424242}
-.ask{font-size:0.88rem;color:#37474f;margin-bottom:12px}
+.note{font-size:0.82rem;color:var(--grey-note);margin-top:10px}
+.note strong{color:var(--grey-text)}
+.note+.tscroll{margin-top:8px}
+.ask{font-size:0.88rem;color:var(--slate-ink);margin-bottom:12px}
 .ask b{color:#1a1a1a}
 .warn{
   background:#fff8e1;border:1px solid #ffe082;border-radius:6px;
   padding:12px 16px;font-size:0.85rem;color:#5d4037;margin:12px 0;
 }
 .rec button.primary,.controls button{font:inherit;font-weight:600;cursor:pointer;
-  padding:8px 14px;border:0;border-radius:6px;background:#245743;color:#fff}
+  padding:8px 14px;border:0;border-radius:6px;background:var(--green);color:var(--paper)}
 .rec button.primary:hover,.controls button:hover{background:#1b4333}
 details.panel{
-  background:#fff;border:1px solid #e0e0e0;border-radius:8px;
+  background:var(--paper);border:1px solid var(--grey-rule);border-radius:8px;
   margin:0 0 14px;padding:4px 20px 4px;box-shadow:0 1px 3px rgba(0,0,0,0.04);
 }
 details.panel>summary{font-size:0.95rem;color:#0d47a1;padding:12px 0}
@@ -80,16 +82,16 @@ details.panel[open]>summary{border-bottom:1px solid #f0f0f0;margin-bottom:4px}
 .controls{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .controls input,.controls select{
   font:inherit;font-size:0.85rem;padding:6px 10px;
-  border:1px solid #cfd8dc;border-radius:6px;background:#fff;
+  border:1px solid #a8bdb0;border-radius:6px;background:var(--paper);
 }
 .controls .count{font-size:0.82rem;color:#52665e}
-.controls .showall{font-size:0.85rem;color:#37474f;display:flex;align-items:center;gap:6px}
+.controls .showall{font-size:0.85rem;color:var(--slate-ink);display:flex;align-items:center;gap:6px;min-height:24px}
 th.sortable{cursor:pointer;user-select:none}
 th.sortable abbr{display:inline-block}
-th.sortable:focus-visible{outline:2px solid #1565c0;outline-offset:-2px}
-th.sortable:after{content:" \2195";color:#6d6d6d;font-size:0.82rem}
-th.sortable.asc:after{content:" \2191";color:#1565c0}
-th.sortable.desc:after{content:" \2193";color:#1565c0}
+th.sortable:focus-visible{outline:2px solid var(--blue-ink);outline-offset:-2px}
+th.sortable:after{content:" \2195";color:var(--grey-quiet);font-size:0.82rem}
+th.sortable.asc:after{content:" \2191";color:var(--blue-ink)}
+th.sortable.desc:after{content:" \2193";color:var(--blue-ink)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .sp{font-style:italic}
 .tag{
@@ -97,60 +99,75 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
   font-size:0.82rem;font-weight:700;white-space:nowrap;
 }
 .tag.reliable{background:#e8f5e9;color:#2e7d32}
-.tag.adequate{background:#e3f2fd;color:#1565c0}
+.tag.adequate{background:#e3f2fd;color:var(--blue-ink)}
 .tag.ranking{background:#ede7f6;color:#5e35b1}
 .tag.unmeasured{background:#fff3e0;color:#bf360c}
 .tag.hard{background:#ffebee;color:#c62828}
 .tag.unreachable{background:#eceff1;color:#455a64}
 .tag.out_of_scope{background:#f5f5f5;color:#666}
-.status-legend{list-style:none;font-size:0.82rem;color:#424242;
+.status-legend{list-style:none;font-size:0.82rem;color:var(--grey-text);
   margin:8px 0 14px;display:flex;flex-direction:column;gap:5px}
 .status-legend li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.terms{list-style:none;font-size:0.86rem;color:#424242}
-.terms li{margin:8px 0;padding-left:12px;border-left:2px solid #e0e0e0}
+.terms{list-style:none;font-size:0.86rem;color:var(--grey-text)}
+.terms li{margin:8px 0;padding-left:12px;border-left:2px solid var(--grey-rule)}
 tr.hidden{display:none}
-.prov{font-size:0.8rem;color:#616161}
+.prov{font-size:0.8rem;color:var(--grey-note)}
 .prov li{margin:5px 0 5px 18px}
 .prov code{
   font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.82rem;
-  background:#f5f5f5;padding:1px 4px;border-radius:3px;
+  background:var(--grey-wash);padding:1px 4px;border-radius:3px;
 }
 section.grp{margin:38px 0 34px}
 section.grp>h2{
-  font-size:1.15rem;font-weight:700;color:#212121;
+  font-size:1.15rem;font-weight:700;color:var(--ink-strong);
   border-bottom:2px solid #d5dde5;padding-bottom:6px;margin-bottom:4px;
 }
 .lede{font-size:0.86rem;color:#546e7a;margin:0 0 14px}
-.subtitle{color:#6d6d6d}
+.subtitle{color:var(--grey-quiet)}
 .tscroll{overflow-x:auto}
-.tscroll:focus-visible{outline:3px solid #287752;outline-offset:-3px}
+.tscroll:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
 td.pair,th.pair{vertical-align:top}
-tr.pair>td,tr.pair>th{border-top:1px solid #cfd8dc}
+tr.pair>td,tr.pair>th{border-top:1px solid var(--blue-rule)}
 th.pair{background:none;font-weight:inherit;color:inherit;border-bottom:1px solid #eeeeee}
-.tally{font-size:0.82rem;color:#6d6d6d;white-space:nowrap;margin-left:6px}
+.tally{font-size:0.82rem;color:var(--grey-quiet);white-space:nowrap;margin-left:6px}
 small{font-size:0.82rem}
 td a{padding:7px 0}
 details.more{margin:2px 0 12px}
 details.more>summary{font-size:0.84rem;font-weight:600}
 th abbr{text-decoration:underline dotted;text-underline-offset:3px}
+a.src{display:inline-block;padding:3px 0}
 details.panel:target>summary{background:#e3f2fd}
 @media(max-width:480px){.tscroll th,.tscroll td{padding-left:2px;padding-right:2px;font-size:0.78rem}
-  .tscroll td:last-child,.tscroll th:last-child{padding-left:6px}}
+  .tscroll td:last-child,.tscroll th:last-child{padding-left:6px}
+  .tscroll td.num+td:not(.num){padding-left:10px}}
+@media(max-width:640px){.tscroll table:has(th:nth-child(7)){min-width:48rem}
+  .tscroll table:has(th:nth-child(6)) td:first-child{min-width:8rem}
+  .controls label,.controls select{max-width:100%}}
+@media(max-width:1167px){#species-table td:first-child,#species-table th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}
+  #species-table th:first-child{background:var(--pale)}}
+@media(min-width:1168px){.tscroll:has(#species-table){overflow-x:visible}#species-table th{position:sticky;top:0;z-index:1}}
 @media print{
   .tscroll{overflow:visible}
 }
 @media(max-width:640px){
-  .hero,.hero.wide{grid-template-columns:1fr}
+  .hero,.hero.wide{grid-template-columns:minmax(0,1fr)}
   .controls .showall{min-height:44px}
-  a.src{display:inline-block;padding:11px 0}
+  a.src{display:inline-block;padding:12px 0}
 }
 :root{--ink:#14201a;--navy:#245743;--green:#245743;--slate:#46544b;--line:#c4cbc3;--paper:#fff;--pale:#eaf1ec;--surface:#f3f6f3;--focus:#287752;--radius:6px;font:15px/1.5 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink);background:var(--surface)}
 body{font-family:inherit;color:var(--ink);background:var(--surface);margin:0;max-width:none;padding:0;line-height:1.5}
 .site-shell{background:var(--paper);border-top:4px solid var(--green);border-bottom:1px solid var(--line);padding:18px max(24px,calc((100% - 1552px)/2)) 0}
+@media(min-width:641px){body[data-workspace=home] .site-shell,body[data-workspace=reports] .site-shell{padding-inline:max(24px,calc((100% - 1120px)/2))}}
 .site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:8px 0 0;padding:0;font-size:14px;line-height:1.5}
-.site-nav a{display:inline-flex;align-items:center;min-height:48px;padding:10px 12px;color:var(--slate);text-decoration:none;border-radius:4px 4px 0 0;border-bottom:3px solid transparent;white-space:nowrap}
-.site-nav a:hover{background:var(--pale);color:var(--green)}
-.site-nav a[aria-current=page]{background:var(--pale);border-bottom-color:var(--green);color:var(--green);font-weight:650}
+.site-nav a,.site-nav summary{box-sizing:border-box;display:inline-flex;align-items:center;min-height:48px;padding:10px 12px;color:var(--slate);text-decoration:none;border-radius:4px 4px 0 0;border-bottom:3px solid transparent;white-space:nowrap}
+.site-nav a:hover,.site-nav summary:hover{background:var(--pale);color:var(--green)}
+.site-nav a[aria-current=page],.site-nav details:has([aria-current=page])>summary{background:var(--pale);border-bottom-color:var(--green);color:var(--green);font-weight:650}
+.site-nav,.site-nav details{position:relative}.site-nav details{margin:0;padding:0;border:0;background:none}
+.site-nav summary{gap:8px;cursor:pointer;list-style:none}.site-nav summary::-webkit-details-marker{display:none}
+.site-nav summary:after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.site-nav details[open]>summary:after{margin-top:3px;transform:rotate(225deg)}
+.site-more{position:absolute;z-index:40;top:100%;left:0;min-width:210px;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 18px rgb(20 32 26/.14)}
+.site-nav .site-more a{display:flex;min-height:44px;padding:10px 12px;border-bottom:0;border-radius:4px}
 .site-stamp{margin:0;padding:2px 0 10px;font-size:14px;color:var(--slate)}
 .site-skip{position:absolute;top:8px;left:8px;z-index:30;transform:translateY(-180%);background:white;color:var(--green);padding:10px 14px}
 .site-skip:focus{transform:none}
@@ -163,7 +180,7 @@ body>header h1{font-size:26px;line-height:1.25;font-weight:650;letter-spacing:-.
 body h1,body[data-workspace]>header h1{font-size:26px;line-height:1.25;font-weight:650;letter-spacing:-.6px}
 body>header p,body>header .subtitle{font-size:14px;color:var(--slate);margin:6px 0 0}
 button,input,select,textarea{font-family:inherit;border-color:#a8bdb0;border-radius:var(--radius);accent-color:var(--green)}
-button,select,input[type=search]{min-height:44px}
+button,select,input[type=search],input[type=number],input[type=email]{min-height:44px;box-sizing:border-box}
 button:hover{background:var(--pale)}
 button:disabled{cursor:default}
 button[aria-pressed=true]{border-color:var(--green)}
@@ -176,11 +193,14 @@ body[data-workspace=reports] .hero .metric.first{background:var(--pale);border-c
 body[data-workspace=reports] .hero .metric .e,body[data-workspace=reports] .hero .metric .src{color:var(--green)}
 body[data-workspace=reports] .hero .metric .e{text-transform:none;letter-spacing:0;font-size:.82rem}
 body[data-workspace=reports] details.panel>summary{color:var(--green)}
+body[data-workspace=reports] th.sortable:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+body[data-workspace=reports] th.sortable.asc:after,body[data-workspace=reports] th.sortable.desc:after{color:var(--green)}
+body[data-workspace=reports] details.panel:target>summary{background:var(--pale)}
 body[data-workspace=reports] .hero .metric,body[data-workspace=reports] details.panel{box-shadow:none;border-color:var(--line);border-radius:var(--radius)}
-@media(max-width:640px){:root{font-size:17.5px}.site-shell{padding:12px 12px 0}.site-nav{gap:0 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.site-nav::-webkit-scrollbar{display:none}.site-nav a:focus-visible{outline-offset:-3px}.site-nav a{font-size:14px;padding:8px;min-height:44px}summary{padding:12px 0}td a{display:inline-block;padding:12px 0}input[type=number]{min-height:44px}body>header{padding:20px 14px 0}body h1,body[data-workspace]>header h1{font-size:23px}body[data-workspace=reports] main{padding:22px 14px 40px}}
+@media(max-width:640px){:root{font-size:17.5px}.site-shell{padding:12px 12px 0}.site-nav{gap:0}.site-nav details{position:static}.site-nav a:focus-visible,.site-nav summary:focus-visible{outline-offset:-3px}.site-nav a,.site-nav summary{font-size:14px;padding:8px 7px;min-height:44px}summary{padding:12px 0}td a{display:inline-block;padding:12px 0}input[type=number]{min-height:44px}body>header{padding:20px 14px 0}body h1,body[data-workspace]>header h1{font-size:23px}body[data-workspace=reports] main{padding:22px 14px 40px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{body{background:#fff;color:#000}.site-shell,.site-skip{display:none}
-body[data-workspace=reports] main{padding:0;max-width:none}}</style></head><body data-workspace="reports"><a class="site-skip" onclick="event.preventDefault();document.getElementById('main-content').focus()" href="#main-content">Skip to content</a><div class="site-shell" role="region" aria-label="Site"><nav class="site-nav" aria-label="Dashboard pages" data-photo-pages="embedding-atlas.html"><a href="tree-map.html">Tree map</a><a href="model_health_dashboard.html" aria-current="page">Model health</a><a href="label_queue_dashboard.html">Labelling queue</a><a href="embedding-atlas.html#view=photos" data-atlas-view="photos" data-site-task="photos" id="similarPhotosTask">Similar photos</a><a href="index.html">Panama canopy</a><a href="about.html">About</a></nav><p class="site-stamp">Data as of 2026-08-27 (Labelbox labels merged)</p></div><script>(function(){var n=document.querySelector(".site-nav"),a=n&&n.querySelector("[aria-current]");if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})()</script><main id="main-content" tabindex="-1"><h1>How well does Pl@ntNet name BCI trees?</h1>
+body[data-workspace=reports] main{padding:0;max-width:none}}</style></head><body data-workspace="reports"><a class="site-skip" onclick="event.preventDefault();document.getElementById('main-content').focus()" href="#main-content">Skip to content</a><div class="site-shell" role="region" aria-label="Site"><nav class="site-nav" aria-label="Dashboard pages" data-photo-pages=""><a href="index.html">Panama canopy</a><a href="tree-map.html">Tree map</a><a href="label_queue_dashboard.html">Labelling queue</a><details><summary>More</summary><div class="site-more"><a href="tree-map-workflow.html">How the map is built</a><a href="model_health_dashboard.html" aria-current="page">Model health</a></div></details><a href="about.html">About</a></nav><p class="site-stamp">Data as of 2026-08-27 (Labelbox labels merged)</p></div><script>(function(){var d=document.querySelector(".site-nav details");if(!d)return;function away(e){if(!d.contains(e.target))d.open=false}document.addEventListener("click",away);document.addEventListener("focusin",away);window.addEventListener("blur",function(){d.open=false});d.addEventListener("keydown",function(e){if(e.key==="Escape"&&d.open){d.open=false;d.firstChild.focus()}})})()</script><main id="main-content" tabindex="-1"><h1>How well does Pl@ntNet name BCI trees?</h1>
 <div class="subtitle">refreshed 2026-10-16 &middot; Labelbox labels merged 2026-08-27 &middot; Pl@ntNet model k-central-america@2026-03-20 (7.5) &middot; 2,554 frames scored against the reviewed publication labels &middot; 93 species</div>
 <p class="intro">How often Pl@ntNet names the tree a botanist labelled, over 2,554 drone frames of 93 species. The model dates from 20 March 2026 (release 7.5), before any BCI label was sent to Pl@ntNet. What to label next is on the <a href="label_queue_dashboard.html">Labelling queue</a>.</p>
 <div class="hero wide"><div class="metric first"><div class="e">Top-1 accuracy, per species</div><div class="row"><div class="v">56.0%</div></div><div class="l">The first guess is right</div><div class="n">each of the 93 species counts once. Quote this one</div></div><div class="metric"><div class="e">Top-1 accuracy, per frame</div><div class="row"><div class="v">78.5%</div></div><div class="l">The first guess is right</div><div class="n">each frame counts once, so common species dominate</div></div><div class="metric"><div class="e">Precision, per species</div><div class="row"><div class="v">57.0%</div><a class="src" href="per_species_health.csv">per_species_health.csv</a></div><div class="l">When it offers a name, that name is right</div><div class="n">averaged over the 93 species</div></div><div class="metric"><div class="e">Top-5 accuracy, per species</div><div class="row"><div class="v">73.0%</div></div><div class="l">The right name is among the 5 returned</div><div class="n">a ceiling on our 5-name request, not on the model</div></div><div class="metric"><div class="e">Top-5 accuracy, per frame</div><div class="row"><div class="v">87.6%</div></div><div class="l">The right name is among the 5 returned</div><div class="n">we only ever asked Pl@ntNet for 5 names</div></div><div class="metric"><div class="e">Species it usually gets right</div><div class="row"><div class="v">14 of 46</div><a class="src" href="per_species_health.csv">per_species_health.csv</a></div><div class="l">First guess right at least 90% of the time</div><div class="n">among species with 10 or more labelled frames</div></div></div>

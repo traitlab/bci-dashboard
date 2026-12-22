@@ -94,8 +94,8 @@ def test_nav_leads_with_the_home_page_and_names_no_retired_page():
     markup = site.navigation("index.html")
     nav = markup[markup.index('<nav class="site-nav"'):]
     assert re.findall(r'<a href="([^"#]+)', nav) == [
-        "index.html", "tree-map.html", "tree-map-workflow.html", "model_health_dashboard.html", "label_queue_dashboard.html",
-        "embedding-atlas.html", "about.html"]
+        "index.html", "tree-map.html", "label_queue_dashboard.html",
+        "tree-map-workflow.html", "model_health_dashboard.html", "embedding-atlas.html", "about.html"]
     assert ">Similar photos<" in nav and ">Labelling queue<" in nav
     assert "explorer.html" not in markup and "crownfirst" not in markup
     assert "site-brand" not in markup
@@ -108,3 +108,12 @@ def test_about_is_the_last_nav_link(available, current):
     nav = site.navigation(current, available=available)
     links = re.findall(r'<a href="([^"]+)"[^>]*>([^<]+)</a>', nav[nav.index('<nav class="site-nav"'):])
     assert links[-1] == ("about.html", "About")
+
+
+def test_the_menu_opens_simple_with_the_other_pages_under_more():
+    site = load("_site_navigation_more", DASHBOARD / "site_navigation.py")
+    nav = site.navigation("model_health_dashboard.html")
+    more = re.search(r"<details><summary>More</summary>(.*?)</details>", nav).group(1)
+    assert re.findall(r'href="([^"]+)"', more) == list(site.MORE)
+    assert 'href="model_health_dashboard.html" aria-current="page"' in more
+    assert "<details>" not in site.navigation("index.html", available={"index.html", "tree-map.html", "about.html"})

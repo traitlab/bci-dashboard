@@ -25,17 +25,19 @@ from site_navigation import CSS as NAVIGATION_CSS, FAVICON, navigation, recorded
 # first four; the figure is read off the linked page when the index is built.
 PAGES = [
     ("tree-map.html", "Tree map",
-     ("Find a species among the mapped crowns, and see which trees have a species name from a person and which only a model's prediction. "
-     "Those predictions come from crown classifier runs on the drone mosaics, not from Pl@ntNet, which names close-up photos. "
-     "Crowns are outlined on the whole-island drone mosaic of 16 June 2025 and on plot mosaics, or drawn by labellers. "
-     "Members only, sign in."), ""),
+     "Every tree crown outlined on Barro Colorado Island, with the species people gave it in the field and from close-up photos. "
+     "Members only, sign in.", ""),
     ("label_queue_dashboard.html", "Labelling queue",
      "Choose the next batch for expert labelling and inspect why those photos come first.", ""),
-    ("model_health_dashboard.html", "Model health",
-     "Check how well Pl@ntNet names BCI trees, by species and overall, and what the evaluation covers.", ""),
 ]
 
+# Plain links under the cards, each only when its page is there.
 OPTIONAL_PAGES = [
+    ("tree-map-workflow.html", "How the map is built",
+     "The photos, outlines, labels and model runs behind the tree map. "
+     "Its predictions come from crown classifier runs on the drone mosaics, not from Pl@ntNet, which names close-up photos.", ""),
+    ("model_health_dashboard.html", "Model health",
+     "Check how well Pl@ntNet names BCI trees, by species and overall, and what the evaluation covers.", ""),
     ("embedding-atlas.html", "Photo locations",
      "Find photos by drone photo location.", "#view=locations"),
     ("embedding-atlas.html", "Similar photos",
@@ -47,7 +49,7 @@ STYLE = """*{box-sizing:border-box;margin:0;padding:0}
 main{max-width:1168px;margin:auto;padding:36px 24px 48px}
 h1{font-size:32px;font-weight:650;line-height:1.2;letter-spacing:-.8px;color:var(--ink)}
 .intro{font-size:16px;color:var(--slate);margin:12px 0 28px;max-width:65ch}
-.tasks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 a.card{display:block;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;min-height:150px}
 a.card:hover{border-color:var(--green);background:var(--pale)}
 a.card:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
@@ -61,7 +63,6 @@ a.card small{display:block;font-size:12px;color:var(--slate);margin-top:14px}
 .about h2{font-size:20px;margin:28px 0 8px}.about ul,.about dl{max-width:75ch}.about li,.about dd{margin:6px 0 6px 18px}.about dt{font-weight:650;margin-top:10px}.about p{max-width:75ch;margin:8px 0}
 /* Wide screens: the glossary sits beside the text it explains instead of leaving the right half empty. */
 @media(min-width:1100px){main.about{display:grid;grid-template-columns:minmax(0,75ch) minmax(0,1fr);column-gap:64px;align-content:start}main.about>*{grid-column:1}main.about>.glossary{grid-column:2;grid-row:2/span 40}main.about>.glossary h2{margin-top:28px}}
-@media(max-width:900px){.tasks{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){main{padding:24px 14px 36px}h1{font-size:27px}.tasks{grid-template-columns:1fr;gap:12px}a.card{padding:18px;min-height:0}a.card b{font-size:18px}}
 """
 
@@ -312,25 +313,20 @@ def available_names(build_dir: str) -> set:
     return {n for n in names if os.path.isfile(os.path.join(build_dir, n))} | {"index.html", "about.html", "crown-map.html", "tree-map.html", "tree-map-workflow.html"}
 
 
-def build(build_dir: str, tables: str = "") -> str:
-    """The landing page off the pages in build_dir; the scope line is counted off
-    ``tables`` (the run's tables, where the private frames.csv is), else build_dir."""
+def build(build_dir: str) -> str:
+    """The landing page off the pages in build_dir."""
     present = available_names(build_dir)
-    tiles, recorded = [], []
+    tiles, stamps, recorded = [], [], []
     for name, title, purpose, fragment in PAGES:
         # The tree map is published from docs/, not built, so it may be absent here and carries no figure.
         path = os.path.join(build_dir, name)
         text = "" if name == "tree-map.html" and not os.path.isfile(path) else open(path, encoding="utf-8").read()
-        tiles.append((name, title, purpose, fragment, build_figure(text), build_stamp(text)))
+        tiles.append((name, title, purpose, fragment, build_figure(text)))
+        stamps.append(build_stamp(text))
         recorded.append(recorded_stamp(text))
 
-    # Pages refreshed together carry one stamp, shown once under the grid.
-    stamps = {tile[5] for tile in tiles if tile[5]}
-    shared = stamps.pop() if len(stamps) == 1 else ""
-
-    def card(name, title, purpose, fragment, figure, stamp):
-        line = ". ".join(part for part in (figure, "" if stamp == shared else stamp) if part)
-        small = f'<small>{html.escape(line)}</small>' if line else ""
+    def card(name, title, purpose, fragment, figure):
+        small = f'<small>{html.escape(figure)}</small>' if figure else ""
         return (f'<a class="card" href="{name}{fragment}">'
                 f'<b>{html.escape(title)}</b><span>{html.escape(purpose)}</span>{small}</a>')
 
@@ -338,19 +334,16 @@ def build(build_dir: str, tables: str = "") -> str:
 
     more = "".join(f'<a href="{name}{fragment}">{html.escape(title)}</a>'
                    for name, title, _, fragment in OPTIONAL_PAGES
-                   if name == "embedding-atlas.html" and name in present)
-    if "tree-map-workflow.html" in present:
-        more += '<a href="tree-map-workflow.html">How the map is built</a>'
+                   if name in present)
     head = _head("Panama canopy photos and labelling",
-                 "Drone photos of the Panama canopy with Pl@ntNet predictions and the names people gave: find a species on the tree map, choose the next labelling batch, check model health.", "index.html", present, min(filter(None, recorded), default=""))
+                 "Tree crowns of Barro Colorado Island and the species people gave them: open the tree map, or choose the next labelling batch.", "index.html", present, min(filter(None, recorded), default=""))
     main = ('<main id="main-content" tabindex="-1"><h1>Panama canopy</h1>'
-            + '<p class="intro">Drone photos of the Panama canopy: how the labelling is going, how well the Pl@ntNet model names the trees, '
-              'and a tree crown map of Barro Colorado Island. Botanists label in Labelbox, where the predictions are hidden. '
+            + '<p class="intro">The tree crowns of Barro Colorado Island, seen from a drone, and the labelling that gives them a species. '
+              'Botanists label in Labelbox, where the predictions are hidden. '
               '<a href="about.html#audience">About</a></p>'
             + '<div class="tasks">' + "".join(card(*tile) for tile in tiles) + '</div>'
             + (f'<p class="more">{more}</p>' if more else "")
-            + (f'<p class="scope">{html.escape(shared)}</p>' if shared else "")
-            + f'<p class="scope">{scope_short(tables or build_dir, present)}</p>'
+            + "".join(f'<p class="scope">{html.escape(stamp)}</p>' for stamp in stamps if stamp)
             + "</main></body></html>\n")
     return head + mark_first_use(main)
 
@@ -401,7 +394,7 @@ def main() -> None:
     ap.add_argument("--tables", default="", help="the run's tables the scope is counted off; default --build")
     args = ap.parse_args()
     tables = args.tables or args.build
-    for path, out in ((args.out, build(args.build, tables)),
+    for path, out in ((args.out, build(args.build)),
                       (args.about_out, build_about(available_names(args.build), scope_breakdown(tables)))):
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:

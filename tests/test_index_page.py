@@ -33,21 +33,22 @@ def test_it_links_every_dashboard(build_index, tmp_path):
 
 
 def test_tree_map_leads_and_there_is_no_team_card(build_index, tmp_path):
-    """The tree map first, then two tiles, one audience. The labelling team's commands are a closed
+    """The tree map first, then the queue, one audience. The labelling team's commands are a closed
     block on the queue page, so the old team copy gets no card of its own: its
     address only redirects to that block."""
     out = build_index.build(fake_build(tmp_path))
-    assert out.count('class="card"') == 3
+    assert out.count('class="card"') == 2
     assert out.index('class="card" href="tree-map.html"') < out.index('class="card" href="label_queue_dashboard.html"')
-    assert out.index('class="card" href="label_queue_dashboard.html"') < out.index('class="card" href="model_health_dashboard.html"')
+    assert out.index('class="card" href="label_queue_dashboard.html"') < out.rindex('<a href="model_health_dashboard.html">Model health')
     assert "label_queue_team.html" not in out
     assert "<em>" not in out
 
 
 def test_it_names_every_page_it_ships(build_index):
-    """A page added to the build without a card here is a page nobody can reach
+    """A page added to the build without a card or link here is a page nobody can reach
     from the address that was bookmarked."""
-    assert {card[0] for card in build_index.PAGES} == {"tree-map.html", *_PAGES}
+    assert [card[0] for card in build_index.PAGES] == ["tree-map.html", "label_queue_dashboard.html"]
+    assert {*_PAGES, "tree-map-workflow.html"} <= {page[0] for page in [*build_index.PAGES, *build_index.OPTIONAL_PAGES]}
 
 
 def test_the_date_is_read_off_the_pages_not_typed(build_index, tmp_path):
@@ -79,8 +80,7 @@ def test_the_separator_never_reaches_the_reader_as_text(build_index, tmp_path):
 
 def test_a_page_that_carries_no_subtitle_is_not_a_crash(build_index, tmp_path):
     """The index is a signpost. It must not be the thing that fails a publish."""
-    for card in build_index.PAGES:
-        name = card[0]
+    for name in ("tree-map.html", *_PAGES):
         (tmp_path / name).write_text("<html><body>nothing</body></html>", encoding="utf-8")
     out = build_index.build(str(tmp_path))
     assert 'href="model_health_dashboard.html"' in out
@@ -122,9 +122,9 @@ def test_tree_map_is_first_and_retired_pages_are_not_linked(build_index, tmp_pat
     out = build_index.build(str(tmp_path))
     assert "explorer.html" not in out and "crownfirst" not in out
     assert out.index('class="card" href="tree-map.html"') < out.index('class="card" href="label_queue_dashboard.html"')
-    assert out.index('class="card" href="label_queue_dashboard.html"') < out.index('class="card" href="model_health_dashboard.html"')
-    assert out.index('class="card" href="model_health_dashboard.html"') < out.index('<a href="embedding-atlas.html#view=photos">')
-    assert "<details" not in out, "tasks must be visible without opening a disclosure"
+    row = out[out.index('<p class="more">'):]
+    assert row.index('href="model_health_dashboard.html"') < row.index('href="embedding-atlas.html#view=photos"')
+    assert "<details" not in out[out.index("<main"):], "tasks must be visible without opening a disclosure"
 
 
 def test_one_shared_stamp_is_shown_once_under_the_grid(build_index, tmp_path):
@@ -134,13 +134,12 @@ def test_one_shared_stamp_is_shown_once_under_the_grid(build_index, tmp_path):
     assert "<small>" not in out
 
 
-def test_dates_stay_with_the_page_they_describe(build_index, tmp_path):
+def test_the_queue_states_its_own_date_not_another_pages(build_index, tmp_path):
     fake_build(tmp_path)
     (tmp_path / "label_queue_dashboard.html").write_text(
         '<div class="subtitle">labels as of 2026-10-15 &middot; model unknown</div>')
     out = build_index.build(str(tmp_path))
-    assert '<small>built 2026-09-04. snapshot 2026-08-27</small></a>' in out
-    assert '<small>labels as of 2026-10-15</small></a>' in out
+    assert '<p class="scope">labels as of 2026-10-15</p>' in out and "2026-09-04" not in out
     assert 'class="subtitle"' not in out
 
 
@@ -181,12 +180,12 @@ def queue_build(tmp_path, tile='3,875 unlabelled photos'):
         f'<div class="hero wide" data-tile="{tile}"><div>Queued 9</div></div>')
 
 
-def test_queue_figure_is_read_off_the_page_and_sits_with_its_dates(build_index, tmp_path):
+def test_queue_figure_is_read_off_the_page_and_sits_on_its_card(build_index, tmp_path):
     queue_build(tmp_path)
     out = build_index.build(str(tmp_path))
     queue_tile = out[out.index('<a class="card" href="label_queue_dashboard.html"'):].split("</a>")[0]
     assert "3,875 unlabelled photos" in queue_tile
-    assert "Labelbox labels merged 2026-10-15" in queue_tile
+    assert '<p class="scope">Labelbox labels merged 2026-10-15</p>' in out
     assert out.count("unlabelled photos") == 1, "only the queue tile carries a figure"
 
 
@@ -453,7 +452,6 @@ def test_the_published_pages_count_the_scope_off_the_run_tables(build_index, tmp
                                      "--out", str(docs / "index.html"), "--about-out", str(docs / "about.html")])
     build_index.main()
     assert outgoing(" None of them is among the frames in the evaluation above.") in (docs / "about.html").read_text()
-    assert "ready to send." in (docs / "index.html").read_text()
     from conftest import REPO
     assert '--tables "$BUILD/tables"' in (REPO / "bin" / "publish_pages.sh").read_text(encoding="utf-8")
 
