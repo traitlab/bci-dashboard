@@ -68,7 +68,7 @@ def _follow(text, base, live):
     new = {f"{base['counts'][name]:,}": f"{live['counts'][name]:,}" for name in COUNTS}
     if len(new) < len(COUNTS):
         raise SystemExit("two counts in tree_map_build.json are the same number, so the text cannot tell them apart")
-    # shortcut: a count is found by its digits, so the same number typed for another thing would follow it too; the tests pin how often each one is on the page
+    # shortcut: a count is found by its digits, so the same number typed for another thing would follow it too; name such a number apart in the text when a build makes the two differ
     return re.sub(r"(?<![\w,.#+/=-])(?:" + "|".join(sorted(new, key=len, reverse=True)) + rf")(?![\w,+/=%]|\.\d| (?:{MONTHS}))", lambda found: new[found.group()], text)
 
 
