@@ -2,7 +2,7 @@
 
 The counts are those of the build named in BUILD. They are written here by hand from that build's log and tables, and only in this file, so a new build means a new read of this file."""
 
-BUILD = "Counts from <b>the build of 17 Dec 2026</b> · code b1bc679 · written 21 Dec 2026"
+BUILD = "Counts from <b>the build of 22 Dec 2026</b> · code 1c868e4 · written 22 Dec 2026"
 
 JOIN, DROP, REFUSE = ('<b class="tag join">join</b>', '<b class="tag drop">drop</b>', '<b class="tag drop">refuse</b>')
 UNKNOWN = '<b class="tag unknown">date not recorded</b>'
@@ -74,7 +74,7 @@ NODES = (
     ("labelbox", 1, 7, 1, "Labelbox export", "photo link for all 5,418 close-up crowns", False,
      "The export of the botanist labelling project.",
      _source("labelbox", "a folder of export files, one record per photo on each line",
-             "Export folder named for 9 Dec 2026. That folder is recorded for the two builds before this one. The close-up species were read from the export of 17 Dec 2026. The build does not record which export it read.",
+             "Export folder named for 9 Dec 2026. That folder is recorded for the two builds before this one. The close-up species were read from the export of 20 Dec 2026 for the main project and of 17 Dec 2026 for the seven others. No close-up name differs between the two days. The build does not record which export it read.",
              "photo file name", "5,418 linked", "Photo day from the file name"),
      "<h4>What the build reads from the export</h4>"
      + _list("Each line of an export file is one photo. Labelbox calls this a data row.",
@@ -103,7 +103,7 @@ NODES = (
      (("File", "3 files on island outlines, 2 on plot outlines"), ("Species a run can name", "77 for the two single June runs, 65 for Release 2 and v1.0-kd"),
       ("Version", "Run dates from the build file: <code>whole_preds.parquet</code>, <code>whole_ft_preds.parquet</code> and <code>whole_ft5T_preds.parquet</code> 24 Nov 2026, <code>r2/island_preds.gpkg</code> 27 Nov 2026, <code>v1/island_preds.gpkg</code> 1 Dec 2026"),
       ("Key column", "canopyrs_object_id"), ("Rows", "623,588"), ("Imagery", "Same as the outlines they name")),
-     "<p>A run can only name the species in its own list. A tree of a species outside that list cannot be predicted right by that run. The two single June runs name 77 species. The five runs combined are built on the same base model, and their run notes do not state a count. Release 2 and v1.0-kd name 65.</p><p>In the build of 17 Dec 2026, 116 of the 210 species on the map table have at least 10 test crowns, the labelled crowns that no run trained on, and 209 have at least one, so a score of their own. Taking species from the largest island canopy share down, 80 species add up to 90% of the canopy. Of those 80, 53 are among the 65 species that Release 2 and v1.0-kd name, and none reaches 90% on the F1 on labelled crowns that the map table shows. The best of the 80 is 85%.</p>"),
+     "<p>A run can only name the species in its own list. A tree of a species outside that list cannot be predicted right by that run. The two single June runs name 77 species. The five runs combined are built on the same base model, and their run notes do not state a count. Release 2 and v1.0-kd name 65.</p><p>In the build of 22 Dec 2026, 116 of the 210 species on the map table have at least 10 test crowns, the labelled crowns that no run trained on, and 209 have at least one, so a score of their own. Taking species from the largest island canopy share down, 80 species add up to 90% of the canopy. Of those 80, 53 are among the 65 species that Release 2 and v1.0-kd name, and none reaches 90% on the F1 on labelled crowns that the map table shows. The best of the 80 is 85%.</p>"),
     ("name-lists", 1, 10, 1, "Name lists", "species codes, synonyms, families", False,
      "The lists that turn a written name into a species code.",
      (("File", "<code>bci_species.csv</code>, <code>bci_names.csv</code>, <code>tax_all.csv</code>"), ("Version", "Three files, " + UNKNOWN), ("Key column", "name, six-letter code")), "<p>No map view: these lists hold names, not trees.</p>"),
@@ -167,11 +167,11 @@ NODES = (
      "<p>Signed-in members can export the trees in view as CSV or GeoPackage, under \"Export the trees in view\". The data has no licence for reuse yet. Ask the team before reusing it.</p>"
      "<p>A training set can also be exported from the tree database: one file per split, one row per crown. The export carries no version id of the database it came from.</p>"),
 
-    ("disagree", 3, 7, 1, "Label sources disagree", "314 trees", False,
-     "314 trees carry two or more labels that give different names, mostly from two sources. The map draws these trees with a dashed outline.", (("Trees", "314"),), ""),
+    ("disagree", 3, 7, 1, "Label sources disagree", "288 trees", False,
+     "288 trees carry two or more labels that give different names, mostly from two sources. The map draws these trees with a dashed outline. 26 more trees have one label that gives only the genus of the other. The map shows those in a view of their own and does not count them as disagreement.", (("Trees", "288"), ("Genus beside species", "26")), ""),
     ("held", 3, 9, 2, "Held out of the 16 June 2025 view", "351 trees", False,
-     "The 16 June 2025 view leaves out 351 trees, a list fixed on 15 Dec 2026: 281 trees whose labels then disagreed and 70 close-up labels that then named only a genus or family. Of the 314 trees whose labels disagree now, 224 are on that list and 90 are not. They stay on the map in every other view.", (("Trees", "351"),),
-     "<p>On 15 Dec the 281 split by crown overlap and tag number, not by eye: 235 are two different names on one crown, 33 are a genus on one side and a species of that genus on the other, and 13 look like two trees joined by mistake. The 33 are not real disagreements. The map still counts them as disagreement.</p>"),
+     "The 16 June 2025 view leaves out 351 trees, a list fixed on 15 Dec 2026: 281 trees whose labels then disagreed and 70 close-up labels that then named only a genus or family. Of the 288 trees whose labels disagree now, 200 are on that list and 88 are not. Of the 26 where one label gives only the genus, 24 are on it. They stay on the map in every other view.", (("Trees", "351"),),
+     "<p>On 15 Dec the 281 split by crown overlap and tag number, not by eye: 235 are two different names on one crown, 33 are a genus on one side and a species of that genus on the other, and 13 look like two trees joined by mistake. The 33 are not real disagreements. Since the build of 22 Dec the map counts such trees apart: 26 now.</p>"),
 )
 
 # Box key -> (page of the map in that view, name of the view on the map, note beside the link). The map opens in the view named by the hash.
@@ -179,7 +179,7 @@ VIEWS = {
     "map-files": ("tree-map.html", "Every known tree", "266,064 trees. A tree is a group of outlines that the build joined, so canopy that two segmentations outline differently is counted twice. The numbers are under <a href=\"#link\">Link outlines into trees</a>."),
     "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025", "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each. 322 of these trees are held out. The 2,639 trees that a person named and that have no island outline are not in this view."),
     "crown-table": ("tree-map.html#view=labelled", "Trees a person named", "15,190 trees. Of the 27,858 crowns in this table, 16,951 carry a species, and they sit on 15,190 trees."),
-    "disagree": ("tree-map.html#view=disagree", "Trees that label sources name differently", "314 trees."),
+    "disagree": ("tree-map.html#view=disagree", "Trees that label sources name differently", "288 trees."),
     "held": ("tree-map.html#view=held", "Held out of the 16 June 2025 view", "351 trees. 322 of them have an island outline."),
 }
 
@@ -204,7 +204,7 @@ PATHS = {
     "one-date": (("island-seg", "220,744 outlines"), ("island-outlines", ""), ("link", "220,742 trees with an island outline"), ("held", "322 of them held out")),
     "labelled": (("crown-table", "27,858 crowns, 16,951 with a species"), ("link", "")),
     "disagree": (("crown-table", "27,858 crowns"), ("names", ""), ("pick", ""), ("disagree", "")),
-    "held": (("disagree", "314 trees"), ("held", "")),
+    "held": (("disagree", "288 trees"), ("held", "")),
     "plot-seg": (("plot-seg", "73,876 outlines"), ("plot-outlines", ""), ("link", "")),
     "plot-census": (("plot-census", "5,266 crowns"), ("crown-table", ""), ("link", "")),
     "trail-2025": (("trail-2025", "10,985 crowns"), ("crown-table", ""), ("link", "")),
@@ -242,7 +242,7 @@ NOT_RECORDED = (
     "Which mosaic each close-up crown polygon was drawn on.",
     "Where the benchmark split table comes from. The benchmark labels and polygons are published as a Hugging Face dataset. The build does not read that dataset. It reads a table of object id and split, so the link between the two is not verified.",
     "Which export of the trail layers, the close-up files and the Labelbox project went into the crown table. The build file names the finished crown table only.",
-    "Which photo wins when a close-up crown has several. The species were re-read from the Labelbox labels on 17 Dec, in a step outside the build that the build does not record.",
+    "Which photo wins when a close-up crown has several. The species were re-read from the Labelbox labels on 22 Dec, in a step outside the build that the build does not record.",
     "Which Labelbox export date the 27 Nov model trained on, and the code version of both December runs.",
     "What wrote the list of 32 refused tag joins.",
 )

@@ -23,7 +23,7 @@ def test_the_page_has_the_nav_and_every_placeholder_is_filled(workflow_page):
     page = workflow_page
     assert "__" not in page and "\u2014" not in page
     assert 'aria-current="page">How the map is built</a>' in page and 'class="site-stamp"' not in page
-    assert '<main id="main-content" tabindex="-1">' in page and "the build of 17 Dec 2026" in page
+    assert '<main id="main-content" tabindex="-1">' in page and "the build of 22 Dec 2026" in page
 
 
 def test_every_box_has_a_link_in_the_diagram_and_its_text_below(builder, workflow_page):
@@ -70,7 +70,7 @@ def test_every_input_file_states_its_version(builder):
 
 def test_the_counts_live_in_the_assets_file_only(builder):
     assert not re.search(r"\d,\d{3}", (DASHBOARD / "build_tree_map_workflow.py").read_text(encoding="utf-8"))
-    assert builder.assets.BUILD.startswith("Counts from <b>the build of 17 Dec 2026</b>")
+    assert builder.assets.BUILD.startswith("Counts from <b>the build of 22 Dec 2026</b>")
 
 
 def test_the_page_names_no_token_project_id_or_address_of_labelbox(workflow_page):
@@ -86,7 +86,7 @@ def test_the_counts_of_the_build_are_on_the_page(workflow_page):
 
 
 def test_the_page_counts_test_crowns_and_canopy_per_species_as_of_the_build(workflow_page):
-    for sentence in ("In the build of 17 Dec 2026, 116 of the 210 species on the map table have at least 10 test crowns", "and 209 have at least one, so a score of their own",
+    for sentence in ("In the build of 22 Dec 2026, 116 of the 210 species on the map table have at least 10 test crowns", "and 209 have at least one, so a score of their own",
                      "80 species add up to 90% of the canopy. Of those 80, 53 are among the 65 species that Release 2 and v1.0-kd name", "The best of the 80 is 85%."):
         assert sentence in workflow_page, sentence
 
