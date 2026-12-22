@@ -16,8 +16,8 @@ body:not(:has(#empty)) .site-shell{padding-top:0}body:not(:has(#empty)) .site-na
 #acct button{flex:none;min-height:32px;padding:2px 10px;border:0;border-radius:var(--radius);background:none;color:var(--green);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#acct button:hover{background:var(--pale)}
 @media(pointer:coarse){#acct button{min-height:44px}}
 /* with room, the account sits at the right end of the navigation row instead of a strip of its own */
-/* 1030px is the width the nine links need, so a long address is cut short and never covers one */
-@media(min-width:1360px){#acct{position:absolute;z-index:2;top:4px;right:max(24px,calc((100% - 1552px)/2));max-width:min(340px,calc(100% - 2*max(24px,(100% - 1552px)/2) - 1030px));min-height:51px;padding:0;border:0}}
+/* 540px is the width the menu needs, so a long address is cut short and never covers one */
+@media(min-width:1360px){#acct{position:absolute;z-index:2;top:4px;right:max(24px,calc((100% - 1552px)/2));max-width:min(340px,calc(100% - 2*max(24px,(100% - 1552px)/2) - 540px));min-height:51px;padding:0;border:0}}
 #review{position:absolute;left:10px;top:56px;z-index:1;max-width:min(420px,calc(100% - 70px));max-height:calc(100% - 110px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--slate);border-radius:var(--radius);padding:12px 16px;box-shadow:0 4px 16px rgba(33,62,51,.22);font-size:14px}
 #review h2{font-size:15px;margin:0 0 8px}#review p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;color:var(--ink);overflow-wrap:anywhere}#review button{min-height:44px;padding:4px 14px;border:1px solid var(--green);border-radius:var(--radius);background:var(--paper);color:var(--green);cursor:pointer}#review button:hover{background:var(--pale)}#review button:focus-visible,#acct button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}#review button:disabled{opacity:.6;cursor:default}
 @media(max-width:640px){body:not(:has(#empty)) .site-shell{padding:0 12px}}
@@ -45,6 +45,6 @@ function show(R){let o;try{o=new URL(R.url);if(o.protocol!=='https:')throw 0;}ca
  addEventListener('message',e=>{if(e.origin!==o.origin||!e.data||e.data.type!=='tree-map-hash')return;const h=e.data.hash;history.replaceState(null,'',typeof h==='string'&&h[0]==='#'?h:location.pathname);});
  const f=document.createElement('iframe');f.id='frame';f.title='Tree map';f.allow='geolocation; clipboard-write';f.onload=()=>say('');f.onerror=()=>say(GONE);f.src=R.url+location.hash;$('main-content').append(f);if(location.search.includes('review'))review(R.t);}
 member().then(R=>{if(R&&typeof R==='object'&&'url' in R)return R.url?show(R):say(GONE);
- ask(typeof R==='string'?{say:R}:R||{},'Tree map','Every tree crown on Barro Colorado Island with what each model run and each labeller said about it, in order. The tree data is not public, so sign in to see the map.','The tree data is not public.','');},()=>say(GONE));
+ ask(typeof R==='string'?{say:R}:R||{},'Tree map','Every tree crown outlined on Barro Colorado Island, with the species people gave it in the field and from close-up photos. The tree data is not public, so sign in to see the map.','The tree data is not public.','');},()=>say(GONE));
 </script></body></html>
 '''

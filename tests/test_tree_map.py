@@ -80,7 +80,6 @@ def test_only_a_message_from_the_map_origin_with_a_hash_moves_the_address(tree_p
 
 
 def test_the_header_is_compact_and_the_signin_text_rule_is_the_shared_one(tree_page):
-    assert "flex-wrap:nowrap;overflow-x:auto" in tree_page and "n.scrollLeft=a.offsetLeft" in tree_page
     assert "position:absolute;z-index:2;top:4px" in tree_page
     assert tree_page.count("#empty{max-width:none;padding:") == 1 and "#empty p{text-wrap:pretty}" in tree_page
 

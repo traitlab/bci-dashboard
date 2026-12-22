@@ -8,12 +8,14 @@ FAVICON = '''<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3
 LINKS = (
     ("index.html", "Panama canopy"),
     ("tree-map.html", "Tree map"),
+    ("label_queue_dashboard.html", "Labelling queue"),
     ("tree-map-workflow.html", "How the map is built"),
     ("model_health_dashboard.html", "Model health"),
-    ("label_queue_dashboard.html", "Labelling queue"),
     ("embedding-atlas.html#view=photos", "Similar photos"),
     ("about.html", "About"),
 )
+# The menu opens simple: these pages sit together under "More".
+MORE = ("tree-map-workflow.html", "model_health_dashboard.html", "embedding-atlas.html#view=photos")
 
 CSS = """
 :root{--ink:#14201a;--navy:#245743;--green:#245743;--slate:#46544b;--line:#c4cbc3;--paper:#fff;--pale:#eaf1ec;--surface:#f3f6f3;--focus:#287752;--radius:6px;font:15px/1.5 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink);background:var(--surface)}
@@ -22,9 +24,15 @@ body{font-family:inherit;color:var(--ink);background:var(--surface);margin:0;max
 /* On the pages with a centred 1168px column the tabs start at the column's left edge. */
 @media(min-width:641px){body[data-workspace=home] .site-shell,body[data-workspace=reports] .site-shell{padding-inline:max(24px,calc((100% - 1120px)/2))}}
 .site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:8px 0 0;padding:0;font-size:14px;line-height:1.5}
-.site-nav a{display:inline-flex;align-items:center;min-height:48px;padding:10px 12px;color:var(--slate);text-decoration:none;border-radius:4px 4px 0 0;border-bottom:3px solid transparent;white-space:nowrap}
-.site-nav a:hover{background:var(--pale);color:var(--green)}
-.site-nav a[aria-current=page]{background:var(--pale);border-bottom-color:var(--green);color:var(--green);font-weight:650}
+.site-nav a,.site-nav summary{box-sizing:border-box;display:inline-flex;align-items:center;min-height:48px;padding:10px 12px;color:var(--slate);text-decoration:none;border-radius:4px 4px 0 0;border-bottom:3px solid transparent;white-space:nowrap}
+.site-nav a:hover,.site-nav summary:hover{background:var(--pale);color:var(--green)}
+.site-nav a[aria-current=page],.site-nav details:has([aria-current=page])>summary{background:var(--pale);border-bottom-color:var(--green);color:var(--green);font-weight:650}
+.site-nav,.site-nav details{position:relative}.site-nav details{margin:0;padding:0;border:0;background:none}
+.site-nav summary{gap:8px;cursor:pointer;list-style:none}.site-nav summary::-webkit-details-marker{display:none}
+.site-nav summary:after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.site-nav details[open]>summary:after{margin-top:3px;transform:rotate(225deg)}
+.site-more{position:absolute;z-index:40;top:100%;left:0;min-width:210px;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 18px rgb(20 32 26/.14)}
+.site-nav .site-more a{display:flex;min-height:44px;padding:10px 12px;border-bottom:0;border-radius:4px}
 .site-stamp{margin:0;padding:2px 0 10px;font-size:14px;color:var(--slate)}
 .site-skip{position:absolute;top:8px;left:8px;z-index:30;transform:translateY(-180%);background:white;color:var(--green);padding:10px 14px}
 .site-skip:focus{transform:none}
@@ -55,7 +63,7 @@ body[data-workspace=reports] th.sortable:focus-visible{outline:2px solid var(--f
 body[data-workspace=reports] th.sortable.asc:after,body[data-workspace=reports] th.sortable.desc:after{color:var(--green)}
 body[data-workspace=reports] details.panel:target>summary{background:var(--pale)}
 body[data-workspace=reports] .hero .metric,body[data-workspace=reports] details.panel{box-shadow:none;border-color:var(--line);border-radius:var(--radius)}
-@media(max-width:640px){:root{font-size:17.5px}.site-shell{padding:12px 12px 0}.site-nav{gap:0 2px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.site-nav::-webkit-scrollbar{display:none}.site-nav a:focus-visible{outline-offset:-3px}.site-nav a{font-size:14px;padding:8px;min-height:44px}summary{padding:12px 0}td a{display:inline-block;padding:12px 0}input[type=number]{min-height:44px}body>header{padding:20px 14px 0}body h1,body[data-workspace]>header h1{font-size:23px}body[data-workspace=reports] main{padding:22px 14px 40px}}
+@media(max-width:640px){:root{font-size:17.5px}.site-shell{padding:12px 12px 0}.site-nav{gap:0}.site-nav details{position:static}.site-nav a:focus-visible,.site-nav summary:focus-visible{outline-offset:-3px}.site-nav a,.site-nav summary{font-size:14px;padding:8px 7px;min-height:44px}summary{padding:12px 0}td a{display:inline-block;padding:12px 0}input[type=number]{min-height:44px}body>header{padding:20px 14px 0}body h1,body[data-workspace]>header h1{font-size:23px}body[data-workspace=reports] main{padding:22px 14px 40px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{body{background:#fff;color:#000}.site-shell,.site-skip{display:none}
 body[data-workspace=reports] main{padding:0;max-width:none}}
@@ -104,7 +112,7 @@ def navigation(current, *, available=None, stamp=None):
     photo_pages = ('' if available is None else ' data-photo-pages="'
                    + ' '.join(page for page in ('embedding-atlas.html',)
                               if page in available) + '"')
-    links = []
+    links, more = [], []
     for destination, label in LINKS:
         page, _, fragment = destination.partition("#")
         if available is not None and page not in available:
@@ -115,7 +123,9 @@ def navigation(current, *, available=None, stamp=None):
         if page == "embedding-atlas.html":
             task_id = {"photos": "similarPhotosTask", "locations": "cameraMapTask", "models": "compareModelsTask"}[view]
             attributes += f' data-atlas-view="{view}" data-site-task="{view}" id="{task_id}"'
-        links.append(f'<a href="{destination}"{attributes}>{escape(label)}</a>')
+        (more if destination in MORE else links).append(f'<a href="{destination}"{attributes}>{escape(label)}</a>')
+    if more:  # before About, the last link
+        links.insert(-1, f'<details><summary>More</summary><div class="site-more">{"".join(more)}</div></details>')
     return ('<a class="site-skip" onclick="event.preventDefault();'
             'document.getElementById(\'main-content\').focus()" '
             'href="#main-content">Skip to content</a>'
@@ -123,6 +133,9 @@ def navigation(current, *, available=None, stamp=None):
             '<nav class="site-nav" aria-label="Dashboard pages"' + photo_pages + '>'
             + "".join(links) + '</nav>'
             + (f'<p class="site-stamp">{escape(stamp)}</p>' if stamp else '') + '</div>'
-            # on a phone the links scroll sideways: open with the current page in view
-            + '<script>(function(){var n=document.querySelector(".site-nav"),a=n&&n.querySelector("[aria-current]");'
-            'if(a)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2})()</script>')
+            # the menu closes like any other: Escape, or a click or focus elsewhere
+            + '<script>(function(){var d=document.querySelector(".site-nav details");if(!d)return;'
+            'function away(e){if(!d.contains(e.target))d.open=false}'
+            'document.addEventListener("click",away);document.addEventListener("focusin",away);'
+            'window.addEventListener("blur",function(){d.open=false});'
+            'd.addEventListener("keydown",function(e){if(e.key==="Escape"&&d.open){d.open=false;d.firstChild.focus()}})})()</script>')
