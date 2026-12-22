@@ -132,3 +132,9 @@ def test_the_page_answers_the_meeting_questions(workflow_page):
     for text in ("222,797", "2,055 trees", "235 are two different names", "33 are a genus", "Release 2 and v1.0-kd name 65", "cannot be predicted right by that run",
                  "export the trees in view as CSV or GeoPackage", "no licence for reuse yet", "How to read the map", "Show the predictions of", "Filter by image or label date"):
         assert text in page, text
+
+
+def test_the_committed_page_is_the_one_the_source_builds(builder, workflow_page):
+    """Pages publishes docs/ as committed, so a source edit without a rebuild never reaches the site."""
+    committed = DASHBOARD.parent / "docs" / builder.PAGE
+    assert committed.read_text(encoding="utf-8") == workflow_page, "run dashboard/build_tree_map_workflow.py and commit docs/"
