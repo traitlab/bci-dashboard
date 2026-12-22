@@ -102,7 +102,8 @@ def _stats():
             "layers": {key: 1 for key in ("island-20250616", "plots", "island-20250616,plots", "island-20250616,labels", "island-20250616,plots,labels", "labels")},
             "sets": {key: 30 for key in ("guess:june-model-photos", "label:closeup", "waypoint:closeup-waypoint")} | {"guess:june-model-mosaic": 12}, "month_sets": {"": 1, "2025-06": 10, "2025-06,2026-01": 5},
             "sources": {"labels/avuelo": 3, "labels/avuelo,labels/closeup": 2, "labels/trail_rtk_2025": 4, "labels/trail_no_rtk_2026": 1},
-            "species_table": [{"name": "a", "test": 12}, {"name": "b", "test": 1}, {"name": "c", "test": 0}, {"name": "d", "test": 50, "rank": "genus"}]}
+            "species_table": [{"name": "a", "test": 12}, {"name": "b", "test": 1}, {"name": "c", "test": 0}, {"name": "d", "test": 50, "rank": "genus"}],
+            "database": {"trees": 1, "outlines": 2, "review": 3, "status": {"alive": 4}, "layers": {"labels": 5, "plots,labels": 6}, "named_off_island": 7}}
 
 
 def test_the_build_is_read_from_the_two_files_of_the_map_and_holds_whole_numbers_only(builder, tmp_path):
@@ -110,7 +111,7 @@ def test_the_build_is_read_from_the_two_files_of_the_map_and_holds_whole_numbers
     base = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))
     stats = _stats()
     (tmp_path / "stats.json").write_bytes(gzip.compress(json.dumps(stats).encode()))
-    build = builder.read_build(builder._json(tmp_path / "stats.json"), {"code": "abcdef0123", "config": "/a/path"}, "2027-01-05", base["counts"])
+    build = builder.read_build(builder._json(tmp_path / "stats.json"), {"code": "abcdef0123", "config": "/a/path"}, "2027-01-05")
     counts = build["counts"]
     assert build["code"] == "abcdef0" and counts["trees held out"] == 2 and counts["trees that disagree"] == 3 and counts["placed photos"] == 5
     assert set(build) == set(base) and set(counts) == set(base["counts"]) and all(type(count) is int for count in counts.values())
@@ -142,20 +143,13 @@ def test_a_count_is_a_path_or_a_sum_or_difference_of_paths_and_is_a_whole_number
         builder._count(stats, "a.c,d - a.b")
 
 
-def test_a_count_under_database_keeps_its_typed_value_until_the_map_publishes_it(builder):
-    base = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))["counts"]
+def test_the_counts_under_database_follow_the_map_and_a_build_without_them_stops(builder):
     stats = _stats()
-    kept = builder.read_build(stats, {"code": "abcdef0"}, "2027-01-05", base)["counts"]
-    assert kept["trees in the database"] == 266066 and kept["trees that are alive"] == 265564 and kept["labelled crown only"] == base["labelled crown only"]
-    live = stats | {"database": {"trees": 1, "outlines": 2, "review": 3, "status": {"alive": 4}, "layers": {"labels": 5, "plots,labels": 6}, "named_off_island": 7}}
-    followed = builder.read_build(live, {"code": "abcdef0"}, "2027-01-05", base)["counts"]
+    followed = builder.read_build(stats, {"code": "abcdef0"}, "2027-01-05")["counts"]
     assert [followed[name] for name in ("trees in the database", "outlines in the database", "cases to review", "trees that are alive", "labelled crown only", "plot and labelled crown",
                                          "named trees with no island outline")] == [1, 2, 3, 4, 5, 6, 7]
-    # a path outside database stops the build, and so does a database path with no typed value to keep
-    with pytest.raises(SystemExit, match="has no trees"):
-        builder.read_build({key: value for key, value in stats.items() if key != "trees"}, {"code": "abcdef0"}, "2027-01-05", base)
     with pytest.raises(SystemExit, match="has no database.trees"):
-        builder.read_build(stats, {"code": "abcdef0"}, "2027-01-05")
+        builder.read_build({key: value for key, value in stats.items() if key != "database"}, {"code": "abcdef0"}, "2027-01-05")
 
 
 def test_a_sum_follows_the_map_and_nothing_historical_moves(builder, tmp_path):

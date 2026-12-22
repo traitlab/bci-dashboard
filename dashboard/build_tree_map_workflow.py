@@ -76,7 +76,7 @@ def _count(stats, expression):
     return total
 
 
-def read_build(stats, inputs, day, baseline=None):
+def read_build(stats, inputs, day):
     """The day, code version and COUNTS of one map build: whole numbers only, and nothing else of its two files."""
     code = str(inputs.get("code", ""))[:7]
     if not re.fullmatch(r"[0-9a-f]{7}", code):
@@ -96,10 +96,7 @@ def read_build(stats, inputs, day, baseline=None):
         try:
             counts[name] = _count(stats, path)
         except LookupError as gone:
-            # shortcut: the map's database key is not published yet, so its counts keep the typed value; drop this once a map build publishes it
-            if not path.startswith("database.") or name not in (baseline or {}):
-                raise SystemExit(f"stats.json of the map has no {gone}") from None
-            counts[name] = baseline[name]
+            raise SystemExit(f"stats.json of the map has no {gone}") from None
     return {"date": date.fromisoformat(day).isoformat(), "code": code, "counts": counts}
 
 
@@ -216,7 +213,7 @@ if __name__ == "__main__":
     parser.add_argument("--date", help="day of that build, as 2026-12-22")
     parser.add_argument("--write-build", action="store_true", help="write that build to input/tree_map_build.json: only after the text was read against it")
     args = parser.parse_args()
-    live = read_build(_json(args.stats), _json(args.inputs), args.date, json.loads(BUILD_FILE.read_text(encoding="utf-8"))["counts"]) if args.stats else None
+    live = read_build(_json(args.stats), _json(args.inputs), args.date) if args.stats else None
     if args.write_build:
         BUILD_FILE.write_text(json.dumps(live, indent=1) + "\n", encoding="utf-8")
     build(args.output, live)
