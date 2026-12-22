@@ -48,7 +48,7 @@ def _summary_table(d: dict) -> str:
         ["Model", esc(prev["model_version"]), esc(cur["model_version"]),
          "changed" if d["version_changed"] else "same"],
     ]
-    return table([("", False), (esc(f"Export {prev['export']}"), True),
+    return table([("Measure", False), (esc(f"Export {prev['export']}"), True),
                   (esc(f"Export {cur['export']}"), True), ("Change", True)], rows)
 
 
