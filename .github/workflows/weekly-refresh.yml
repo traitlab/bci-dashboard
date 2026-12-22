@@ -416,12 +416,21 @@ jobs:
           umask 077
           map="$RUNNER_TEMP/bci-private/tree-map"
           mkdir -p "$map"
+          s3() { aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 "$@" 2>/dev/null; }
+          # The secret may hold the folder with or without its bucket. Without: the first bucket that
+          # has the statistics under that folder. No name is printed.
+          folder="$BCI_TREE_MAP_FOLDER"
+          if [ "${folder#*/}" = "$folder" ]; then
+            for bucket in $(s3 ls | awk '{print $3}'); do
+              if s3 ls "s3://$bucket/$folder/stats.json" > /dev/null; then folder="$bucket/$folder"; break; fi
+            done
+          fi
           # stderr is dropped: an error of the client can name the folder.
           for name in stats.json inputs.json; do
-            aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 cp "s3://$BCI_TREE_MAP_FOLDER/$name" "$map/$name" --only-show-errors 2>/dev/null
+            s3 cp "s3://$folder/$name" "$map/$name" --only-show-errors
           done
           # the day the statistics were uploaded, in UTC: the first column of the listing
-          modified=$(aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 ls "s3://$BCI_TREE_MAP_FOLDER/stats.json" 2>/dev/null | awk '{print $1; exit}')
+          modified=$(s3 ls "s3://$folder/stats.json" | awk '{print $1; exit}')
           python dashboard/build_tree_map_workflow.py --stats "$map/stats.json" --inputs "$map/inputs.json" --date "$modified"
           grep -o '<p class="build">[^<]*<b>[^<]*</b>[^<]*' docs/tree-map-workflow.html
       - name: Open or close the issue on counts typed for an older map build
