@@ -51,7 +51,7 @@ main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px
 .arrow{height:100%;position:relative}.arrow:before{content:"";position:absolute;inset:32px 28px 32px 8px;border:solid var(--edge);border-width:1.5px 1.5px 1.5px 0;border-radius:0 8px 8px 0}
 .arrow:after{content:"";position:absolute;left:28px;right:9px;top:50%;border-top:1.5px solid var(--edge)}.arrow i{position:absolute;right:6px;top:calc(50% - 4px);border:solid transparent;border-width:5px 0 5px 9px;border-left-color:var(--edge)}
 .layer{padding:20px}.layer strong{display:block;font-size:30px;line-height:1.15;font-weight:650;letter-spacing:-.6px;margin:2px 0 14px}
-.layer p{padding-bottom:7px;font-size:14px;font-weight:600}.layer dl{margin:0;font-size:14px}.layer dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line)}.layer dt{color:var(--slate)}.layer dd{margin:0;font-weight:600}
+.layer p{padding-bottom:7px;font-size:14px;font-weight:600}.layer dl{margin:0;font-size:14px}.layer dl div{position:relative;display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line)}.layer dt a{color:var(--green);text-underline-offset:3px}.layer dt a:after{content:"";position:absolute;inset:0}.layer dl div:hover{background:var(--pale)}.layer dd{margin:0;font-weight:600}
 .open{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 16px;border-radius:var(--radius);background:var(--green);color:#fff;text-decoration:none;font-weight:600}.open:hover{background:#1b4333}
 .key{margin-top:12px!important;font-size:14px;color:var(--slate)}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line)}
 .rules{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}.rules b{font-weight:650}
@@ -84,7 +84,7 @@ def build(output, stats=None):
         for title, count, people, line, more in INPUTS)
     parts = {
         "__FAVICON__": site.FAVICON, "__SITE_CSS__": site.CSS, "__SITE_NAV__": site.navigation(PAGE), "__INPUTS__": inputs, "__CROWNS__": text["crowns"],
-        "__SPECIES__": "".join(f"<div><dt>{name}</dt><dd>{counts['known_by'].get(key, 0):,}</dd></div>" for key, name in SPECIES),
+        "__SPECIES__": "".join(f'<div><dt><a href="tree-map.html#only={key}">{name}</a></dt><dd>{counts["known_by"].get(key, 0):,}</dd></div>' for key, name in SPECIES),
         "__RULES__": "".join(f"<li><b>{rule}</b> {why.format(**text)}</li>" for rule, why in RULES),
         "__LEFT_OUT__": "".join(f"<li>{item}</li>" for item in LEFT_OUT),
     }
