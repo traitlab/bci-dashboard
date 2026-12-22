@@ -55,7 +55,9 @@ a.card b{display:block;font-size:20px;font-weight:650;color:var(--green);margin-
 a.card span{display:block;font-size:14px;max-width:52ch;color:var(--ink)}
 a.card small{display:block;font-size:12px;color:var(--slate);margin-top:14px}
 .more{margin-top:20px;font-size:14px}.more a{display:inline-block;padding:12px 0;margin-right:22px}
-.scope{font-size:13px;color:var(--slate);margin:26px 0 0;max-width:86ch;border-top:1px solid var(--line);padding-top:18px}
+/* The rule spans the column like the cards above it; the text keeps a readable line. The two closing notes share one rule. */
+.scope{font-size:13px;color:var(--slate);margin:26px 0 0;padding:18px max(0px,calc(100% - 86ch)) 0 0;border-top:1px solid var(--line)}
+.scope+.scope{margin-top:8px;padding-top:0;border-top:0}
 .about h2{font-size:20px;margin:28px 0 8px}.about ul,.about dl{max-width:75ch}.about li,.about dd{margin:6px 0 6px 18px}.about dt{font-weight:650;margin-top:10px}.about p{max-width:75ch;margin:8px 0}
 /* Wide screens: the glossary sits beside the text it explains instead of leaving the right half empty. */
 @media(min-width:1100px){main.about{display:grid;grid-template-columns:minmax(0,75ch) minmax(0,1fr);column-gap:64px;align-content:start}main.about>*{grid-column:1}main.about>.glossary{grid-column:2;grid-row:2/span 40}main.about>.glossary h2{margin-top:28px}}
