@@ -33,8 +33,10 @@ PAGES = [
 
 # Plain links under the cards, each only when its page is there.
 OPTIONAL_PAGES = [
-    ("tree-map-workflow.html", "How the map is built",
-     "The photos, outlines, labels and model runs behind the tree map. "
+    ("input-data.html", "How the map is built",
+     "The four inputs of the tree map, and how they become one layer of crowns.", ""),
+    ("tree-map-workflow.html", "How the full map is built",
+     "The photos, outlines, labels and model runs behind the full map. "
      "Its predictions come from crown classifier runs on the drone mosaics, not from Pl@ntNet, which names close-up photos.", ""),
     ("model_health_dashboard.html", "Model health",
      "Check how well Pl@ntNet names BCI trees, by species and overall, and what the evaluation covers.", ""),
@@ -238,7 +240,7 @@ def scope_breakdown(build_dir: str) -> str:
     published tables. Two populations, never pooled: the frames in the Pl@ntNet
     evaluation, and the photos going out for labelling. A branch whose table is
     absent is left out, never typed. About carries it in full."""
-    out = [("<p>Drone photos of tree crowns only. A tree whose crown was not photographed is not here. "
+    out = [("<p>These counts are of drone photos of tree crowns. The tree map also holds crowns without a photo. "
             "A frame is one drone photo.</p>")]
     if e := _evaluation(build_dir):
         head = [f"Frames in the Pl@ntNet evaluation: {_a('scope.csv', format(e['frames'], ','))}"]
@@ -310,7 +312,7 @@ def scope_byline(build_dir: str, present) -> str:
 def available_names(build_dir: str) -> set:
     """Pages the index may link: registry files present, plus index, About, the crown and tree maps and the page on how the map is built, which live in docs/ and are never built."""
     names = {page[0] for page in [*PAGES, *OPTIONAL_PAGES]}
-    return {n for n in names if os.path.isfile(os.path.join(build_dir, n))} | {"index.html", "about.html", "crown-map.html", "tree-map.html", "tree-map-workflow.html"}
+    return {n for n in names if os.path.isfile(os.path.join(build_dir, n))} | {"index.html", "about.html", "crown-map.html", "tree-map.html", "input-data.html", "tree-map-workflow.html"}
 
 
 def build(build_dir: str) -> str:

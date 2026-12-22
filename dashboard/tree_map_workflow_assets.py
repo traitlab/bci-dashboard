@@ -174,7 +174,7 @@ NODES = (
 
 # Box key -> (page of the map in that view, name of the view on the map, note beside the link). The map opens in the view named by the hash.
 VIEWS = {
-    "map-files": ("tree-map.html", "Every known tree", "266,064 trees. A tree is a group of outlines that the build joined, so canopy that two segmentations outline differently is counted twice. The numbers are under <a href=\"#link\">Link outlines into trees</a>."),
+    "map-files": ("tree-map.html#view=all", "Every known tree", "266,064 trees. A tree is a group of outlines that the build joined, so canopy that two segmentations outline differently is counted twice. The numbers are under <a href=\"#link\">Link outlines into trees</a>."),
     "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025", "220,420 trees. The 220,744 outlines make 220,742 trees, because two trees hold two island outlines each. 322 of these trees are held out. The 2,639 trees that a person named and that have no island outline are not in this view."),
     "crown-table": ("tree-map.html#view=labelled", "Trees a person named", "15,190 trees. Of the 27,858 crowns in this table, 16,951 carry a species, and they sit on 15,190 trees."),
     "disagree": ("tree-map.html#view=disagree", "Trees that label sources name differently", "288 trees."),
@@ -248,7 +248,7 @@ NOT_RECORDED = (
 HTML = r'''<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Every file that goes into the tree map of Barro Colorado Island, every rule that drops or joins something, and what comes out.">
-<title>How the tree map is built</title>__FAVICON__
+<title>How the full map is built</title>__FAVICON__
 <style>__SITE_CSS__
 :root{--label:#7a4a12;--label-soft:#f6ecdc;--label-line:#9a6c2f;--drop:#96301f;--drop-soft:#f8e6e1;--edge:#6d7d73}
 ::selection{background:#cfe3d6}
@@ -316,7 +316,7 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 </style></head>
 <body>__SITE_NAV__
 <main id="main-content" tabindex="-1">
-<div class="top"><div><h1>How the tree map is built</h1>
+<div class="top"><div><h1>How the full map is built</h1>
 <p class="lede">Every file that goes in, every rule that drops or joins something, and what comes out. Counts are from one build, named below. A later build can differ.</p>
 <p class="build">__BUILD__</p></div>
 <section class="stage" id="read"><h2>How to read the map</h2>

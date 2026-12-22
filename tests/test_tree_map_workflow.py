@@ -22,7 +22,7 @@ def workflow_page(builder, tmp_path_factory):
 def test_the_page_has_the_nav_and_every_placeholder_is_filled(workflow_page):
     page = workflow_page
     assert "__" not in page and "\u2014" not in page
-    assert 'aria-current="page">How the map is built</a>' in page and 'class="site-stamp"' not in page
+    assert 'aria-current="page">How the full map is built</a>' in page and 'class="site-stamp"' not in page
     assert '<main id="main-content" tabindex="-1">' in page and "the build of 22 Dec 2026" in page
 
 
@@ -190,7 +190,7 @@ def test_two_boxes_name_the_trees_held_out_and_five_cards_open_the_map_in_a_view
     for key in ("disagree", "held"):
         assert f'id="n-{key}" href="#{key}"' in page and f'<article class="ref" id="{key}">' in page
     # the names are those of the View list on the map
-    links = {"map-files": ("tree-map.html", "Every known tree"), "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025"),
+    links = {"map-files": ("tree-map.html#view=all", "Every known tree"), "island-seg": ("tree-map.html#view=one-date", "Island segmentation of 16 June 2025"),
              "crown-table": ("tree-map.html#view=labelled", "Trees a person named"), "disagree": ("tree-map.html#view=disagree", "Trees that label sources name differently"),
              "held": ("tree-map.html#view=held", "Held out of the 16 June 2025 view")}
     for key, (href, name) in links.items():

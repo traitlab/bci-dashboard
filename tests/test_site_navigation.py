@@ -95,7 +95,7 @@ def test_nav_leads_with_the_home_page_and_names_no_retired_page():
     nav = markup[markup.index('<nav class="site-nav"'):]
     assert re.findall(r'<a href="([^"#]+)', nav) == [
         "index.html", "tree-map.html", "label_queue_dashboard.html",
-        "tree-map-workflow.html", "model_health_dashboard.html", "embedding-atlas.html", "about.html"]
+        "input-data.html", "tree-map-workflow.html", "model_health_dashboard.html", "embedding-atlas.html", "about.html"]
     assert ">Similar photos<" in nav and ">Labelling queue<" in nav
     assert "explorer.html" not in markup and "crownfirst" not in markup
     assert "site-brand" not in markup

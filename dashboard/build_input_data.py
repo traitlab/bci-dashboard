@@ -1,0 +1,93 @@
+"""Build docs/input-data.html: the four inputs of the tree map and how they become one layer of crowns.
+
+The counts are those of the map build in input/input_map_build.json, taken from the stats.json that bci-input-map
+writes. After a new map: ``jq '{counts, island_date, labels_date}' stats.json > input/input_map_build.json``."""
+
+import json
+import re
+import sys
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import site_navigation as site
+
+PAGE = "input-data.html"
+BUILD_FILE = Path(__file__).resolve().parent.parent / "input" / "input_map_build.json"
+
+# title, count, by a person, one line, details
+INPUTS = (
+    ("Island segmentation", "canopyrs", False, "Crowns that CanopyRS outlined on the drone mosaic of the whole island, {island_date}.",
+     "One mosaic, one date. {replaced} of these crowns gave way to a census crown. The outlines will be replaced once the island is segmented again."),
+    ("Plot census crowns", "plot", True, "Crowns in the census plots, checked in the field, with their species.",
+     "A model drew the first outlines on the island mosaic of 16 July 2024. Field crews checked each crown and redrew the wrong ones."),
+    ("Trail census crowns", "trail", True, "Crowns along the trails that the census has visited, with their species.",
+     "From the 2025 and the 2026 trail layer. {trail_unvisited} more trail crowns wait for a visit. Their outlines are not checked, so they stay out."),
+    ("Close-up photos", "photos", True, "Drone photos of single crowns, with the species botanists gave them in Labelbox.",
+     "From three Labelbox projects only: 2024_bci, 2024_BCI_old and 2024_BCI_plots, export of {labels_date}. {photo_crowns} crowns have a photo, and each links to its photo in Labelbox."),
+)
+RULES = (
+    ("The census outline wins.", "A plot or trail crown takes the place of every CanopyRS crown it covers by half or more. All other crowns keep the CanopyRS outline. A tree in two censuses keeps its newest outline."),
+    ("A photo belongs to the crown below the drone.", "Its species goes to that crown. {unplaced} photos are over no crown."),
+    ("No species overrules another.", "The field species and the close-up species stay side by side, so you can see where they disagree."),
+    ("Existing splits stay.", "A crown that already was in training, validation or test stays there, and the check plots are never trained on. Crowns added since have no split yet."),
+)
+SPECIES = (("field", "Field census only"), ("closeup", "Close-up photo only"), ("agree", "Both, and they agree"), ("differ", "Both, and they disagree"), ("none", "No species yet"))
+LEFT_OUT = ("Species predictions of any model", "Crowns that a model drew on the plot mosaics", "Mosaics of other dates")
+
+HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How the map is built</title><meta name="description" content="The four inputs of the tree map of Barro Colorado Island, and how they become one layer of crowns.">__FAVICON__<style>__SITE_CSS__
+*{box-sizing:border-box}:root{--label:#5f4a2c;--label-soft:#f6ecdc;--label-line:#9a6c2f;--edge:#6d7d73}
+main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px}main p{margin:0;max-width:68ch}.lede{color:var(--slate);font-size:16px}
+.build{margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,.82fr);align-items:center}
+.inputs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.inputs details,.layer{background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius)}
+.inputs .people{background:var(--label-soft);border-color:var(--label-line)}
+.inputs summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;color:var(--ink)!important;border-radius:var(--radius)}
+.inputs summary::-webkit-details-marker{display:none}.inputs summary:hover{background:var(--pale)}.inputs .people summary:hover{background:#f1e2c8}
+.inputs b,.layer b{font-weight:650}.inputs summary span{grid-column:1;color:var(--slate);font-size:14px}.inputs .people span,.inputs .people p{color:var(--label)}
+.inputs summary i{grid-column:2;grid-row:2;place-self:end;font-style:normal;font-size:14px;color:var(--green);text-decoration:underline;text-underline-offset:3px}.inputs summary i:before{content:"More"}.inputs [open] summary i:before{content:"Less"}
+.inputs p{padding:0 16px 14px;font-size:14px;color:var(--slate)}.inputs b,.layer dd,.layer strong{font-variant-numeric:tabular-nums}
+.arrow{height:100%;position:relative}.arrow:before{content:"";position:absolute;inset:32px 28px 32px 8px;border:solid var(--edge);border-width:1.5px 1.5px 1.5px 0;border-radius:0 8px 8px 0}
+.arrow:after{content:"";position:absolute;left:28px;right:9px;top:50%;border-top:1.5px solid var(--edge)}.arrow i{position:absolute;right:6px;top:calc(50% - 4px);border:solid transparent;border-width:5px 0 5px 9px;border-left-color:var(--edge)}
+.layer{padding:20px}.layer strong{display:block;font-size:30px;line-height:1.15;font-weight:650;letter-spacing:-.6px;margin:2px 0 14px}
+.layer p{padding-bottom:7px;font-size:14px;font-weight:600}.layer dl{margin:0;font-size:14px}.layer dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line)}.layer dt{color:var(--slate)}.layer dd{margin:0;font-weight:600}
+.open{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 16px;border-radius:var(--radius);background:var(--green);color:#fff;text-decoration:none;font-weight:600}.open:hover{background:#1b4333}
+.key{margin-top:12px!important;font-size:14px;color:var(--slate)}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line)}
+.rules{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}.rules b{font-weight:650}
+.out{margin:0 0 12px;padding-left:22px}
+@media(max-width:800px){.build{grid-template-columns:minmax(0,1fr)}.arrow{height:36px}.arrow:before{display:none}.arrow:after{left:50%;right:auto;top:4px;bottom:8px;border-top:0;border-left:1.5px solid var(--edge)}.arrow i{right:auto;left:calc(50% - 4px);top:auto;bottom:3px;border-width:9px 5px 0;border-color:var(--edge) transparent transparent}}
+@media print{.open{display:none}}
+</style></head><body data-workspace="reports">__SITE_NAV__<main id="main-content" tabindex="-1">
+<h1>How the map is built</h1><p class="lede">Four inputs become one layer of tree crowns. No model predicts a species here.</p>
+<div class="build"><ul class="inputs">__INPUTS__</ul><div class="arrow" aria-hidden="true"><i></i></div>
+<section class="layer" aria-labelledby="layer"><b id="layer">One layer of crowns</b><strong>__CROWNS__</strong><p>Where the species comes from</p><dl>__SPECIES__</dl><a class="open" href="tree-map.html">Open the tree map</a></section></div>
+<p class="key"><i></i>A person checked or named these.</p>
+<h2>How four become one</h2><ol class="rules">__RULES__</ol>
+<h2>Left out for now</h2><ul class="out">__LEFT_OUT__</ul><p>These come back one at a time, once the inputs are agreed. The <a href="tree-map.html#view=all">full map</a> still has them, and a page says <a href="tree-map-workflow.html">how it is built</a>.</p>
+</main></body></html>
+"""
+
+
+def build(output, stats=None):
+    stats = stats or json.loads(BUILD_FILE.read_text(encoding="utf-8"))
+    counts = stats["counts"]
+    text = {name: f"{n:,}" for name, n in counts.items() if isinstance(n, int)}
+    text["unplaced"] = f"{counts['photos'] - counts['photos_placed']:,}"
+    for name in ("island_date", "labels_date"):
+        day = date.fromisoformat(stats[name])
+        text[name] = f"{day.day} {day:%B %Y}"
+    inputs = "".join(
+        f'<li><details{" class=people" if people else ""}><summary><b>{title}</b><b>{text[count]}</b><span>{line.format(**text)}</span><i></i></summary><p>{more.format(**text)}</p></details></li>'
+        for title, count, people, line, more in INPUTS)
+    parts = {
+        "__FAVICON__": site.FAVICON, "__SITE_CSS__": site.CSS, "__SITE_NAV__": site.navigation(PAGE), "__INPUTS__": inputs, "__CROWNS__": text["crowns"],
+        "__SPECIES__": "".join(f"<div><dt>{name}</dt><dd>{counts['known_by'].get(key, 0):,}</dd></div>" for key, name in SPECIES),
+        "__RULES__": "".join(f"<li><b>{rule}</b> {why.format(**text)}</li>" for rule, why in RULES),
+        "__LEFT_OUT__": "".join(f"<li>{item}</li>" for item in LEFT_OUT),
+    }
+    Path(output).write_text(re.sub("|".join(parts), lambda found: parts[found.group()], HTML), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    build(sys.argv[1] if len(sys.argv) > 1 else "docs/" + PAGE)

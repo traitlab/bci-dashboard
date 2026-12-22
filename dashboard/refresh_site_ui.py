@@ -23,7 +23,7 @@ from style import CSS as REPORT_CSS
 PHOTO_PAGES = {
     "embedding-atlas.html": ("atlas-data", ATLAS_HTML, "__ATLAS_DATA__"),
 }
-UNREFRESHED_PAGES = ("crown-map.html", "tree-map.html", "tree-map-workflow.html")
+UNREFRESHED_PAGES = ("crown-map.html", "tree-map.html", "input-data.html", "tree-map-workflow.html")
 REPORT_PAGES = ("model_health_dashboard.html", "label_queue_dashboard.html")
 
 
