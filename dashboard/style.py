@@ -86,7 +86,7 @@ h1{margin-bottom:2px}
 /* var(--grey-quiet), not lighter: this line sits on white and on the tinted first card,
    clearing 4.5:1 on both (5.17 and 4.88), a step quieter than var(--grey-note). */
 .hero .metric .n{font-size:0.82rem;color:var(--grey-quiet);margin-top:4px}
-.hero .metric .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.hero .metric .row{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;justify-content:space-between}
 /* The CSV a card's figure comes off, on the right of the row the flex above
    already reserves. Same blue as the eyebrow, which is the one link colour
    already cleared against white and against the tinted first card. */
@@ -100,6 +100,7 @@ h1{margin-bottom:2px}
 .statusbar button{border:0;cursor:pointer;font-family:inherit}
 .note{font-size:0.82rem;color:var(--grey-note);margin-top:10px}
 .note strong{color:var(--grey-text)}
+.note+.tscroll{margin-top:8px}
 .ask{font-size:0.88rem;color:var(--slate-ink);margin-bottom:12px}
 .ask b{color:#1a1a1a}
 .warn{
@@ -123,7 +124,7 @@ details.panel[open]>summary{border-bottom:1px solid #f0f0f0;margin-bottom:4px}
 .controls{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
 .controls input,.controls select{
   font:inherit;font-size:0.85rem;padding:6px 10px;
-  border:1px solid var(--blue-rule);border-radius:6px;background:var(--paper);
+  border:1px solid #a8bdb0;border-radius:6px;background:var(--paper);
 }
 .controls .count{font-size:0.82rem;color:#52665e}
 .controls .showall{font-size:0.85rem;color:var(--slate-ink);display:flex;align-items:center;gap:6px;min-height:24px}
@@ -240,8 +241,9 @@ details.panel:target>summary{background:#e3f2fd}
    They keep a readable width and the box scrolls; the species name stays in view. */
 @media(max-width:640px){.tscroll table:has(th:nth-child(7)){min-width:48rem}
   .tscroll table:has(th:nth-child(6)) td:first-child{min-width:8rem}
-  .controls label,.controls select{max-width:100%}
-  #species-table td:first-child,#species-table th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}
+  .controls label,.controls select{max-width:100%}}
+/* Below the width where the species table fits, it scrolls in its box and the species name stays in view. */
+@media(max-width:1167px){#species-table td:first-child,#species-table th:first-child{position:sticky;left:0;z-index:1;background:var(--paper)}
   #species-table th:first-child{background:var(--pale)}}
 /* A scroll box traps a sticky heading, and at this width the species table needs no box. */
 @media(min-width:1168px){.tscroll:has(#species-table){overflow-x:visible}#species-table th{position:sticky;top:0;z-index:1}}
@@ -254,7 +256,6 @@ details.panel:target>summary{background:#e3f2fd}
 /* No room for two columns on a phone; the vendored 640px query stays as it is. */
 @media(max-width:640px){
   .hero,.hero.wide{grid-template-columns:minmax(0,1fr)}
-  .metric .row{flex-wrap:wrap}
   .controls .showall{min-height:44px}
   a.src{display:inline-block;padding:12px 0}
 }
