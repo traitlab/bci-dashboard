@@ -2,7 +2,7 @@
 import pytest
 from conftest import DASHBOARD, load
 
-STAMP = "Data as of 2026-08-27 (Labelbox labels merged that day; pages are rebuilt more often)"
+STAMP = "Labelbox labels merged 2026-08-27 from the latest export; pages are rebuilt more often"
 # Pages that state no data date, and why: crown-map.html and tree-map.html, whose data arrives after
 # sign-in (site_navigation.UNDATED), and about.html, which carries no data
 # (build_about passes no stamp). Every other page gets one from navigation().
@@ -39,7 +39,7 @@ def test_the_index_states_the_oldest_date_when_pages_differ(tmp_path):
     index = load("_index_stamp_mixed", DASHBOARD / "build_index.py")
     for name, day in (("model_health_dashboard.html", "2026-08-27"), ("label_queue_dashboard.html", "2026-07-01")):
         (tmp_path / name).write_text(f'<div class="subtitle">Labelbox labels merged {day}</div>', encoding="utf-8")
-    assert '<p class="site-stamp">Data as of 2026-07-01 (Labelbox labels merged that day; pages are rebuilt more often)</p>' in index.build(str(tmp_path))
+    assert '<p class="site-stamp">Labelbox labels merged 2026-07-01 from the latest export; pages are rebuilt more often</p>' in index.build(str(tmp_path))
 
 
 def test_no_date_means_no_stamp(site):
