@@ -16,7 +16,8 @@ LINKS = (
     ("about.html", "About"),
 )
 # The menu opens simple: these pages sit together under "More".
-MORE = ("input-data.html", "tree-map-workflow.html", "model_health_dashboard.html", "embedding-atlas.html#view=photos")
+MORE = ("label_queue_dashboard.html", "input-data.html", "tree-map-workflow.html", "model_health_dashboard.html",
+        "embedding-atlas.html#view=photos")
 
 CSS = """
 :root{--ink:#14201a;--navy:#245743;--green:#245743;--slate:#46544b;--line:#c4cbc3;--paper:#fff;--pale:#eaf1ec;--surface:#f3f6f3;--focus:#287752;--radius:6px;font:15px/1.5 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink);background:var(--surface)}
