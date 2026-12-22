@@ -16,4 +16,6 @@ def test_the_page_is_built_from_the_recorded_map_build(tmp_path):
     counts = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))["counts"]
     # every crown is in one row of the species list, so the list adds up to the layer
     listed = [int(n.replace(",", "")) for n in re.findall(r"<dd>([\d,]+)</dd>", body)]
+    assert re.findall(r'href="tree-map\.html#only=(\w+)"', body) == [key for key, _ in builder.SPECIES]
+    assert set(counts["known_by"]) <= {key for key, _ in builder.SPECIES}
     assert sum(listed) == counts["crowns"] and f"<strong>{counts['crowns']:,}</strong>" in body
