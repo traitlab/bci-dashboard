@@ -360,6 +360,24 @@ def test_failed_atlas_chain_keeps_docs_pages_and_warns(tmp_path):
     assert_retemplated(tmp_path / "docs/embedding-atlas.html")
 
 
+
+def test_failed_atlas_chain_without_a_docs_copy_keeps_the_live_page(tmp_path, monkeypatch):
+    fixture_repo(tmp_path / "repo", fail_atlas=True)
+    (tmp_path / "live").mkdir()
+    (tmp_path / "live/embedding-atlas.html").write_text(recorded_page("atlas-data", "points"))
+    monkeypatch.setenv("BCI_PAGES_URL", (tmp_path / "live").as_uri())
+    result = invoke(tmp_path / "repo")
+    assert result.returncode == 0, result.stderr
+    assert_retemplated(tmp_path / "repo/docs/embedding-atlas.html")
+
+
+def test_failed_atlas_chain_with_no_live_page_publishes_no_atlas(tmp_path, monkeypatch):
+    fixture_repo(tmp_path / "repo", fail_atlas=True)
+    monkeypatch.setenv("BCI_PAGES_URL", (tmp_path / "missing").as_uri())
+    result = invoke(tmp_path / "repo")
+    assert "::warning::embedding-atlas.html could not be fetched from the live site" in result.stdout
+    assert not (tmp_path / "repo/docs/embedding-atlas.html").exists()
+
 def test_explicit_exports_require_a_source_date(tmp_path):
     fixture_repo(tmp_path)
     export = tmp_path / "export.ndjson"

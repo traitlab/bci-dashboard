@@ -22,6 +22,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path, PurePosixPath
 
@@ -50,6 +51,8 @@ BUNDLE_EXTRA_GLOBS = ("predictions/cache/*.json", "embeddings_labelled/cache/*.j
                       "bcnm_species_list.csv", "crown_ops/*.csv")
 CROWNFIRST_EMBEDDINGS = "crownfirst/plantclef2024_tile2x2_max.json"
 PAGES = ("model_health_dashboard.html", "label_queue_dashboard.html")
+# Where a page that could not be rebuilt is fetched from. Tests point it at a folder.
+LIVE_SITE = os.environ.get("BCI_PAGES_URL", "https://bci.kanopia.org").rstrip("/")
 # Explicit public artifact membership. Adding a public file requires review here.
 PUBLIC_FILES = frozenset(
     (
@@ -316,6 +319,15 @@ def run(repo: Path, script: str, *args: str, env: dict, research: bool = False) 
     subprocess.run(command, cwd=repo, env=env, check=True)
 
 
+def fetch_live_page(name: str, target: Path) -> None:
+    """Save the page the public site serves now. A failed fetch leaves no file."""
+    try:
+        with urllib.request.urlopen(f"{LIVE_SITE}/{name}", timeout=120) as response:
+            target.write_bytes(response.read())
+    except OSError as error:
+        print(f"::warning::{name} could not be fetched from the live site: {error}", flush=True)
+
+
 def build_atlas_pages(
     repo: Path, data: Path, stage: Path, rendered: Path, tables: Path, *, env: dict
 ) -> None:
@@ -540,6 +552,9 @@ def refresh(
             )
             names += ["embedding-atlas.html"]
         for name in names:
+            # The atlas is not in git, so the copy to keep is the one the site serves now.
+            if not (published / name).is_file():
+                fetch_live_page(name, published / name)
             if (published / name).is_file():
                 shutil.copy2(published / name, rendered / name)
         # A copied page gets the current template, and its recorded photos lose

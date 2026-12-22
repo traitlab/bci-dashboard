@@ -398,7 +398,7 @@ jobs:
           key: thumbs-480-${{ github.run_id }}
       - name: Require the built atlas in the public site
         # docs/embedding-atlas.html is not in git. The build above writes it; if its
-        # rebuild failed there is nothing to fall back to, and the site must not ship without it.
+        # rebuild failed, the build keeps the page the site serves now. With neither, the site must not ship.
         run: test -s docs/embedding-atlas.html || { echo '::error::docs/embedding-atlas.html was not built; refusing to publish.'; exit 1; }
       - name: Upload only the verified public site
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
