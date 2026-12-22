@@ -26,7 +26,7 @@ def views():
 
 def _flow(label, ends):
     """The boxes one arrow away, as links, each with the note of its arrow."""
-    links = "".join(f'<a href="#{key}">{escape(TITLES[key])}</a>' + (f" <small>({note})</small>" if note else "") for key, note in ends)
+    links = "".join(f'<span><a href="#{key}">{escape(TITLES[key])}</a>' + (f" <small>({note})</small>" if note else "") + "</span>" for key, note in ends)
     return f'<p class="flow"><span>{label}</span>{links}</p>' if ends else ""
 
 
