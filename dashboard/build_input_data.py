@@ -33,12 +33,20 @@ RULES = (
     ("No species overrules another.", "The field species and the close-up species stay side by side, so you can see where they disagree."),
     ("Existing splits stay.", "A crown that already was in training, validation or test stays there. Another {check} crowns, in the check plots, are marked as check. One of those plots, p25, also holds training crowns. {splits_not_placed} crowns with a split could not be found on this map. All other crowns have no split yet."),
 )
-SPECIES = (("field", "Field census only"), ("closeup", "Close-up photo only"), ("agree", "Both, and they agree"), ("differ", "Both, and they disagree"), ("photos", "Photos disagree with each other"), ("none", "No species yet"))
+# key, label, map swatch colour (Okabe-Ito, same as input_map.html), one-line explanation
+SPECIES = (
+    ("field", "Field census only", "#f0e442", "Named in a plot or trail census; no close-up species."),
+    ("closeup", "Close-up photo only", "#56b4e9", "Named from a drone close-up in Labelbox; no field name."),
+    ("agree", "Both, and they agree", "#009e73", "Field and close-up match, or one stops at the other's genus or family."),
+    ("differ", "Both, and they disagree", "#d55e00", "Field census and close-up photo give different species. Needs review."),
+    ("photos", "Photos disagree with each other", "#cc79a7", "Two or more close-up photos of the same crown give different species."),
+    ("none", "No species yet", "#ffffff", "Outlined on the island mosaic, with no species from either source."),
+)
 LEFT_OUT = ("Species predictions of any model", "Crowns that a model drew on the plot mosaics", "Mosaics of other dates")
 
 HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How the map is built</title><meta name="description" content="The four inputs of the tree map of Barro Colorado Island, and how they become one layer of crowns.">__FAVICON__<style>__SITE_CSS__
 *{box-sizing:border-box}:root{--label:#5f4a2c;--label-soft:#f6ecdc;--label-line:#9a6c2f;--edge:#6d7d73}
-main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px}main p{margin:0;max-width:68ch}.lede{color:var(--slate);font-size:16px}
+main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px}main p{margin:0;max-width:68ch}.lede{color:var(--slate);font-size:16px}.stamp{margin-top:6px;font-size:13px;color:var(--slate)}
 .build{margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,.82fr);align-items:center}
 .inputs{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .inputs details,.layer{background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius)}
@@ -51,7 +59,7 @@ main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px
 .arrow{height:100%;position:relative}.arrow:before{content:"";position:absolute;inset:32px 28px 32px 8px;border:solid var(--edge);border-width:1.5px 1.5px 1.5px 0;border-radius:0 8px 8px 0}
 .arrow:after{content:"";position:absolute;left:28px;right:9px;top:50%;border-top:1.5px solid var(--edge)}.arrow i{position:absolute;right:6px;top:calc(50% - 4px);border:solid transparent;border-width:5px 0 5px 9px;border-left-color:var(--edge)}
 .layer{padding:20px}.layer strong{display:block;font-size:30px;line-height:1.15;font-weight:650;letter-spacing:-.6px;margin:2px 0 14px}
-.layer p{padding-bottom:7px;font-size:14px;font-weight:600}.layer dl{margin:0;font-size:14px}.layer dl div{position:relative;display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--line)}.layer dt a{color:var(--green);text-underline-offset:3px}.layer dt a:after{content:"";position:absolute;inset:0}.layer dl div:hover{background:var(--pale)}.layer dd{margin:0;font-weight:600}
+.layer p{padding-bottom:7px;font-size:14px;font-weight:600}.layer dl{margin:0;font-size:14px}.layer dl div{position:relative;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 4px;border-top:1px solid var(--line)}.layer dt{min-width:0}.layer dt a{color:var(--green);font-weight:600;text-underline-offset:3px}.layer dt a:after{content:"";position:absolute;inset:0}.layer dt span{display:block;margin-top:2px;padding-left:20px;font-size:12px;color:var(--slate);line-height:1.35}.sw{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;border-radius:2px;border:1px solid var(--edge)}.layer dl div:hover{background:var(--pale)}.layer dd{margin:0;font-weight:600;flex:none}
 .open{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 16px;border-radius:var(--radius);background:var(--green);color:#fff;text-decoration:none;font-weight:600}.open:hover{background:#1b4333}
 .key{margin-top:12px!important;font-size:14px;color:var(--slate)}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line)}
 .rules{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}.rules b{font-weight:650}
@@ -59,7 +67,7 @@ main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px
 @media(max-width:800px){.build{grid-template-columns:minmax(0,1fr)}.arrow{height:36px}.arrow:before{display:none}.arrow:after{left:50%;right:auto;top:4px;bottom:8px;border-top:0;border-left:1.5px solid var(--edge)}.arrow i{right:auto;left:calc(50% - 4px);top:auto;bottom:3px;border-width:9px 5px 0;border-color:var(--edge) transparent transparent}}
 @media print{.open{display:none}}
 </style></head><body data-workspace="reports">__SITE_NAV__<main id="main-content" tabindex="-1">
-<h1>How the map is built</h1><p class="lede">Four inputs become one layer of tree crowns. No model predicts a species here.</p>
+<h1>How the map is built</h1><p class="lede">Four inputs become one layer of tree crowns. No model predicts a species here.</p><p class="stamp">Island mosaic __ISLAND_DATE__ &middot; Labelbox export __LABELS_DATE__</p>
 <div class="build"><ul class="inputs">__INPUTS__</ul><div class="arrow" aria-hidden="true"><i></i></div>
 <section class="layer" aria-labelledby="layer"><b id="layer">One layer of crowns</b><strong>__CROWNS__</strong><p>Where the species comes from</p><dl>__SPECIES__</dl><a class="open" href="tree-map.html">Open the tree map</a></section></div>
 <p class="key"><i></i>A person checked or named these.</p>
@@ -84,7 +92,10 @@ def build(output, stats=None):
         for title, count, people, line, more in INPUTS)
     parts = {
         "__FAVICON__": site.FAVICON, "__SITE_CSS__": site.CSS, "__SITE_NAV__": site.navigation(PAGE), "__INPUTS__": inputs, "__CROWNS__": text["crowns"],
-        "__SPECIES__": "".join(f'<div><dt><a href="tree-map.html#only={key}">{name}</a></dt><dd>{counts["known_by"].get(key, 0):,}</dd></div>' for key, name in SPECIES),
+        "__ISLAND_DATE__": text["island_date"], "__LABELS_DATE__": text["labels_date"],
+        "__SPECIES__": "".join(
+            f'<div><dt><i class="sw" style="background:{colour}" aria-hidden="true"></i><a href="tree-map.html#only={key}">{name}</a><span>{why}</span></dt><dd>{counts["known_by"].get(key, 0):,}</dd></div>'
+            for key, name, colour, why in SPECIES),
         "__RULES__": "".join(f"<li><b>{rule}</b> {why.format(**text)}</li>" for rule, why in RULES),
         "__LEFT_OUT__": "".join(f"<li>{item}</li>" for item in LEFT_OUT),
     }
