@@ -320,7 +320,7 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 <div class="top"><div><h1>How the full map is built</h1>
 <p class="lede">Every file that goes in, every rule that drops or joins something, and what comes out. Counts are from one build, named below. A later build can differ.</p>
 <p class="build">__BUILD__</p>
-<p class="banner">Part of <a href="input-data.html">How the map is built</a>. The default <a href="tree-map.html">Tree map</a> shows input data only, with no model predictions; this page documents the earlier full map with predictions.</p></div>
+<p class="banner">Part of <a href="input-data.html">How the map is built</a>. The default <a href="tree-map.html">Tree map</a> shows verified inputs only; this diagram documents the <a href="tree-map.html#view=all">full map with crown-classifier predictions</a>.</p></div>
 <section class="stage" id="read"><h2>How to read the map</h2>
 <p>The map has many controls. Go through them in this order.</p>
 <ol>
