@@ -64,7 +64,7 @@ main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px
 .open{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 16px;border-radius:var(--radius);background:var(--green);color:#fff;text-decoration:none;font-weight:600}.open:hover{background:#1b4333}
 .key{margin-top:12px!important;font-size:14px;color:var(--slate)}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line)}
 .rules{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}.rules b{font-weight:650}
-.pairs{margin:12px 0 0;max-width:72ch;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 14px}.pairs summary{cursor:pointer;font-weight:600;color:var(--green);padding:4px 0}.pairs ul{margin:8px 0 4px;padding-left:20px;display:grid;gap:6px;font-size:14px}.pairs em{font-style:italic}
+.pairs{margin:12px 0 0;max-width:72ch;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 14px}.pairs summary{cursor:pointer;font-weight:600;color:var(--green);padding:4px 0}.pairs p{margin:8px 0 4px;font-size:14px;color:var(--slate)}.pairs ul{margin:8px 0 4px;padding-left:20px;display:grid;gap:6px;font-size:14px}.pairs em{font-style:italic}
 .out{margin:0 0 12px;padding-left:22px}
 @media(max-width:800px){.build{grid-template-columns:minmax(0,1fr)}.arrow{height:36px}.arrow:before{display:none}.arrow:after{left:50%;right:auto;top:4px;bottom:8px;border-top:0;border-left:1.5px solid var(--edge)}.arrow i{right:auto;left:calc(50% - 4px);top:auto;bottom:3px;border-width:9px 5px 0;border-color:var(--edge) transparent transparent}}
 @media print{.open{display:none}}
@@ -75,7 +75,8 @@ main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px
 <p class="key"><i></i>A person checked or named these.</p>
 <h2>How four become one</h2><ol class="rules">__RULES__</ol>
 __CONFLICTS__
-<h2>Left out for now</h2><ul class="out">__LEFT_OUT__</ul><p>These come back one at a time, once the inputs are agreed. The <a href="tree-map.html#view=all">full map</a> still has them, and a page says <a href="tree-map-workflow.html">how it is built</a>.</p>
+<h2>Left out for now</h2><ul class="out">__LEFT_OUT__</ul><p>These come back one at a time, once the inputs are agreed.</p>
+<details class="pairs" id="full-map"><summary>Earlier full map with model predictions (how it is built)</summary><p>The earlier full map combines the island mosaic with plot-mosaic outlines and five crown-classifier runs. Those layers stay separate here until the inputs above are agreed.</p><ul><li><a href="tree-map.html#view=all">Open the earlier full map</a> (signed-in members)</li><li><a href="tree-map-workflow.html">How the full map is built</a>: every input file, overlap join, model run and open gap behind it</li></ul></details>
 </main></body></html>
 """
 

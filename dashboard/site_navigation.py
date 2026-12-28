@@ -9,7 +9,6 @@ LINKS = (
     ("index.html", "Panama canopy"),
     ("tree-map.html", "Tree map"),
     ("input-data.html", "How the map is built"),
-    ("tree-map-workflow.html", "How the full map is built"),
     ("label_queue_dashboard.html", "Labelling queue"),
     ("model_health_dashboard.html", "Model health"),
     ("embedding-atlas.html#view=photos", "Similar photos"),
@@ -17,9 +16,11 @@ LINKS = (
 )
 # The menu opens simple: the other pages sit in two groups under "More".
 MORE_GROUPS = (
-    ("Tree map", ("input-data.html", "tree-map-workflow.html")),
+    ("Tree map", ("input-data.html",)),
     ("Close-up photos", ("label_queue_dashboard.html", "model_health_dashboard.html", "embedding-atlas.html#view=photos")),
 )
+# Sub-pages highlight their parent section in the menu without taking a menu slot of their own.
+PARENT = {"tree-map-workflow.html": "input-data.html"}
 MORE = tuple(destination for _, group in MORE_GROUPS for destination in group)
 
 CSS = """
@@ -31,7 +32,7 @@ body{font-family:inherit;color:var(--ink);background:var(--surface);margin:0;max
 .site-nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;margin:8px 0 0;padding:0;font-size:14px;line-height:1.5}
 .site-nav a,.site-nav summary{box-sizing:border-box;display:inline-flex;align-items:center;min-height:48px;padding:10px 12px;color:var(--slate);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
 .site-nav a:hover,.site-nav summary:hover{background:var(--pale);color:var(--green)}
-.site-nav a[aria-current=page],.site-nav details:has([aria-current=page])>summary{background:var(--pale);border-bottom-color:var(--green);color:var(--green);font-weight:650}
+.site-nav a[aria-current=page],.site-nav a[aria-current=true],.site-nav details:has([aria-current])>summary{background:var(--pale);border-bottom-color:var(--green);color:var(--green);font-weight:650}
 .site-nav,.site-nav details{position:relative}.site-nav details{margin:0;padding:0;border:0;background:none}
 .site-nav summary{gap:8px;cursor:pointer;list-style:none}.site-nav summary::-webkit-details-marker{display:none}
 .site-nav summary:after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
@@ -126,7 +127,8 @@ def navigation(current, *, available=None, stamp=None):
             continue
         view = fragment.removeprefix("view=") if fragment else "locations"
         active = current == destination
-        attributes = ' aria-current="page"' if active else ""
+        ancestor = PARENT.get(current) == destination
+        attributes = ' aria-current="page"' if active else (' aria-current="true"' if ancestor else "")
         if page == "embedding-atlas.html":
             task_id = {"photos": "similarPhotosTask", "locations": "cameraMapTask", "models": "compareModelsTask"}[view]
             attributes += f' data-atlas-view="{view}" data-site-task="{view}" id="{task_id}"'

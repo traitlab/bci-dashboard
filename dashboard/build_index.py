@@ -48,6 +48,8 @@ OPTIONAL_PAGES = [
 ]
 
 MAP_PAGES = {"tree-map.html", "input-data.html", "tree-map-workflow.html"}
+# Sub-pages reached from their parent explainer stay off the homepage link row.
+SUB_PAGES = {"tree-map-workflow.html"}
 
 STYLE = """*{box-sizing:border-box;margin:0;padding:0}
 main{max-width:1168px;margin:auto;padding:36px 24px 48px}
@@ -341,7 +343,7 @@ def build(build_dir: str) -> str:
         row = "".join(
             f'<a href="{name}{fragment}">{html.escape(title)}</a>'
             for name, title, _, fragment in OPTIONAL_PAGES
-            if name in present and (name in MAP_PAGES) == is_map
+            if name in present and name not in SUB_PAGES and (name in MAP_PAGES) == is_map
         )
         return f'<p class="more">{row}</p>' if row else ""
 
