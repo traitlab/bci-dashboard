@@ -94,7 +94,7 @@ def test_nav_leads_with_the_home_page_and_names_no_retired_page():
     markup = site.navigation("index.html")
     nav = markup[markup.index('<nav class="site-nav"'):]
     assert re.findall(r'<a href="([^"#]+)', nav) == [
-        "index.html", "tree-map.html", "input-data.html", "tree-map-workflow.html",
+        "index.html", "tree-map.html", "input-data.html",
         "label_queue_dashboard.html", "model_health_dashboard.html", "embedding-atlas.html", "about.html"]
     assert ">Similar photos<" in nav and ">Labelling queue<" in nav
     assert "explorer.html" not in markup and "crownfirst" not in markup
@@ -117,4 +117,8 @@ def test_the_menu_opens_simple_with_the_other_pages_under_more():
     assert re.findall(r'href="([^"]+)"', more) == list(site.MORE)
     assert re.findall(r'<span class="site-more-head">([^<]+)</span>', more) == ["Tree map", "Close-up photos"]
     assert 'href="model_health_dashboard.html" aria-current="page"' in more
+    # sub-pages highlight their parent section without adding a second menu entry
+    wf_nav = site.navigation("tree-map-workflow.html")
+    assert 'href="input-data.html" aria-current="true"' in wf_nav
+    assert "tree-map-workflow.html" not in wf_nav
     assert "<details>" not in site.navigation("index.html", available={"index.html", "tree-map.html", "about.html"})
