@@ -22,6 +22,7 @@ def test_the_page_is_built_from_the_recorded_map_build(tmp_path):
     assert sum(listed) == counts["crowns"] and f"<strong>{counts['crowns']:,}</strong>" in body
     assert 'class="sw"' in body and "Island mosaic" in body and "Labelbox export" in body
     assert "Where sources disagree" in body and "adjacent field crown within 2 m" in body
+    assert "Top one-way sister-species pairs" in body and "Spondias%20radlkoferi" in body
     # the 4 regimes sum to the differ total, and the photo split sums to the photos total
     build_data = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))
     assert sum(build_data["differ_regimes"].values()) == counts["known_by"]["differ"]

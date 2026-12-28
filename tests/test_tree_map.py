@@ -32,6 +32,7 @@ def test_the_tree_map_page_has_the_nav_the_signin_and_the_one_document_it_reads(
     assert "// signin:begin" in tree_page and "Continue with Google" in tree_page and "Ask for access" in tree_page and "Sign out" in tree_page
     assert "/documents/private/tree-map'" in tree_page and "private/crown-map" not in tree_page
     assert '<p id="notice" role="status">' in tree_page and "The tree map is not available right now. Ask the team." in tree_page
+    assert 'href="input-data.html">How the map is built</a>' in tree_page
 
 
 def test_the_frame_is_titled_follows_the_hash_and_hears_only_the_origin_of_the_map(tree_page):
