@@ -20,7 +20,10 @@ MORE_GROUPS = (
     ("Close-up photos", ("label_queue_dashboard.html", "model_health_dashboard.html", "embedding-atlas.html#view=photos")),
 )
 # Sub-pages highlight their parent section in the menu without taking a menu slot of their own.
-PARENT = {"tree-map-workflow.html": "input-data.html"}
+PARENT = {
+    "tree-map-workflow.html": "input-data.html",
+    "embedding-atlas.html#view=locations": "embedding-atlas.html#view=photos",
+}
 MORE = tuple(destination for _, group in MORE_GROUPS for destination in group)
 
 CSS = """
