@@ -16,6 +16,7 @@ import site_navigation as site
 
 PAGE = "input-data.html"
 BUILD_FILE = Path(__file__).resolve().parent.parent / "input" / "input_map_build.json"
+FULL_BUILD_FILE = BUILD_FILE.parent / "tree_map_build.json"
 
 # title, count, by a person, one line, details
 INPUTS = (
@@ -43,7 +44,6 @@ SPECIES = (
     ("photos", "Photos disagree with each other", "#cc79a7", "Close-up labels give more than one species, on one photo or across photos."),
     ("none", "No species yet", "#ffffff", "Outlined on the island mosaic, with no species from either source."),
 )
-LEFT_OUT = ("Species predictions of any model", "Crowns that a model drew on the plot mosaics", "Mosaics of other dates")
 
 HTML = """<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How the map is built</title><meta name="description" content="The four inputs of the tree map of Barro Colorado Island, and how they become one layer of crowns.">__FAVICON__<style>__SITE_CSS__
 *{box-sizing:border-box}:root{--label:#5f4a2c;--label-soft:#f6ecdc;--label-line:#9a6c2f;--edge:#6d7d73}
@@ -65,8 +65,13 @@ main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px
 .key{margin-top:12px!important;font-size:14px;color:var(--slate)}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line)}
 .rules{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}.rules b{font-weight:650}
 .pairs{margin:12px 0 0;max-width:72ch;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 14px}.pairs summary{cursor:pointer;font-weight:600;color:var(--green);padding:4px 0}.pairs p{margin:8px 0 4px;font-size:14px;color:var(--slate)}.pairs ul{margin:8px 0 4px;padding-left:20px;display:grid;gap:6px;font-size:14px}.pairs em{font-style:italic}
-.out{margin:0 0 12px;padding-left:22px}
+.fullmap{margin:14px 0 0;max-width:72ch;background:var(--paper);border:1px solid var(--edge);border-radius:var(--radius);padding:12px 18px}.fullmap summary{cursor:pointer;font-weight:650;color:var(--green);padding:6px 0;font-size:15px}.fullmap[open] summary{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.fullstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 16px;padding:0 0 14px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.fullstats dt{font-size:12px;font-weight:650;color:var(--slate)}.fullstats dd{margin:2px 0 0;font-size:13px;color:var(--slate);line-height:1.4}.fullstats strong{display:block;font-size:22px;line-height:1.2;font-weight:650;color:var(--ink);margin-bottom:2px}
+.fulladds{margin:0 0 16px;padding-left:20px;display:grid;gap:8px;font-size:14px}.fulladds b{font-weight:650}
+.fullactions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-top:4px}.fullactions .open{margin-top:0}.fullactions a:not(.open){display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600}
+.fulljumps{margin:8px 0 0;font-size:13px;color:var(--slate);display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}.fulljumps a{display:inline-flex;align-items:center;min-height:36px}
 @media(max-width:800px){.build{grid-template-columns:minmax(0,1fr)}.arrow{height:36px}.arrow:before{display:none}.arrow:after{left:50%;right:auto;top:4px;bottom:8px;border-top:0;border-left:1.5px solid var(--edge)}.arrow i{right:auto;left:calc(50% - 4px);top:auto;bottom:3px;border-width:9px 5px 0;border-color:var(--edge) transparent transparent}}
+@media(max-width:640px){.fullstats{grid-template-columns:minmax(0,1fr);gap:10px}}
 @media print{.open{display:none}}
 </style></head><body data-workspace="reports">__SITE_NAV__<main id="main-content" tabindex="-1">
 <h1>How the map is built</h1><p class="lede">Four inputs become one layer of tree crowns. No model predicts a species here.</p><p class="stamp">Island mosaic __ISLAND_DATE__ &middot; Labelbox export __LABELS_DATE__</p>
@@ -75,8 +80,8 @@ main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px
 <p class="key"><i></i>A person checked or named these.</p>
 <h2>How four become one</h2><ol class="rules">__RULES__</ol>
 __CONFLICTS__
-<h2>Left out for now</h2><ul class="out">__LEFT_OUT__</ul><p>These come back one at a time, once the inputs are agreed.</p>
-<details class="pairs" id="full-map"><summary>Earlier full map with model predictions (how it is built)</summary><p>The earlier full map combines the island mosaic with plot-mosaic outlines and five crown-classifier runs. Those layers stay separate here until the inputs above are agreed.</p><ul><li><a href="tree-map.html#view=all">Open the earlier full map</a> (signed-in members)</li><li><a href="tree-map-workflow.html">How the full map is built</a>: every input file, overlap join, model run and open gap behind it</li></ul></details>
+<h2>Full map with model predictions</h2><p class="lede">The default tree map above holds only the four verified inputs. A separate full map layers crown-classifier predictions, plot-mosaic outlines and multi-date tree histories on top.</p>
+__FULL_MAP__
 </main></body></html>
 """
 
@@ -136,7 +141,50 @@ def _conflicts_section(stats):
     return '<h2>Where sources disagree</h2><ul class="rules">' + "".join(items) + "</ul>" + pair_block
 
 
-def build(output, stats=None):
+def _full_map_section(full_build=None):
+    if full_build is None and FULL_BUILD_FILE.is_file():
+        full_build = json.loads(FULL_BUILD_FILE.read_text(encoding="utf-8"))
+    counts = (full_build or {}).get("counts") or {}
+    trees = counts.get("trees", 0)
+    preds = counts.get("predictions", 0)
+    named = counts.get("trees a person named", 0)
+    with_pred = counts.get("trees with a prediction", 0)
+    species = counts.get("species on the map table", 0)
+    test10 = counts.get("species with 10 test crowns", 0)
+    island = counts.get("island outlines", 0)
+    plot = counts.get("plot outlines", 0)
+    labelled = counts.get("labelled crowns", 0)
+    summary_counts = f" ({trees:,} trees, {preds:,} predictions)" if trees and preds else ""
+    stats_dl = (
+        '<dl class="fullstats">'
+        f'<div><dt>Linked trees</dt><dd><strong>{trees:,}</strong>{named:,} named by people; {with_pred:,} with a model prediction</dd></div>'
+        f'<div><dt>Model predictions</dt><dd><strong>{preds:,}</strong>5 crown-classifier runs across {species:,} species ({test10:,} with 10+ test crowns)</dd></div>'
+        f'<div><dt>Combined layers</dt><dd><strong>3</strong>{island:,} island outlines, {plot:,} plot-mosaic outlines, {labelled:,} labelled crowns</dd></div>'
+        '</dl>'
+    ) if trees else ""
+    return (
+        f'<details class="fullmap" id="full-map">'
+        f'<summary>Explore the full map and how it is built{summary_counts}</summary>'
+        + stats_dl
+        + '<ul class="fulladds">'
+          '<li><b>Crown-classifier predictions:</b> five model runs on whole-island and plot mosaics beside human labels and per-species accuracy scores.</li>'
+          '<li><b>Multi-date tree history:</b> overlapping outlines across censuses and mosaics linked into persistent tree IDs with dated records.</li>'
+          '<li><b>Direct data export:</b> download any filtered view as CSV or GeoPackage for QGIS and ArcGIS Pro.</li>'
+          '</ul>'
+        + '<div class="fullactions">'
+          '<a class="open" href="tree-map.html#view=all">Open the full map</a>'
+          '<a href="tree-map-workflow.html">How the full map is built</a>'
+          '</div>'
+        + '<p class="fulljumps"><span>Jump to diagram section:</span>'
+          '<a href="tree-map-workflow.html#link">How outlines link</a>'
+          '<a href="tree-map-workflow.html#predictions">Model runs</a>'
+          '<a href="tree-map-workflow.html#gaps">Recorded gaps</a>'
+          '</p>'
+        + '</details>'
+    )
+
+
+def build(output, stats=None, full_build=None):
     stats = stats or json.loads(BUILD_FILE.read_text(encoding="utf-8"))
     counts = stats["counts"]
     text = {name: f"{n:,}" for name, n in counts.items() if isinstance(n, int)}
@@ -157,7 +205,7 @@ def build(output, stats=None):
             for key, name, colour, why in SPECIES),
         "__RULES__": "".join(f"<li><b>{rule}</b> {why.format(**text)}</li>" for rule, why in RULES),
         "__CONFLICTS__": _conflicts_section(stats),
-        "__LEFT_OUT__": "".join(f"<li>{item}</li>" for item in LEFT_OUT),
+        "__FULL_MAP__": _full_map_section(full_build),
     }
     Path(output).write_text(re.sub("|".join(parts), lambda found: parts[found.group()], HTML), encoding="utf-8")
 
