@@ -109,6 +109,12 @@ $('downloadReviewRecord').onclick();assert.equal(downloads,3);assert.equal(liste
 """)
 
 
+def test_photos_tab_stays_visible_when_similar_photos_is_inside_more():
+    assert "has(.site-nav>#similarPhotosTask) #showPhotosView" in HTML
+    assert "has(#similarPhotosTask) #showPhotosView" not in HTML
+    assert "--green:#245743" in HTML and "#087eab" not in HTML
+
+
 def test_plot_click_compares_without_changing_selection_and_marker_keeps_label_colour():
     assert ".selected-key{background:#fff;border:3px solid #06283b;box-shadow:0 0 0 3px #f6bd4f}" in HTML
     assert "Selected photo, ringed" in HTML
