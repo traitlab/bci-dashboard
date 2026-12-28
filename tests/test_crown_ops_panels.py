@@ -154,3 +154,44 @@ def test_the_three_files_ride_the_bundle_but_are_never_public_files():
     for name in ("label_queue.csv", "audit_estimate.csv", "labelbox_labels.csv"):
         assert any(fnmatch.fnmatch(f"crown_ops/{name}", g) for g in refresh.BUNDLE_EXTRA_GLOBS)
         assert name not in refresh.PUBLIC_FILES
+
+
+def test_canopy_concordance_separates_model_gaps_from_hard_canopy_views(cp, tmp_path, monkeypatch):
+    import json
+    from types import SimpleNamespace
+
+    assert "crown-concordance" in cp.page.EXTERNAL_PANELS
+    build_file = tmp_path / "input_map_build.json"
+    monkeypatch.setattr(cp, "INPUT_MAP_BUILD", str(build_file))
+    # missing file -> waiting state
+    assert "input/input_map_build.json" in cp.p_canopy_concordance(None)
+
+    build_file.write_text(json.dumps({
+        "species_concordance": [
+            ["Virola surinamensis", 63, 59],
+            ["Poulsenia armata", 14, 10],
+            ["Spondias radlkoferi", 30, 5],
+            ["Dipteryx oleifera", 91, 91],
+            ["Rare tree", 5, 1],
+        ]
+    }), encoding="utf-8")
+    ctx = SimpleNamespace(
+        available_pages=frozenset({"tree-map.html"}),
+        per_species=[
+            {"species": "virola surinamensis", "n_labelled_frames": 59, "top1_accuracy": 0.0},
+            {"species": "poulsenia armata", "n_labelled_frames": 13, "top1_accuracy": 1.0},
+            {"species": "spondias radlkoferi", "n_labelled_frames": 12, "top1_accuracy": 0.667},
+            {"species": "dipteryx oleifera", "n_labelled_frames": 256, "top1_accuracy": 0.953},
+            {"species": "rare tree", "n_labelled_frames": 12, "top1_accuracy": 0.1},
+        ],
+    )
+    html = cp.p_canopy_concordance(ctx)
+    assert "4 species have 10+ paired crowns and 10+ scored frames." in html
+    assert "1 are model gaps, 1 are hard from above, 1 are low for both, and 1 are high for both." in html
+    assert "Model gap: people agree from above" in html
+    assert "Hard from above: field and close-up differ" in html
+    assert "Both low: hard from above and for model" in html
+    assert "Dipteryx oleifera" not in html  # high for both omitted from table
+    assert "Rare tree" not in html  # under 10 paired crowns omitted
+    assert "tree-map.html#species=Virola%20surinamensis" in html
+    assert html.index("Virola surinamensis") < html.index("Poulsenia armata") < html.index("Spondias radlkoferi")

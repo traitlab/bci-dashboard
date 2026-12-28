@@ -22,8 +22,12 @@ def test_the_page_is_built_from_the_recorded_map_build(tmp_path):
     assert sum(listed) == counts["crowns"] and f"<strong>{counts['crowns']:,}</strong>" in body
     assert 'class="sw"' in body and "Island mosaic" in body and "Labelbox export" in body
     assert "Where sources disagree" in body and "adjacent field crown within 2 m" in body
+    assert "Photo position within 2 m of the crown edge" in body and "30% of paired crowns" in body
     assert "Top one-way sister-species pairs" in body and "Spondias%20radlkoferi" in body
     # the 4 regimes sum to the differ total, and the photo split sums to the photos total
     build_data = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))
     assert sum(build_data["differ_regimes"].values()) == counts["known_by"]["differ"]
     assert build_data["photos_split"]["single_photo"] + build_data["photos_split"]["multi_photo"] == counts["known_by"]["photos"]
+    ed = build_data["edge_disagreement"]
+    assert ed["near_paired"] + ed["interior_paired"] == counts["known_by"]["agree"] + counts["known_by"]["differ"]
+    assert ed["near_differ"] + ed["interior_differ"] == counts["known_by"]["differ"]

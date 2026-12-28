@@ -52,13 +52,273 @@
   },
   "differ_neighbour_expected": 13.4,
   "asymmetric_pairs": [
-    ["Spondias radlkoferi", "Spondias mombin", 20, 1],
-    ["Apeiba membranacea", "Apeiba tibourbou", 15, 0],
-    ["Pouteria reticulata", "Pouteria stipitata", 11, 0]
+    [
+      "Spondias radlkoferi",
+      "Spondias mombin",
+      20,
+      1
+    ],
+    [
+      "Apeiba membranacea",
+      "Apeiba tibourbou",
+      15,
+      0
+    ],
+    [
+      "Pouteria reticulata",
+      "Pouteria stipitata",
+      11,
+      0
+    ]
   ],
   "photos_split": {
     "single_photo": 66,
     "multi_photo": 52,
     "with_field": 78
-  }
+  },
+  "edge_disagreement": {
+    "near_m": 2.0,
+    "near_paired": 210,
+    "near_differ": 63,
+    "interior_paired": 1839,
+    "interior_differ": 244,
+    "closeup_only_near": 545
+  },
+  "species_concordance": [
+    [
+      "Spondias radlkoferi",
+      30,
+      5
+    ],
+    [
+      "Cordia bicolor",
+      10,
+      3
+    ],
+    [
+      "Sapium glandulosum",
+      11,
+      4
+    ],
+    [
+      "Pouteria reticulata",
+      46,
+      29
+    ],
+    [
+      "Apeiba membranacea",
+      58,
+      37
+    ],
+    [
+      "Tabernaemontana arborea",
+      24,
+      16
+    ],
+    [
+      "Trichilia tuberculata",
+      21,
+      14
+    ],
+    [
+      "Guapira myrtiflora",
+      13,
+      9
+    ],
+    [
+      "Spondias mombin",
+      27,
+      19
+    ],
+    [
+      "Poulsenia armata",
+      14,
+      10
+    ],
+    [
+      "Beilschmiedia tovarensis",
+      20,
+      15
+    ],
+    [
+      "Aiouea montana",
+      11,
+      9
+    ],
+    [
+      "Protium stevensonii",
+      50,
+      41
+    ],
+    [
+      "Ceiba pentandra",
+      24,
+      20
+    ],
+    [
+      "Terminalia oblonga",
+      18,
+      15
+    ],
+    [
+      "Cordia alliodora",
+      12,
+      10
+    ],
+    [
+      "Guazuma ulmifolia",
+      19,
+      16
+    ],
+    [
+      "Quararibea stenophylla",
+      83,
+      70
+    ],
+    [
+      "Cavanillesia platanifolia",
+      20,
+      17
+    ],
+    [
+      "Alseis blackiana",
+      53,
+      46
+    ],
+    [
+      "Tabebuia rosea",
+      34,
+      30
+    ],
+    [
+      "Guatteria lucens",
+      19,
+      17
+    ],
+    [
+      "Sloanea terniflora",
+      10,
+      9
+    ],
+    [
+      "Simarouba amara",
+      32,
+      29
+    ],
+    [
+      "Handroanthus guayacan",
+      58,
+      53
+    ],
+    [
+      "Zanthoxylum ekmanii",
+      58,
+      53
+    ],
+    [
+      "Astronium graveolens",
+      24,
+      22
+    ],
+    [
+      "Hieronyma alchorneoides",
+      50,
+      46
+    ],
+    [
+      "Hura crepitans",
+      107,
+      99
+    ],
+    [
+      "Prioria copaifera",
+      95,
+      88
+    ],
+    [
+      "Calophyllum longifolium",
+      14,
+      13
+    ],
+    [
+      "Sterculia apetala",
+      29,
+      27
+    ],
+    [
+      "Aspidosperma desmanthum",
+      44,
+      41
+    ],
+    [
+      "Brosimum alicastrum",
+      30,
+      28
+    ],
+    [
+      "Platypodium elegans",
+      30,
+      28
+    ],
+    [
+      "Virola surinamensis",
+      63,
+      59
+    ],
+    [
+      "Tachigali panamensis",
+      32,
+      30
+    ],
+    [
+      "Cecropia insignis",
+      44,
+      42
+    ],
+    [
+      "Pseudobombax septenatum",
+      24,
+      23
+    ],
+    [
+      "Anacardium excelsum",
+      79,
+      76
+    ],
+    [
+      "Luehea seemannii",
+      86,
+      83
+    ],
+    [
+      "Terminalia amazonia",
+      31,
+      30
+    ],
+    [
+      "Jacaranda copaia",
+      123,
+      122
+    ],
+    [
+      "Dipteryx oleifera",
+      91,
+      91
+    ],
+    [
+      "Attalea butyracea",
+      30,
+      30
+    ],
+    [
+      "Chrysophyllum cainito",
+      11,
+      11
+    ],
+    [
+      "Ochroma pyramidale",
+      11,
+      11
+    ]
+  ]
 }

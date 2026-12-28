@@ -8,14 +8,20 @@ library only."""
 from __future__ import annotations
 
 import csv
+import json
 import math
 import os
 
 import core as hc
-from assets import cap, esc, panel, table
+from assets import cap, esc, panel, table, tree_map_link
 
 DIR = os.path.join(hc.BASE, "crown_ops")
+INPUT_MAP_BUILD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                               "input", "input_map_build.json")
 SHOWN = 50
+CONCORDANCE_MIN_N = 10
+HUMAN_HIGH = 0.80
+MODEL_HIGH = 0.70
 # The population every number in the second panel is counted over.
 POPULATION = "unlabelled crowns of the whole-island map that a model run has predicted"
 
@@ -172,3 +178,52 @@ def p_crown_changes(c):
                  note + (table([("Predicted species", False), ("Labelled species", False),
                                 ("Crown ID", False)], out) if out else ""),
                  anchor="what-labelling-changed-for-crowns")
+
+
+def p_canopy_concordance(c):
+    """Compare human field-vs-close-up agreement with Pl@ntNet top-1 per species."""
+    try:
+        with open(INPUT_MAP_BUILD, encoding="utf-8") as f:
+            concordance = json.load(f).get("species_concordance") or []
+    except OSError:
+        concordance = []
+    per_sp = {d["species"].lower(): d for d in getattr(c, "per_species", ())
+              if d.get("n_labelled_frames", 0) >= CONCORDANCE_MIN_N}
+    matched = []
+    for sp, paired, agree in concordance:
+        d = per_sp.get(sp.lower())
+        if paired < CONCORDANCE_MIN_N or not d:
+            continue
+        h_rate, m_rate = agree / paired, d["top1_accuracy"]
+        if h_rate >= HUMAN_HIGH and m_rate < MODEL_HIGH:
+            order, reading = 0, "Model gap: people agree from above"
+        elif h_rate < HUMAN_HIGH and m_rate >= MODEL_HIGH:
+            order, reading = 1, "Hard from above: field and close-up differ"
+        elif h_rate < HUMAN_HIGH and m_rate < MODEL_HIGH:
+            order, reading = 2, "Both low: hard from above and for model"
+        else:
+            order, reading = 3, "Both high"
+        matched.append((order, m_rate - h_rate, sp, paired, agree, h_rate, d["n_labelled_frames"], m_rate, reading))
+    if not matched:
+        return _waiting(
+            "Field-vs-close-up agreement beside Pl@ntNet",
+            "Which weak Pl@ntNet scores are model gaps rather than hard canopy views.",
+            "compares human field-vs-close-up agreement with Pl@ntNet top-1 accuracy per species.",
+            "the input map concordance summary in input/input_map_build.json",
+            "field-vs-closeup-beside-plantnet")
+    counts = [sum(1 for row in matched if row[0] == i) for i in range(4)]
+    lead = (f"{len(matched)} species have {CONCORDANCE_MIN_N}+ paired crowns and {CONCORDANCE_MIN_N}+ "
+            f"scored frames. {counts[0]} are model gaps, {counts[1]} are hard from above, "
+            f"{counts[2]} are low for both, and {counts[3]} are high for both.")
+    shown = [row for row in sorted(matched) if row[0] < 3]
+    out = [[f'<span class="sp">{tree_map_link(c, sp, esc(sp))}</span>',
+            f"{_pct(h_rate)} ({agree}/{paired})", f"{_pct(m_rate)} ({n_frames} frames)", reading]
+           for _, _, sp, paired, agree, h_rate, n_frames, m_rate, reading in shown]
+    note = ('<p class="note">Human agreement is how often field census and close-up photo match on paired crowns '
+            'in the <a href="input-data.html">input map</a>. High is at least 80% for people and at least 70% '
+            'for Pl@ntNet. Species that are high for both are omitted from the table.</p>')
+    return panel("Field-vs-close-up agreement beside Pl@ntNet",
+                 f"<b>Model gap or hard canopy view.</b> {lead}",
+                 note + (table([("Species", False), ("Field vs close-up", True),
+                                ("Pl@ntNet top-1", True), ("Reading", False)], out) if out else ""),
+                 anchor="field-vs-closeup-beside-plantnet")
