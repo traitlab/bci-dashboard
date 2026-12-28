@@ -25,7 +25,7 @@ from style import CSS, EVERY_PAGE_JS, JS, TABLE_ID
 from site_navigation import FAVICON, data_stamp, navigation
 from catalog_panels import p_send as p_catalog_send
 from confirmatory_panels import p_floor
-from crown_ops_panels import p_crown_audit, p_crown_changes, p_crown_queue
+from crown_ops_panels import p_canopy_concordance, p_crown_audit, p_crown_changes, p_crown_queue
 from history_panels import p_changes, p_confused
 from growth_form import p_growth_form
 from mission_scope import p_sites
@@ -85,6 +85,7 @@ PANELS = {
     # what it waits for without its file.
     "crown-queue": ("label-first", p_crown_queue),
     "crown-audit": ("model-health", p_crown_audit),
+    "crown-concordance": ("model-health", p_canopy_concordance),
     # Beside the queue: a labeller checks here what the last round did to it.
     "crown-changes": ("label-first", p_crown_changes),
     "look": ("queue-why", p_look),
@@ -123,7 +124,7 @@ INTERNAL_PANELS = ("send", "crown-queue", "crown-changes", "todo", "look", "evid
 CATALOG_PANELS = ("catalog-send", "crown-queue", "crown-changes", "todo", "evidence")
 # Order inside a section is the order these ids are listed in; the sections
 # themselves order the page. The species table leads; definitions close.
-EXTERNAL_PANELS = ("species", "review", "crown-audit", "confused", "sites", "growth", "changes",
+EXTERNAL_PANELS = ("species", "review", "crown-audit", "crown-concordance", "confused", "sites", "growth", "changes",
                    "floor", "weighting", "coverage", "calibration", "terms", "counts",
                    "ceiling", "method")
 

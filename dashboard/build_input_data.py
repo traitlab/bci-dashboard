@@ -1,7 +1,7 @@
 """Build docs/input-data.html: the four inputs of the tree map and how they become one layer of crowns.
 
 The counts are those of the map build in input/input_map_build.json, taken from the stats.json that bci-input-map
-writes. After a new map: ``jq '{counts, island_date, labels_date}' stats.json > input/input_map_build.json``."""
+writes. After a new map: ``jq '{counts, island_date, labels_date, differ_regimes, differ_neighbour_expected, asymmetric_pairs, photos_split, edge_disagreement, species_concordance}' stats.json > input/input_map_build.json``."""
 
 import json
 import re
@@ -103,6 +103,19 @@ def _conflicts_section(stats):
             f'{photos["single_photo"]:,} carry conflicting labels on a single photo in Labelbox and '
             f'{photos["multi_photo"]:,} disagree across two or more photos; '
             f'{photos["with_field"]:,} of the {total:,} also carry a field census species.</li>'
+        )
+    edge = stats.get("edge_disagreement")
+    if edge and edge.get("near_paired") and edge.get("interior_paired"):
+        near_pct = round(100 * edge["near_differ"] / edge["near_paired"])
+        int_pct = round(100 * edge["interior_differ"] / edge["interior_paired"])
+        co_near = edge.get("closeup_only_near")
+        co_total = stats.get("counts", {}).get("known_by", {}).get("closeup")
+        co_note = (f" {co_near:,} of the {co_total:,} close-up-only crowns also sit within "
+                   f"{edge['near_m']:g} m of the crown edge.") if co_near and co_total else ""
+        items.append(
+            f'<li><b>Photo position within {edge["near_m"]:g} m of the crown edge:</b> '
+            f'sources disagree on {near_pct}% of paired crowns ({edge["near_differ"]:,} of {edge["near_paired"]:,}), '
+            f'against {int_pct}% deeper inside ({edge["interior_differ"]:,} of {edge["interior_paired"]:,}).{co_note}</li>'
         )
     pairs = stats.get("asymmetric_pairs") or []
     pair_block = ""
