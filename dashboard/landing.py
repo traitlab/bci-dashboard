@@ -48,8 +48,8 @@ def intro(c) -> str:
             f'{esc(hc.plantnet_version_words())}, before any BCI label was sent to '
             f'Pl@ntNet. What to label next is on the '
             f'<a href="label_queue_dashboard.html">Labelling queue</a>.'
-            + (' What each model run predicted for every tree crown is on the '
-               '<a href="tree-map.html">Tree map</a>, for signed-in members.' if "tree-map.html" in c.available_pages else '')
+            + (' The <a href="tree-map.html">Tree map</a> shows every mapped crown with its labels, for signed-in members. '
+               'Its <a href="tree-map.html#view=all">full map</a> adds crown classifier predictions.' if "tree-map.html" in c.available_pages else '')
             + '</p>')
 
 

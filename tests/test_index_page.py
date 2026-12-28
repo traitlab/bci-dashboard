@@ -295,7 +295,9 @@ def test_scope_breakdown_matches_the_target_wording_off_the_tables(build_index, 
     assert '<h2 id="scope">Data scope</h2>' in about and s in about
     assert 'href="embedding-atlas.html#view=locations">See photo locations' in about
     # Nested lists, not a table or a wall of text, so a phone reads them in order.
-    assert about.count("<ul>") - build_index.build_about({"about.html"}).count("<ul>") == 5
+    avail = build_index.available_names(str(tmp_path))
+    assert about.count("<ul>") - build_index.build_about(avail).count("<ul>") == 5
+    assert "<h3>Tree map</h3>" in about and "<h3>Close-up photos</h3>" in about
     assert s not in build_index.build(str(tmp_path))
 
 

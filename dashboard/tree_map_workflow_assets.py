@@ -310,6 +310,7 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
  .rail a:hover,.rail a[aria-current]{background:var(--pale);color:var(--green)}.rail a:focus-visible{outline-offset:-3px}}
 @media(pointer:coarse){.rail a{padding:12px 10px}.flow a{padding:11px 0}.back,.view a,.more summary{padding:12px 0}}
 .gaps{max-width:1080px;box-sizing:border-box;margin-top:44px;padding:16px 20px 8px;background:var(--label-soft);border:1px solid var(--label-line);border-radius:var(--radius)}.gaps h2{margin-top:0}
+.banner{margin:14px 0 0;padding:10px 14px;background:var(--pale);border:1px solid var(--line);border-radius:var(--radius);font-size:14px;color:var(--ink)}
 @media(max-width:640px){#main-content{padding:22px 14px 40px}.facts{grid-template-columns:minmax(0,1fr);row-gap:2px}.facts dt{padding-top:10px}.flow{padding-left:0}.flow>span:first-child{margin-left:0;flex-basis:100%}.tbl th{display:none}.tbl tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.tbl td{display:block;padding:0;border:0}.tbl td:first-child{font-weight:650}.tbl td:not(:first-child):not(:empty)::before{content:attr(data-h);display:block;margin-top:6px;color:var(--slate);font-size:12px}}
 @media(prefers-reduced-motion:reduce){.node,#diagram svg>path{transition:none}}
 @media print{#inspector,.back,.rail,.site-nav,.site-skip{display:none}.work{display:block}.ref,.node,tr{break-inside:avoid}}
@@ -318,7 +319,8 @@ td:last-child:not(:first-child),th:last-child{min-width:9ch}
 <main id="main-content" tabindex="-1">
 <div class="top"><div><h1>How the full map is built</h1>
 <p class="lede">Every file that goes in, every rule that drops or joins something, and what comes out. Counts are from one build, named below. A later build can differ.</p>
-<p class="build">__BUILD__</p></div>
+<p class="build">__BUILD__</p>
+<p class="banner">The default <a href="tree-map.html">Tree map</a> shows input data only, with no model predictions (<a href="input-data.html">How the map is built</a>). This page documents the earlier full map with predictions.</p></div>
 <section class="stage" id="read"><h2>How to read the map</h2>
 <p>The map has many controls. Go through them in this order.</p>
 <ol>

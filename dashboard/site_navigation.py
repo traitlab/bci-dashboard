@@ -8,16 +8,19 @@ FAVICON = '''<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3
 LINKS = (
     ("index.html", "Panama canopy"),
     ("tree-map.html", "Tree map"),
-    ("label_queue_dashboard.html", "Labelling queue"),
     ("input-data.html", "How the map is built"),
     ("tree-map-workflow.html", "How the full map is built"),
+    ("label_queue_dashboard.html", "Labelling queue"),
     ("model_health_dashboard.html", "Model health"),
     ("embedding-atlas.html#view=photos", "Similar photos"),
     ("about.html", "About"),
 )
-# The menu opens simple: these pages sit together under "More".
-MORE = ("label_queue_dashboard.html", "input-data.html", "tree-map-workflow.html", "model_health_dashboard.html",
-        "embedding-atlas.html#view=photos")
+# The menu opens simple: the other pages sit in two groups under "More".
+MORE_GROUPS = (
+    ("Tree map", ("input-data.html", "tree-map-workflow.html")),
+    ("Close-up photos", ("label_queue_dashboard.html", "model_health_dashboard.html", "embedding-atlas.html#view=photos")),
+)
+MORE = tuple(destination for _, group in MORE_GROUPS for destination in group)
 
 CSS = """
 :root{--ink:#14201a;--navy:#245743;--green:#245743;--slate:#46544b;--line:#c4cbc3;--paper:#fff;--pale:#eaf1ec;--surface:#f3f6f3;--focus:#287752;--radius:6px;font:15px/1.5 "Avenir Next",Avenir,system-ui,sans-serif;color:var(--ink);background:var(--surface)}
@@ -33,7 +36,9 @@ body{font-family:inherit;color:var(--ink);background:var(--surface);margin:0;max
 .site-nav summary{gap:8px;cursor:pointer;list-style:none}.site-nav summary::-webkit-details-marker{display:none}
 .site-nav summary:after{content:"";width:6px;height:6px;margin-top:-4px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .site-nav details[open]>summary:after{margin-top:3px;transform:rotate(225deg)}
-.site-more{position:absolute;z-index:40;top:100%;left:0;min-width:210px;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 18px rgb(20 32 26/.14)}
+.site-more{position:absolute;z-index:40;top:100%;left:0;min-width:225px;padding:6px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 6px 18px rgb(20 32 26/.14)}
+.site-more-group+.site-more-group{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.site-more-head{display:block;padding:4px 12px 2px;font-size:12px;font-weight:650;color:var(--slate)}
 .site-nav .site-more a{display:flex;min-height:44px;padding:10px 12px;border-bottom:0;border-radius:4px}
 .site-stamp{margin:0;padding:2px 0 10px;font-size:14px;color:var(--slate)}
 .site-skip{position:absolute;top:8px;left:8px;z-index:30;transform:translateY(-180%);background:white;color:var(--green);padding:10px 14px}
@@ -114,7 +119,7 @@ def navigation(current, *, available=None, stamp=None):
     photo_pages = ('' if available is None else ' data-photo-pages="'
                    + ' '.join(page for page in ('embedding-atlas.html',)
                               if page in available) + '"')
-    links, more = [], []
+    links, more_map = [], {}
     for destination, label in LINKS:
         page, _, fragment = destination.partition("#")
         if available is not None and page not in available:
@@ -125,9 +130,19 @@ def navigation(current, *, available=None, stamp=None):
         if page == "embedding-atlas.html":
             task_id = {"photos": "similarPhotosTask", "locations": "cameraMapTask", "models": "compareModelsTask"}[view]
             attributes += f' data-atlas-view="{view}" data-site-task="{view}" id="{task_id}"'
-        (more if destination in MORE else links).append(f'<a href="{destination}"{attributes}>{escape(label)}</a>')
-    if more:  # before About, the last link
-        links.insert(-1, f'<details><summary>More</summary><div class="site-more">{"".join(more)}</div></details>')
+        tag = f'<a href="{destination}"{attributes}>{escape(label)}</a>'
+        if destination in MORE:
+            more_map[destination] = tag
+        else:
+            links.append(tag)
+    groups = [
+        f'<div class="site-more-group" role="group" aria-label="{escape(heading)}">'
+        f'<span class="site-more-head">{escape(heading)}</span>'
+        + "".join(more_map[dest] for dest in items if dest in more_map) + '</div>'
+        for heading, items in MORE_GROUPS if any(dest in more_map for dest in items)
+    ]
+    if groups:  # before About, the last link
+        links.insert(-1, f'<details><summary>More</summary><div class="site-more">{"".join(groups)}</div></details>')
     return ('<a class="site-skip" onclick="event.preventDefault();'
             'document.getElementById(\'main-content\').focus()" '
             'href="#main-content">Skip to content</a>'

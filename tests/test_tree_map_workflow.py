@@ -23,6 +23,7 @@ def test_the_page_has_the_nav_and_every_placeholder_is_filled(workflow_page):
     page = workflow_page
     assert "__" not in page and "\u2014" not in page
     assert 'aria-current="page">How the full map is built</a>' in page and 'class="site-stamp"' not in page
+    assert 'href="input-data.html">How the map is built</a>' in page
     assert '<main id="main-content" tabindex="-1">' in page and "the build of 22 Dec 2026" in page
 
 
