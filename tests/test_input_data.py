@@ -22,6 +22,7 @@ def test_the_page_is_built_from_the_recorded_map_build(tmp_path):
     assert sum(listed) == counts["crowns"] and f"<strong>{counts['crowns']:,}</strong>" in body
     assert 'class="sw"' in body and "Island mosaic" in body and "Labelbox export" in body
     assert "Where sources disagree" in body and "adjacent field crown within 2 m" in body
+    assert "one close-up matches the field species" in body
     assert "Photo position within 2 m of the crown edge" in body and "30% of paired crowns" in body
     assert "Top one-way sister-species pairs" in body and "Spondias%20radlkoferi" in body
     assert '<details class="fullmap" id="full-map"><summary>Explore the full map and how it is built' in body
