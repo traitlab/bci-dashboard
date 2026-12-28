@@ -10,8 +10,8 @@
     "photos": 7304,
     "photos_placed": 7130,
     "photo_crowns": 6811,
-    "named": 15304,
-    "closeup_named": 5406,
+    "named": 15310,
+    "closeup_named": 5436,
     "outline": {
       "canopyrs": 205911,
       "avuelo": 5213,
@@ -21,16 +21,16 @@
     "known_by": {
       "none": 202612,
       "field": 9820,
-      "closeup": 3357,
-      "agree": 1742,
-      "differ": 307,
-      "photos": 118
+      "closeup": 3363,
+      "agree": 1760,
+      "differ": 313,
+      "photos": 88
     },
     "closeup_status": {
-      "labelled": 5406,
+      "labelled": 5436,
       "no species given": 1090,
-      "species differ": 118,
       "not labelled yet": 105,
+      "species differ": 88,
       "skipped": 85,
       "only a liana named": 7
     },
@@ -45,10 +45,10 @@
   "island_date": "2025-06-16",
   "labels_date": "2026-12-20",
   "differ_regimes": {
-    "genus": 79,
+    "genus": 80,
     "rank": 57,
     "neighbour": 38,
-    "other": 133
+    "other": 138
   },
   "differ_neighbour_expected": 13.4,
   "asymmetric_pairs": [
@@ -72,17 +72,18 @@
     ]
   ],
   "photos_split": {
-    "single_photo": 66,
-    "multi_photo": 52,
-    "with_field": 78
+    "single_photo": 37,
+    "multi_photo": 51,
+    "with_field": 54,
+    "field_corroborated": 45
   },
   "edge_disagreement": {
     "near_m": 2.0,
-    "near_paired": 210,
+    "near_paired": 213,
     "near_differ": 63,
-    "interior_paired": 1839,
-    "interior_differ": 244,
-    "closeup_only_near": 545
+    "interior_paired": 1860,
+    "interior_differ": 250,
+    "closeup_only_near": 546
   },
   "species_concordance": [
     [
@@ -172,8 +173,8 @@
     ],
     [
       "Quararibea stenophylla",
-      83,
-      70
+      89,
+      75
     ],
     [
       "Cavanillesia platanifolia",
@@ -182,7 +183,7 @@
     ],
     [
       "Alseis blackiana",
-      53,
+      54,
       46
     ],
     [
@@ -196,6 +197,11 @@
       17
     ],
     [
+      "Handroanthus guayacan",
+      59,
+      53
+    ],
+    [
       "Sloanea terniflora",
       10,
       9
@@ -206,19 +212,14 @@
       29
     ],
     [
-      "Handroanthus guayacan",
-      58,
-      53
-    ],
-    [
-      "Zanthoxylum ekmanii",
-      58,
-      53
-    ],
-    [
       "Astronium graveolens",
       24,
       22
+    ],
+    [
+      "Zanthoxylum ekmanii",
+      61,
+      56
     ],
     [
       "Hieronyma alchorneoides",
@@ -261,14 +262,14 @@
       28
     ],
     [
-      "Virola surinamensis",
-      63,
-      59
-    ],
-    [
       "Tachigali panamensis",
       32,
       30
+    ],
+    [
+      "Virola surinamensis",
+      66,
+      62
     ],
     [
       "Cecropia insignis",
@@ -287,8 +288,8 @@
     ],
     [
       "Luehea seemannii",
-      86,
-      83
+      87,
+      84
     ],
     [
       "Terminalia amazonia",
@@ -302,8 +303,8 @@
     ],
     [
       "Dipteryx oleifera",
-      91,
-      91
+      94,
+      94
     ],
     [
       "Attalea butyracea",
@@ -312,8 +313,8 @@
     ],
     [
       "Chrysophyllum cainito",
-      11,
-      11
+      12,
+      12
     ],
     [
       "Ochroma pyramidale",

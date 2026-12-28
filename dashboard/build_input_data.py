@@ -104,11 +104,13 @@ def _conflicts_section(stats):
         )
     if photos:
         total = photos["single_photo"] + photos["multi_photo"]
+        corrob = photos.get("field_corroborated")
+        corrob_note = f", and on {corrob:,} of those one close-up matches the field species" if corrob else ""
         items.append(
             f'<li><b><a href="tree-map.html#only=photos">Photos disagree with each other ({total:,})</a>:</b> '
             f'{photos["single_photo"]:,} carry conflicting labels on a single photo in Labelbox and '
             f'{photos["multi_photo"]:,} disagree across two or more photos; '
-            f'{photos["with_field"]:,} of the {total:,} also carry a field census species.</li>'
+            f'{photos["with_field"]:,} of the {total:,} also carry a field census species{corrob_note}.</li>'
         )
     edge = stats.get("edge_disagreement")
     if edge and edge.get("near_paired") and edge.get("interior_paired"):
