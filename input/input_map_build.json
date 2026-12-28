@@ -51,6 +51,11 @@
     "other": 133
   },
   "differ_neighbour_expected": 13.4,
+  "asymmetric_pairs": [
+    ["Spondias radlkoferi", "Spondias mombin", 20, 1],
+    ["Apeiba membranacea", "Apeiba tibourbou", 15, 0],
+    ["Pouteria reticulata", "Pouteria stipitata", 11, 0]
+  ],
   "photos_split": {
     "single_photo": 66,
     "multi_photo": 52,

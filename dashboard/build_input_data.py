@@ -8,6 +8,7 @@ import re
 import sys
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -63,6 +64,7 @@ main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px
 .open{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 16px;border-radius:var(--radius);background:var(--green);color:#fff;text-decoration:none;font-weight:600}.open:hover{background:#1b4333}
 .key{margin-top:12px!important;font-size:14px;color:var(--slate)}.key i{display:inline-block;width:14px;height:14px;margin-right:6px;vertical-align:-2px;border-radius:3px;background:var(--label-soft);border:1px solid var(--label-line)}
 .rules{margin:0;padding-left:22px;display:grid;gap:10px;max-width:72ch}.rules b{font-weight:650}
+.pairs{margin:12px 0 0;max-width:72ch;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:8px 14px}.pairs summary{cursor:pointer;font-weight:600;color:var(--green);padding:4px 0}.pairs ul{margin:8px 0 4px;padding-left:20px;display:grid;gap:6px;font-size:14px}.pairs em{font-style:italic}
 .out{margin:0 0 12px;padding-left:22px}
 @media(max-width:800px){.build{grid-template-columns:minmax(0,1fr)}.arrow{height:36px}.arrow:before{display:none}.arrow:after{left:50%;right:auto;top:4px;bottom:8px;border-top:0;border-left:1.5px solid var(--edge)}.arrow i{right:auto;left:calc(50% - 4px);top:auto;bottom:3px;border-width:9px 5px 0;border-color:var(--edge) transparent transparent}}
 @media print{.open{display:none}}
@@ -102,7 +104,22 @@ def _conflicts_section(stats):
             f'{photos["multi_photo"]:,} disagree across two or more photos; '
             f'{photos["with_field"]:,} of the {total:,} also carry a field census species.</li>'
         )
-    return '<h2>Where sources disagree</h2><ul class="rules">' + "".join(items) + "</ul>"
+    pairs = stats.get("asymmetric_pairs") or []
+    pair_block = ""
+    if pairs:
+        forward = sum(fwd for _, _, fwd, _ in pairs)
+        rows = "".join(
+            f'<li><a href="tree-map.html#species={quote(f_sp)}"><em>{f_sp}</em></a> in the field, '
+            f'<a href="tree-map.html#species={quote(c_sp)}"><em>{c_sp}</em></a> from close-up: '
+            f'{fwd:,} crowns ({rev:,} in the reverse direction)</li>'
+            for f_sp, c_sp, fwd, rev in pairs
+        )
+        genus_note = f" of the {regimes['genus']:,} same-genus disagreements" if regimes else ""
+        pair_block = (
+            f'<details class="pairs"><summary>Top one-way sister-species pairs ({forward:,}{genus_note})</summary>'
+            f'<ul>{rows}</ul></details>'
+        )
+    return '<h2>Where sources disagree</h2><ul class="rules">' + "".join(items) + "</ul>" + pair_block
 
 
 def build(output, stats=None):
