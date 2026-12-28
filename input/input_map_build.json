@@ -43,5 +43,17 @@
     "splits_not_placed": 21
   },
   "island_date": "2025-06-16",
-  "labels_date": "2026-12-20"
+  "labels_date": "2026-12-20",
+  "differ_regimes": {
+    "genus": 79,
+    "rank": 57,
+    "neighbour": 38,
+    "other": 133
+  },
+  "differ_neighbour_expected": 13.4,
+  "photos_split": {
+    "single_photo": 66,
+    "multi_photo": 52,
+    "with_field": 78
+  }
 }

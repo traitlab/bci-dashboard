@@ -16,7 +16,13 @@ def test_the_page_is_built_from_the_recorded_map_build(tmp_path):
     counts = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))["counts"]
     # every crown is in one row of the species list, so the list adds up to the layer
     listed = [int(n.replace(",", "")) for n in re.findall(r"<dd>([\d,]+)</dd>", body)]
-    assert re.findall(r'href="tree-map\.html#only=(\w+)"', body) == [row[0] for row in builder.SPECIES]
+    links = re.findall(r'href="tree-map\.html#only=(\w+)"', body)
+    assert links[: len(builder.SPECIES)] == [row[0] for row in builder.SPECIES]
     assert set(counts["known_by"]) <= {row[0] for row in builder.SPECIES}
     assert sum(listed) == counts["crowns"] and f"<strong>{counts['crowns']:,}</strong>" in body
     assert 'class="sw"' in body and "Island mosaic" in body and "Labelbox export" in body
+    assert "Where sources disagree" in body and "adjacent field crown within 2 m" in body
+    # the 4 regimes sum to the differ total, and the photo split sums to the photos total
+    build_data = json.loads(builder.BUILD_FILE.read_text(encoding="utf-8"))
+    assert sum(build_data["differ_regimes"].values()) == counts["known_by"]["differ"]
+    assert build_data["photos_split"]["single_photo"] + build_data["photos_split"]["multi_photo"] == counts["known_by"]["photos"]

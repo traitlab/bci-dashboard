@@ -39,7 +39,7 @@ SPECIES = (
     ("closeup", "Close-up photo only", "#56b4e9", "Named from a drone close-up in Labelbox; no field name."),
     ("agree", "Both, and they agree", "#009e73", "Field and close-up match, or one stops at the other's genus or family."),
     ("differ", "Both, and they disagree", "#d55e00", "Field census and close-up photo give different species. Needs review."),
-    ("photos", "Photos disagree with each other", "#cc79a7", "Two or more close-up photos of the same crown give different species."),
+    ("photos", "Photos disagree with each other", "#cc79a7", "Close-up labels give more than one species, on one photo or across photos."),
     ("none", "No species yet", "#ffffff", "Outlined on the island mosaic, with no species from either source."),
 )
 LEFT_OUT = ("Species predictions of any model", "Crowns that a model drew on the plot mosaics", "Mosaics of other dates")
@@ -72,9 +72,37 @@ main h1{margin:0 0 6px}main h2{font-size:18px;line-height:1.3;margin:40px 0 12px
 <section class="layer" aria-labelledby="layer"><b id="layer">One layer of crowns</b><strong>__CROWNS__</strong><p>Where the species comes from</p><dl>__SPECIES__</dl><a class="open" href="tree-map.html">Open the tree map</a></section></div>
 <p class="key"><i></i>A person checked or named these.</p>
 <h2>How four become one</h2><ol class="rules">__RULES__</ol>
+__CONFLICTS__
 <h2>Left out for now</h2><ul class="out">__LEFT_OUT__</ul><p>These come back one at a time, once the inputs are agreed. The <a href="tree-map.html#view=all">full map</a> still has them, and a page says <a href="tree-map-workflow.html">how it is built</a>.</p>
 </main></body></html>
 """
+
+
+def _conflicts_section(stats):
+    regimes = stats.get("differ_regimes")
+    photos = stats.get("photos_split")
+    if not regimes and not photos:
+        return ""
+    items = []
+    if regimes:
+        expected = stats.get("differ_neighbour_expected")
+        near_note = f" (against {expected} expected by chance in the 15 to 40 m ring)" if expected is not None else ""
+        items.append(
+            f'<li><b><a href="tree-map.html#only=differ">Both, and they disagree ({sum(regimes.values()):,})</a>:</b> '
+            f'{regimes["genus"]:,} are two species in the same genus, '
+            f'{regimes["rank"]:,} have one name stopping at genus or family, '
+            f'{regimes["neighbour"]:,} match an adjacent field crown within 2 m{near_note}, '
+            f'and {regimes["other"]:,} are other cross-genus pairs.</li>'
+        )
+    if photos:
+        total = photos["single_photo"] + photos["multi_photo"]
+        items.append(
+            f'<li><b><a href="tree-map.html#only=photos">Photos disagree with each other ({total:,})</a>:</b> '
+            f'{photos["single_photo"]:,} carry conflicting labels on a single photo in Labelbox and '
+            f'{photos["multi_photo"]:,} disagree across two or more photos; '
+            f'{photos["with_field"]:,} of the {total:,} also carry a field census species.</li>'
+        )
+    return '<h2>Where sources disagree</h2><ul class="rules">' + "".join(items) + "</ul>"
 
 
 def build(output, stats=None):
@@ -97,6 +125,7 @@ def build(output, stats=None):
             f'<div><dt><i class="sw" style="background:{colour}" aria-hidden="true"></i><a href="tree-map.html#only={key}">{name}</a><span>{why}</span></dt><dd>{counts["known_by"].get(key, 0):,}</dd></div>'
             for key, name, colour, why in SPECIES),
         "__RULES__": "".join(f"<li><b>{rule}</b> {why.format(**text)}</li>" for rule, why in RULES),
+        "__CONFLICTS__": _conflicts_section(stats),
         "__LEFT_OUT__": "".join(f"<li>{item}</li>" for item in LEFT_OUT),
     }
     Path(output).write_text(re.sub("|".join(parts), lambda found: parts[found.group()], HTML), encoding="utf-8")
