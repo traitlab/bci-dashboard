@@ -335,10 +335,12 @@ def test_every_public_page_states_the_scope_from_the_scope_table(public_site):
         assert '<a href="scope.csv">' in page and 'href="about.html#scope"' in page, (
             name
         )
-        # The atlas is built first, as in a refresh, so every page can link the map.
-        assert (
+        # The atlas is built first, as in a refresh, so the report pages can link the map
+        # without the atlas itself printing a redundant self-link above its Photo locations tab.
+        has_map_link = (
             'href="embedding-atlas.html#view=locations">See photo locations' in page
-        ), name
+        )
+        assert has_map_link is (name != "embedding-atlas.html"), name
     # About holds the full sentence the byline links to.
     assert '<h2 id="scope">Data scope</h2>' in public_site["about.html"]
 

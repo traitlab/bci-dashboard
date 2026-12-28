@@ -128,6 +128,7 @@ details.panel[open]>summary{border-bottom:1px solid #f0f0f0;margin-bottom:4px}
 }
 .controls .count{font-size:0.82rem;color:#52665e}
 .controls .showall{font-size:0.85rem;color:var(--slate-ink);display:flex;align-items:center;gap:6px;min-height:24px}
+.controls .showall input{width:18px;height:18px;flex:none}
 /* The headings wrap, so the table fits the page. Ten columns of headings on one
    line each made the widest thing on the page a row of words, and pushed the
    species name off the left edge of its own scroll box the moment a reader

@@ -121,4 +121,6 @@ def test_the_menu_opens_simple_with_the_other_pages_under_more():
     wf_nav = site.navigation("tree-map-workflow.html")
     assert 'href="input-data.html" aria-current="true"' in wf_nav
     assert "tree-map-workflow.html" not in wf_nav
+    loc_nav = site.navigation("embedding-atlas.html")
+    assert 'href="embedding-atlas.html#view=photos" aria-current="true"' in loc_nav
     assert "<details>" not in site.navigation("index.html", available={"index.html", "tree-map.html", "about.html"})

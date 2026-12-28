@@ -243,7 +243,8 @@ def scoped_photo_page(template: str, scope_dir: str, available) -> str:
     ``scope_dir`` holds scope.csv; ``available`` names the pages the byline may link.
     """
     head, sep, rest = template.partition("<header>")
-    byline = scope_byline(scope_dir, available)
+    # The atlas already has a Photo locations tab right below the header, so omit the self-link in its byline.
+    byline = scope_byline(scope_dir, set(available) - {"embedding-atlas.html"})
     return head + sep + mark_first_use(rest.replace("__SCOPE__", byline))
 
 
