@@ -157,6 +157,8 @@ function show(R){let o;try{o=new URL(R.url);if(o.protocol!=='https:')throw 0;}ca
  const a=$('acct');a.querySelector('span').textContent=who(R.t);a.hidden=false;a.querySelector('button').onclick=()=>{leave();location.reload();};
  // the map reports its view as a hash, so the address of this page is always a link to the same view; only its own origin is heard
  addEventListener('message',e=>{if(e.origin!==o.origin||!e.data||e.data.type!=='tree-map-hash')return;const h=e.data.hash;history.replaceState(null,'',typeof h==='string'&&h[0]==='#'?h:location.pathname);});
+ // replaceState fires no hashchange, so this is a reader who pasted or followed another link to this page: the map opens on it
+ addEventListener('hashchange',()=>location.reload());
  const f=document.createElement('iframe');f.id='frame';f.title='Tree map';f.allow='geolocation; clipboard-write';f.onload=()=>say('');f.onerror=()=>say(GONE);f.src=R.url+location.hash;$('main-content').append(f);if(location.search.includes('review'))review(R.t);}
 member().then(R=>{if(R&&typeof R==='object'&&'url' in R)return R.url?show(R):say(GONE);
  ask(typeof R==='string'?{say:R}:R||{},'Tree map','Every tree crown outlined on Barro Colorado Island, with the species people gave it in the field and from close-up photos. The tree data is not public, so sign in to see the map, or read <a href="input-data.html">How the map is built</a>.','The tree data is not public.','');},()=>say(GONE));

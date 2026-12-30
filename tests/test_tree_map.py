@@ -64,7 +64,7 @@ def test_only_a_message_from_the_map_origin_with_a_hash_moves_the_address(tree_p
     harness = (
         "const handlers=[],replaced=[],frame={},localStorage={signin:'k'},"
         "document={getElementById:()=>({hidden:false,querySelector:()=>({}),append:()=>{}}),createElement:()=>frame},"
-        "location={search:'',pathname:'/tree-map.html',hash:'#a=1',href:'https://x.test/tree-map.html#a=1'},history={replaceState:(a,b,u)=>replaced.push(u)},"
+        "location={search:'',pathname:'/tree-map.html',hash:'#a=1',href:'https://x.test/tree-map.html#a=1',reload:()=>replaced.push('reload')},history={replaceState:(a,b,u)=>replaced.push(u)},"
         "addEventListener=(k,f)=>handlers.push(f),atob=s=>Buffer.from(s,'base64').toString(),crypto={randomUUID:()=>'u'},"
         "fetch=async(u,o={})=>({ok:true,json:async()=>({id_token:'h.'+Buffer.from('{\"email\":\"a@x.test\"}').toString('base64')+'.s',refresh_token:'k2',"
         "fields:{url:{stringValue:'https://maps.test/app/index.html'}}})});\n"
@@ -73,11 +73,12 @@ def test_only_a_message_from_the_map_origin_with_a_hash_moves_the_address(tree_p
         "m({origin:'https://evil.test',data:{type:'tree-map-hash',hash:'#x'}});m({origin:'https://maps.test',data:{type:'other',hash:'#x'}});"
         "m({origin:'https://maps.test',data:{type:'tree-map-hash',hash:'#view=1'}});m({origin:'https://maps.test',data:{type:'tree-map-hash',hash:''}});"
         "m({origin:'https://maps.test',data:{type:'tree-map-hash',hash:'javascript:1'}});"
+        "handlers[1]();"  # a link pasted over this one: the page loads again on it
         "console.log(JSON.stringify([frame.src,frame.title,replaced]));},50);"
     )
     src, title, replaced = json.loads(subprocess.run([NODE, "-e", harness], check=True, capture_output=True, text=True).stdout)
     assert src == "https://maps.test/app/index.html#a=1" and title == "Tree map"
-    assert replaced == ["#view=1", "/tree-map.html", "/tree-map.html"]
+    assert replaced == ["#view=1", "/tree-map.html", "/tree-map.html", "reload"]
 
 
 def test_the_header_is_compact_and_the_signin_text_rule_is_the_shared_one(tree_page):
