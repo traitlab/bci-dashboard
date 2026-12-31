@@ -49,6 +49,11 @@ def test_a_later_map_build_is_recorded_and_shown(tmp_path, monkeypatch):
     builder.main([str(tmp_path / builder.PAGE), "--stats", str(given)])
     assert "2 January 2027" in (tmp_path / builder.PAGE).read_text(encoding="utf-8")
     assert json.loads(builder.BUILD_FILE.read_text(encoding="utf-8")) == stats | {"labels_date": "2027-01-02"}
+    recorded = builder.BUILD_FILE.read_text(encoding="utf-8")
+    given.write_text(json.dumps(stats | {"species_concordance": [["Ficus insipida", 9, 8, 1]]}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="species_concordance"):
+        builder.main([str(tmp_path / builder.PAGE), "--stats", str(given)])
+    assert builder.BUILD_FILE.read_text(encoding="utf-8") == recorded
     given.write_text(json.dumps({"counts": stats["counts"]}), encoding="utf-8")
     with pytest.raises(SystemExit, match="lacks island_date"):
         builder.main([str(tmp_path / builder.PAGE), "--stats", str(given)])

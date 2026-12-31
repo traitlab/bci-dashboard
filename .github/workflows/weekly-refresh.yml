@@ -142,7 +142,7 @@ jobs:
           for path in $BCI_LABELBOX_EXPORTS; do
             i=$((i + 1))
             name=$(basename "$path")
-            aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 cp "s3://$path" "$(printf '%s/%02d_%s.ndjson' "$exports" "$i" "${name%.*}")"
+            aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 cp "s3://$path" "$(printf '%s/%02d_%s.ndjson' "$exports" "$i" "${name%.*}")" --only-show-errors
             modified=$(aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3api head-object --bucket "${path%%/*}" --key "${path#*/}" --query LastModified --output text)
             modified=$(date -u -d "$modified" +%F)
             if [[ "$modified" > "$newest" ]]; then newest="$modified"; fi

@@ -122,7 +122,7 @@ bin/refresh.sh path/to/export.ndjson                  # a named export instead o
   <img alt="The refresh: Labelbox export, merge, embed, assess, rank, measure, build, publish" src="diagrams/weekly-refresh.svg">
 </picture>
 
-The tree maps are built elsewhere. Before the build, the refresh reads the counts of the live maps, so `input-data.html` and `tree-map-workflow.html` follow a new map without a commit. When a live map cannot be read, its page keeps the counts in git.
+The tree maps are built elsewhere. Before the build, the refresh reads the counts of the live maps, so `input-data.html` and `tree-map-workflow.html` follow a new map without a commit. When a live map cannot be read, its page keeps the counts in git. The full-map section of `input-data.html` always shows the counts in `input/tree_map_build.json`.
 
 A push to `main` that changes page code (`dashboard/`, `docs/`, the page exporters or the build script) also publishes the site. It rebuilds from the cached inputs with no label fetch and no batches handed out, like a manual run with `refresh_labels` and `hand_out` off.
 

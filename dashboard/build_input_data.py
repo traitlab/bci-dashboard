@@ -225,6 +225,9 @@ def main(argv=None):
         if missing := [name for name in RECORDED if name not in given]:
             raise SystemExit("the map's stats.json lacks " + ", ".join(missing))
         stats = {name: given[name] for name in RECORDED}
+        # the health page reads these rows from the recorded file, in the build of the whole site
+        if any([type(value) for value in row] != [str, int, int] for row in stats["species_concordance"]):
+            raise SystemExit("the map's species_concordance rows are not species, crowns named twice, crowns that agree")
     build(args.output, stats)
     if stats:
         BUILD_FILE.write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
