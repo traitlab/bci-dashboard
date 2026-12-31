@@ -1,5 +1,5 @@
 flowchart LR
-    ex["Sunday export"] --> merge["Merge labels<br/>gt_from_export.py"]
+    ex["Labelbox export"] --> merge["Merge labels<br/>gt_from_export.py"]
     merge --> embed["Embed every<br/>named frame"]
     embed --> assess["Assess species<br/>assess_species.py"]
     assess --> rank["Rank the queue<br/>rank_queue.py"]

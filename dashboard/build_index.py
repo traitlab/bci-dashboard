@@ -80,7 +80,7 @@ AUDIENCE = ('<p>Drone photos of the canopy on Barro Colorado Island (BCI) and ot
             'and a tree crown map of Barro Colorado Island. '
             'Annotators work in Labelbox, where model predictions are hidden on purpose so they do not bias identifications. '
             'It does not yet suggest where to fly the drone.</p>'
-            '<p>The pages do not update in real time. The site refreshes by itself every Tuesday and Friday: new Labelbox labels are fetched, '
+            '<p>The pages do not update in real time. The site refreshes by itself every day: new Labelbox labels are fetched, '
             'the labelling queue is ranked again and the pages are published. Nobody has to do it by hand.</p>')
 
 CAVEATS = ("Photo counts do not measure tree abundance.",
