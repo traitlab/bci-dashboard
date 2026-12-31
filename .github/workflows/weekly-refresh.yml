@@ -17,10 +17,9 @@ on:
       - 'bin/publish_pages.sh'
       - '.github/workflows/weekly-refresh.yml'
   schedule:
-    # Tuesday: the Labelbox export lands on Arbutus on Monday evening UTC.
-    # Friday as well, so the embedding cache is read well inside GitHub's
-    # seven-day eviction window and a late upload is picked up within the week.
-    - cron: '17 4 * * 2,5'
+    # Daily, after the Labelbox export and the input map built from it. Also keeps the
+    # embedding cache well inside GitHub's seven-day eviction window.
+    - cron: '17 12 * * *'
   workflow_dispatch:
     inputs:
       refresh_labels:
@@ -149,11 +148,11 @@ jobs:
             if [[ "$modified" > "$newest" ]]; then newest="$modified"; fi
           done
           printf '%s\n' "$newest" > "$exports/export_date.txt"
-          # A scheduled run on an old export means the weekly upload stopped.
+          # A scheduled run on an old export means the daily upload stopped.
           # Failing sends the repo's failure email; the live site is retained.
           age=$(( ($(date -u +%s) - $(date -u -d "$newest" +%s)) / 86400 ))
           if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$age" -gt 6 ]; then
-            echo "::error::The newest Labelbox export on Arbutus is from $newest, $age days old. The weekly upload has not arrived. The live snapshot is retained."
+            echo "::error::The newest Labelbox export on Arbutus is from $newest, $age days old. The daily upload has not arrived. The live snapshot is retained."
             exit 1
           fi
           python - <<'PY'
@@ -258,6 +257,42 @@ jobs:
             [ -e "$f" ] && exports+=(--export "$f")
           done
           python labelling/catalog_pool.py "${exports[@]}"
+      - name: Take the counts of the live maps for the pages on their inputs and on how the full map is built
+        # The maps are built and published elsewhere. Their counts are read here on every run, before
+        # the build that shows them, so the pages follow a new map with no edit. On a failure a page
+        # keeps the counts in git and names the build they are from.
+        continue-on-error: true
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.ARBUTUS_S3_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.ARBUTUS_S3_SECRET_KEY }}
+          AWS_DEFAULT_REGION: us-east-1
+          AWS_EC2_METADATA_DISABLED: 'true'
+          ARBUTUS_S3_ENDPOINT: ${{ vars.ARBUTUS_S3_ENDPOINT }}
+          BCI_TREE_MAP_FOLDER: ${{ secrets.BCI_TREE_MAP_FOLDER }}
+        run: |
+          umask 077
+          map="$RUNNER_TEMP/bci-private/tree-map"
+          mkdir -p "$map"
+          s3() { aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 "$@" 2>/dev/null; }
+          # The secret may hold the folder with or without its bucket. Without: the first bucket that
+          # has the statistics under that folder. No name is printed.
+          folder="$BCI_TREE_MAP_FOLDER"
+          if [ "${folder#*/}" = "$folder" ]; then
+            for bucket in $(s3 ls | awk '{print $3}'); do
+              if s3 ls "s3://$bucket/$folder/stats.json" > /dev/null; then folder="$bucket/$folder"; break; fi
+            done
+          fi
+          # stderr is dropped: an error of the client can name the folder.
+          { s3 cp "s3://$folder/input/stats.json" "$map/input-stats.json" --only-show-errors \
+            && python dashboard/build_input_data.py --stats "$map/input-stats.json"; } \
+            || echo '::warning::The live input map was not read; its page keeps the counts in git.'
+          for name in stats.json inputs.json; do
+            s3 cp "s3://$folder/$name" "$map/$name" --only-show-errors
+          done
+          # the day the statistics were uploaded, in UTC: the first column of the listing
+          modified=$(s3 ls "s3://$folder/stats.json" | awk '{print $1; exit}')
+          python dashboard/build_tree_map_workflow.py --stats "$map/stats.json" --inputs "$map/inputs.json" --date "$modified"
+          grep -o '<p class="build">[^<]*<b>[^<]*</b>[^<]*' docs/tree-map-workflow.html
       - name: Recompute, verify, and stage the public snapshot offline
         env:
           FETCH_LABELS: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.refresh_labels }}
@@ -298,7 +333,7 @@ jobs:
           number=$(gh issue list --state open --label data-feed --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
           if [ "$action" = open ]; then
             if [ -n "$number" ]; then
-              gh issue comment "$number" --body-file "$RUNNER_TEMP/stale-body.md"
+              gh issue edit "$number" --body-file "$RUNNER_TEMP/stale-body.md"
             else
               gh label create data-feed --description 'Photos or labels stopped arriving' 2>/dev/null || true
               gh issue create --title "$title" --label data-feed --body-file "$RUNNER_TEMP/stale-body.md"
@@ -400,39 +435,6 @@ jobs:
         # docs/embedding-atlas.html is not in git. The build above writes it; if its
         # rebuild failed, the build keeps the page the site serves now. With neither, the site must not ship.
         run: test -s docs/embedding-atlas.html || { echo '::error::docs/embedding-atlas.html was not built; refusing to publish.'; exit 1; }
-      - name: Take the counts of the live tree map for the page on how the map is built
-        # The map is built and published elsewhere. Its counts and code version are read here on every
-        # run, so the page follows a new map with no edit. Only whole numbers leave the two files. On a
-        # failure the page keeps the counts in git and names the build they are from.
-        continue-on-error: true
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.ARBUTUS_S3_ACCESS_KEY }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.ARBUTUS_S3_SECRET_KEY }}
-          AWS_DEFAULT_REGION: us-east-1
-          AWS_EC2_METADATA_DISABLED: 'true'
-          ARBUTUS_S3_ENDPOINT: ${{ vars.ARBUTUS_S3_ENDPOINT }}
-          BCI_TREE_MAP_FOLDER: ${{ secrets.BCI_TREE_MAP_FOLDER }}
-        run: |
-          umask 077
-          map="$RUNNER_TEMP/bci-private/tree-map"
-          mkdir -p "$map"
-          s3() { aws --endpoint-url "$ARBUTUS_S3_ENDPOINT" s3 "$@" 2>/dev/null; }
-          # The secret may hold the folder with or without its bucket. Without: the first bucket that
-          # has the statistics under that folder. No name is printed.
-          folder="$BCI_TREE_MAP_FOLDER"
-          if [ "${folder#*/}" = "$folder" ]; then
-            for bucket in $(s3 ls | awk '{print $3}'); do
-              if s3 ls "s3://$bucket/$folder/stats.json" > /dev/null; then folder="$bucket/$folder"; break; fi
-            done
-          fi
-          # stderr is dropped: an error of the client can name the folder.
-          for name in stats.json inputs.json; do
-            s3 cp "s3://$folder/$name" "$map/$name" --only-show-errors
-          done
-          # the day the statistics were uploaded, in UTC: the first column of the listing
-          modified=$(s3 ls "s3://$folder/stats.json" | awk '{print $1; exit}')
-          python dashboard/build_tree_map_workflow.py --stats "$map/stats.json" --inputs "$map/inputs.json" --date "$modified"
-          grep -o '<p class="build">[^<]*<b>[^<]*</b>[^<]*' docs/tree-map-workflow.html
       - name: Open or close the issue on counts typed for an older map build
         # One issue, stable title, opened once: the page says its typed counts are from an
         # older build than the live map. Closed when both are one build again. Never fails the refresh.

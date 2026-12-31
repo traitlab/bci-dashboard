@@ -1,8 +1,9 @@
 """Build docs/input-data.html: the four inputs of the tree map and how they become one layer of crowns.
 
-The counts are those of the map build in input/input_map_build.json, taken from the stats.json that bci-input-map
-writes. After a new map: ``jq '{counts, island_date, labels_date, differ_regimes, differ_neighbour_expected, asymmetric_pairs, photos_split, edge_disagreement, species_concordance}' stats.json > input/input_map_build.json``."""
+The counts are those of the map build in input/input_map_build.json. ``--stats stats.json``, the file bci-input-map writes,
+records that build there first. The refresh does so with the live map on every run and does not commit it."""
 
+import argparse
 import json
 import re
 import sys
@@ -17,6 +18,7 @@ import site_navigation as site
 PAGE = "input-data.html"
 BUILD_FILE = Path(__file__).resolve().parent.parent / "input" / "input_map_build.json"
 FULL_BUILD_FILE = BUILD_FILE.parent / "tree_map_build.json"
+RECORDED = ("counts", "island_date", "labels_date", "differ_regimes", "differ_neighbour_expected", "asymmetric_pairs", "photos_split", "edge_disagreement", "species_concordance")
 
 # title, count, by a person, one line, details
 INPUTS = (
@@ -212,5 +214,21 @@ def build(output, stats=None, full_build=None):
     Path(output).write_text(re.sub("|".join(parts), lambda found: parts[found.group()], HTML), encoding="utf-8")
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Build the page on the inputs of the tree map.")
+    parser.add_argument("output", nargs="?", default="docs/" + PAGE)
+    parser.add_argument("--stats", help="stats.json of a later map build, recorded in input/input_map_build.json")
+    args = parser.parse_args(argv)
+    stats = None
+    if args.stats:
+        given = json.loads(Path(args.stats).read_text(encoding="utf-8"))
+        if missing := [name for name in RECORDED if name not in given]:
+            raise SystemExit("the map's stats.json lacks " + ", ".join(missing))
+        stats = {name: given[name] for name in RECORDED}
+    build(args.output, stats)
+    if stats:
+        BUILD_FILE.write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 if __name__ == "__main__":
-    build(sys.argv[1] if len(sys.argv) > 1 else "docs/" + PAGE)
+    main()

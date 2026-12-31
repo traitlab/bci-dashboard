@@ -461,5 +461,5 @@ def test_the_published_pages_count_the_scope_off_the_run_tables(build_index, tmp
 def test_about_says_the_site_is_not_live_and_which_model_the_map_shows(build_index, tmp_path):
     fake_build(tmp_path)
     about = build_index.build_about(build_index.available_names(str(tmp_path)))
-    assert "The pages do not update in real time. The site refreshes by itself every Tuesday and Friday" in about
+    assert "The pages do not update in real time. The site refreshes by itself every day" in about
     assert "not from Pl@ntNet, which names close-up photos" in about
