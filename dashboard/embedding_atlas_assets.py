@@ -38,7 +38,7 @@ function updateLinks(key){
   if(page==='embedding-atlas.html'||page==='crownfirst-atlas.html'){
    const task=link.getAttribute('data-site-task'),targetView=link.getAttribute('data-atlas-view')||atlasView,explicitModel=link.getAttribute('data-matching-model'),targetPage=explicitModel?matchingModelPage(explicitModel):task?'embedding-atlas.html':link.id==='compareModelsLink'?active:page;
    link.setAttribute('href',targetPage+frameHash(key,targetView,browseContext,neighborMode,atlasBrowseState()));
-   if(task?targetView===atlasView&&targetPage===active:targetPage===active&&(!link.getAttribute('data-atlas-view')||targetView===atlasView)){link.setAttribute('aria-current','page');const n=link.closest?.('.site-nav');if(n)n.scrollLeft=link.offsetLeft-(n.clientWidth-link.offsetWidth)/2;}else link.removeAttribute('aria-current');
+   if(task?targetView===atlasView&&targetPage===active:targetPage===active&&(!link.getAttribute('data-atlas-view')||targetView===atlasView)){link.setAttribute('aria-current','page');const n=link.closest?.('.site-nav');if(n)n.scrollLeft=link.offsetLeft-(n.clientWidth-link.offsetWidth)/2;}else if(task&&targetPage===active)link.setAttribute('aria-current','true');else link.removeAttribute('aria-current');
    if(task||link.id==='compareModelsLink'||explicitModel)link.onclick=event=>{
     if(targetPage!==active||event.button>0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
     event.preventDefault();
