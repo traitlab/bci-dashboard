@@ -234,7 +234,10 @@ Gap: `--radius` is used 21 times, but literal radii of 3px, 4px, 5px, 6px, 7px, 
 ### Navigation
 - **Style:** a row of text tabs in slate at 14px, each 48px tall (44px on a phone) with 10px by 12px padding and square corners, 8px above the line that closes the bar. Hover gives a pale fill and green text.
 - **Current page:** pale fill, green text at weight 650, 3px green underline, marked with `aria-current`.
-- **Phone:** the row stops wrapping and scrolls sideways with the scrollbar hidden. **Skip link:** first in the page, off-screen until focused.
+- **Order:** the home page, the three pages of the map (Tree map, Predictions, Quality), then the rest. From 1140px every page is in the row, with a thin line before the close-up photo pages and before About.
+- **Narrow:** below 1140px the row keeps the home page and the three pages of the map. The others sit in groups under More. On a phone the home link reads Home.
+- **On the map page:** the three links keep the place on the map, and a switch between Predictions and Quality does not load the map again.
+- **Skip link:** first in the page, off-screen until focused.
 - **Data stamp:** one slate line under the tabs stating the day the labels were merged. Shown on the landing, model-health and queue pages, not on pages whose data has no single date.
 
 ### Buttons

@@ -155,6 +155,7 @@ def test_a_page_opens_only_the_panels_that_are_its_deliverable(page):
         "label_queue": ["What to send to the botanist first"],
     }
     html, name, _ = page
+    html = re.sub(r"<nav.*?</nav>", "", html, flags=re.DOTALL)  # the site menu is no panel of the page
     want = next(v for k, v in expected.items() if k in name)
     opened = [re.sub(r"<[^>]+>", "", o).strip() for o in re.findall(
         r"<details[^>]*\bopen\b[^>]*>\s*<summary[^>]*>(.*?)</summary>", html, re.S)]

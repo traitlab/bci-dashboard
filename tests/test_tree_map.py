@@ -52,7 +52,7 @@ def test_the_nav_puts_the_tree_map_after_home_and_states_no_date():
     nav = importlib.util.module_from_spec(site)
     site.loader.exec_module(nav)
     pages = [page for page, _ in nav.LINKS]
-    assert pages[:2] == ["index.html", "tree-map.html"] and len(pages) == 7 and "tree-map.html" in nav.UNDATED
+    assert pages[:4] == ["index.html", "tree-map.html", "tree-map.html#explore", "tree-map.html#quality"] and len(pages) == 9 and "tree-map.html" in nav.UNDATED
     assert "crown-map.html" not in pages and not any(label in ("Drone map", "Crown map") for _, label in nav.LINKS)
     assert "site-stamp" not in nav.navigation("tree-map.html")
 
@@ -62,9 +62,10 @@ def test_only_a_message_from_the_map_origin_with_a_hash_moves_the_address(tree_p
     script = tree_page.split("<script>\n'use strict';")[1].split("</script>")[0]
     # run the script with the sign-in answered: the page shows the frame, then three messages arrive
     harness = (
-        "const handlers=[],replaced=[],frame={},localStorage={signin:'k'},"
-        "document={getElementById:()=>({hidden:false,querySelector:()=>({}),append:()=>{}}),createElement:()=>frame},"
-        "location={search:'',pathname:'/tree-map.html',hash:'#a=1',href:'https://x.test/tree-map.html#a=1',reload:()=>replaced.push('reload')},history={replaceState:(a,b,u)=>replaced.push(u)},"
+        "const handlers=[],replaced=[],sent=[],frame={contentWindow:{postMessage:(m,o)=>sent.push([m.type,m.hash,o]),location:{replace:u=>sent.push(u)}}},"
+        "nav=[1,2,3].map(()=>({setAttribute(){this.now=true},removeAttribute(){this.now=false}})),shown=()=>[nav.findIndex(a=>a.now),...nav.map(a=>a.href)],localStorage={signin:'k'},"
+        "document={getElementById:()=>({hidden:false,querySelector:()=>({}),append:()=>{}}),querySelectorAll:()=>nav,createElement:()=>frame},"
+        "location={search:'',pathname:'/tree-map.html',hash:'#a=1',href:'https://x.test/tree-map.html#a=1'},history={replaceState:(a,b,u)=>replaced.push(u)},"
         "addEventListener=(k,f)=>handlers.push(f),atob=s=>Buffer.from(s,'base64').toString(),crypto={randomUUID:()=>'u'},"
         "fetch=async(u,o={})=>({ok:true,json:async()=>({id_token:'h.'+Buffer.from('{\"email\":\"a@x.test\"}').toString('base64')+'.s',refresh_token:'k2',"
         "fields:{url:{stringValue:'https://maps.test/app/index.html'}}})});\n"
@@ -73,12 +74,22 @@ def test_only_a_message_from_the_map_origin_with_a_hash_moves_the_address(tree_p
         "m({origin:'https://evil.test',data:{type:'tree-map-hash',hash:'#x'}});m({origin:'https://maps.test',data:{type:'other',hash:'#x'}});"
         "m({origin:'https://maps.test',data:{type:'tree-map-hash',hash:'#view=1'}});m({origin:'https://maps.test',data:{type:'tree-map-hash',hash:''}});"
         "m({origin:'https://maps.test',data:{type:'tree-map-hash',hash:'javascript:1'}});"
-        "handlers[1]();"  # a link pasted over this one: the page loads again on it
-        "console.log(JSON.stringify([frame.src,frame.title,replaced]));},50);"
+        "const src=frame.src,menu=[],go=h=>{location.hash=h;handlers[1]()},at=h=>{location.hash=h;m({origin:'https://maps.test',data:{type:'tree-map-hash',hash:h}})};"
+        "at('#map=1/2/3&crown=c');menu.push(shown());"
+        "go('#quality&map=1/2/3');menu.push(shown());"  # from the input map: the full map has to load
+        "at('#quality&map=1/2/3&run=r1&open=conf');menu.push(shown());"
+        "go('#explore&map=1/2/3&run=r1');go('#explore&map=1/2/3');"  # another tab is a switch, another filter a load
+        "console.log(JSON.stringify([src,frame.title,replaced.slice(0,3),menu,sent]));},50);"
     )
-    src, title, replaced = json.loads(subprocess.run([NODE, "-e", harness], check=True, capture_output=True, text=True).stdout)
+    src, title, replaced, menu, sent = json.loads(subprocess.run([NODE, "-e", harness], check=True, capture_output=True, text=True).stdout)
     assert src == "https://maps.test/app/index.html#a=1" and title == "Tree map"
-    assert replaced == ["#view=1", "/tree-map.html", "/tree-map.html", "reload"]
+    assert replaced == ["#view=1", "/tree-map.html", "/tree-map.html"]
+    page, place = "tree-map.html", "map=1/2/3"
+    assert menu[0] == [0, f"{page}#{place}", f"{page}#explore&{place}", f"{page}#quality&{place}"]
+    assert menu[1] == [2, *menu[0][1:]]
+    assert menu[2] == [2, f"{page}#{place}", f"{page}#explore&{place}&run=r1", f"{page}#quality&{place}&run=r1"]
+    assert sent == [f"https://maps.test/app/index.html#quality&{place}", ["tree-map-go", f"#explore&{place}&run=r1", "https://maps.test"],
+                    f"https://maps.test/app/index.html#explore&{place}"]
 
 
 def test_the_header_is_compact_and_the_signin_text_rule_is_the_shared_one(tree_page):
