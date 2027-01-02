@@ -102,6 +102,8 @@ def refresh_site(source: Path, output: Path) -> None:
     # Home derives each date from its own page rather than a fresh UI build date.
     with tempfile.TemporaryDirectory(prefix="bci-site-ui-") as folder:
         stage = Path(folder)
+        if "input-data.html" in available:  # home reads the crown count off it
+            shutil.copy2(source / "input-data.html", stage)
         for name, text in pages.items():
             (stage / name).write_text(text, encoding="utf-8")
         pages["index.html"] = build_index(folder)

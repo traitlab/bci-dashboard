@@ -190,7 +190,7 @@ Known drift, not rules:
 ### Hierarchy
 - **Headline** (650, 26px, 1.25, -0.6px tracking; 23px at 640px and under): the page `h1`.
 - **Title** (700, 1.15rem): the heading of a group of panels. A plain section heading is 600 at 1.05rem, and a sub-heading inside a panel is 700 at 0.95rem.
-- **Card title** (650, 20px; 18px on a phone): landing page cards.
+- **Panel title** (650, 20px): the two page lists on the landing page. A page name in a list is 650 at 16px.
 - **Body** (400, 15px, 1.5): running text. Landing and workflow prose is capped between 52ch and 86ch.
 - **Table** (400, 0.85rem; headers 600): report tables. Numbers are right-aligned with tabular figures. Species names are italic.
 - **Label** (700, 0.82rem): status tags. Notes, tallies and counts share the size at weight 400.
@@ -209,7 +209,7 @@ Each page opens with the shell: a full-width paper band with a 4px green top edg
 - **Widths:** report pages 1168px, the shell and page header 1600px, the workflow page 1080px.
 - **Gutters:** 24px on desktop, 14px for content and 12px for the shell at 640px and under.
 - **Rhythm:** 32px between sections, 14px between panels, 8px as the common gap inside rows of controls (6px, 12px and 16px also recur). Callouts use 12px by 16px padding.
-- **Grids:** headline metrics sit two across and landing cards three across. Both drop to one column on a phone, and cards pass through two at 900px. Contact sheets auto-fill columns of 96px minimum.
+- **Grids:** headline metrics and the landing page lists sit two across and drop to one column on a phone. The four landing photos stay in one row at every width. Contact sheets auto-fill columns of 96px minimum.
 - **Wide tables** scroll sideways inside their own box, never in height. Headings wrap to two lines so the table fits.
 - **Breakpoints:** 33 media queries across the modules. 640px is the shared phone breakpoint (seven queries in six modules). Others are local to one page: 480px, 540px, 760px, 900px, 1100px, 1200px and 1360px. Four queries target coarse pointers, three honour reduced motion, and four are print rules that drop the shell and unclip tables.
 
@@ -244,8 +244,10 @@ Gap: `--radius` is used 21 times, but literal radii of 3px, 4px, 5px, 6px, 7px, 
 - **Primary:** green fill, paper text, weight 600, 6px radius, 8px by 14px padding, 44px minimum height. Hover goes to deep green.
 - **Other buttons:** control-line border, pale fill on hover, green border when pressed (`aria-pressed`).
 
-### Cards (landing page)
-- **Style:** a whole-card link on paper with a line border, 6px radius, 22px by 24px padding. Green 20px title, ink 14px text, slate 12px footnote. Hover gives a green border and pale fill.
+### Page lists (landing page)
+- **Style:** two paper panels with a line border and 6px radius, one for the map and one for the close-up photos. Each has a 20px title and a slate 14px line that says who can open the pages.
+- **Rows:** each row is one whole link to a page: green 16px name, ink 14px purpose, and a slate 14px figure at the right when the page has one. A 1px line separates rows. Hover gives a pale fill and underlines the name.
+- **Photos:** four drone photos above the lists, cropped to 2:1, or square on a phone. The species under each is read from the photo page at build time, and the photo opens itself there.
 
 ### Panels
 - **Style:** a `details` block on paper with a line border and 6px radius. The summary is the heading, in green at 0.95rem and weight 600. When open, a faint rule separates summary from body.

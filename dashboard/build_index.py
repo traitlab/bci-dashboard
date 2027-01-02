@@ -10,67 +10,77 @@ from __future__ import annotations
 import argparse
 import csv
 import html
+import json
 import os
 import re
 import sys
 from collections import Counter
+from urllib.parse import urlencode
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from core import REFERENCE_SWITCHED_ON, plantnet_version_words
+from core import REFERENCE_SWITCHED_ON, plantnet_version_words, thumb_name
 from queues import PREDICTED_LIANA, PUSHED_DOWN, TREES_ONLY_SINCE
 from site_navigation import CSS as NAVIGATION_CSS, FAVICON, navigation, recorded_stamp
 
-# A tile is (file, title, purpose, fragment, figure). The registry holds the
-# first four; the figure is read off the linked page when the index is built.
-PAGES = [
+# A page is (file, title, purpose, fragment). Home lists them in this order, About too, each only when built.
+MAP_PAGES = [
     ("tree-map.html", "Tree map",
-     "Every tree crown outlined on Barro Colorado Island, with the species people gave it in the field and from close-up photos. "
-     "Members only, sign in.", ""),
-    ("label_queue_dashboard.html", "Labelling queue",
-     "Choose the next batch for expert labelling and inspect why those photos come first.", ""),
-]
-
-# Plain links paired with each primary card (by card file), shown only when built.
-OPTIONAL_PAGES = [
+     "Find a tree, and the species people gave it.", ""),
+    ("tree-map.html", "Predictions",
+     "See which species the model predicts for each tree.", "#explore"),
+    ("tree-map.html", "Quality",
+     "Check how often the predictions are right, and for which species.", "#quality"),
     ("input-data.html", "How the map is built",
-     "The four inputs of the tree map, and how they become one layer of crowns.", ""),
+     "See the four inputs, and how they become one layer of crowns.", ""),
     ("tree-map-workflow.html", "How the full map is built",
      "The photos, outlines, labels and model runs behind the full map. "
      "Its predictions come from crown classifier runs on the drone mosaics, not from Pl@ntNet, which names close-up photos.", ""),
-    ("model_health_dashboard.html", "Model health",
-     "Check how well Pl@ntNet names BCI trees, by species and overall, and what the evaluation covers.", ""),
-    ("embedding-atlas.html", "Photo locations",
-     "Find photos by drone photo location.", "#view=locations"),
-    ("embedding-atlas.html", "Similar photos",
-     "Compare a selected photo with Pl@ntNet\u2019s stored visual matches. Looking alike does not confirm the same species.",
-     "#view=photos"),
 ]
-
-MAP_PAGES = {"tree-map.html", "input-data.html", "tree-map-workflow.html"}
-# Sub-pages reached from their parent explainer stay off the homepage link row.
+PHOTO_PAGES = [
+    ("label_queue_dashboard.html", "Labelling queue",
+     "Choose the next photos to label, and see why they come first.", ""),
+    ("model_health_dashboard.html", "Model health",
+     "Check how well Pl@ntNet names BCI trees, by species and overall.", ""),
+    ("embedding-atlas.html", "Similar photos",
+     "Find photos that look alike. That does not prove the same species.",
+     "#view=photos"),
+    ("embedding-atlas.html", "Photo locations",
+     "Find photos by where the drone took them.", "#view=locations"),
+]
+# Sub-pages are reached from their parent page, so home leaves them out.
 SUB_PAGES = {"tree-map-workflow.html"}
+
+# The photos on home: the frame, and what it shows. The species is read off the photo page at build time.
+PHOTOS = (
+    ("comb_DJI_20240912092827_0044_V_2677zoom.JPG", "Long palm fronds, one of them turned orange"),
+    ("comb_DJI_20251003110034_0035_V_1298zoom.JPG", "Feathery leaves with round brown seed pods"),
+    ("comb_DJI_20250813100625_0001_V_9657zoom.JPG", "Large hand-shaped leaves above pale branches"),
+    ("comb_DJI_20250204115228_0048_V_6104zoom.JPG", "Thick bare grey branches with small round clusters on thin stems"),
+)
 
 STYLE = """*{box-sizing:border-box;margin:0;padding:0}
 main{max-width:1168px;margin:auto;padding:36px 24px 48px}
 h1{font-size:32px;font-weight:650;line-height:1.2;letter-spacing:-.8px;color:var(--ink)}
 .intro{font-size:16px;color:var(--slate);margin:12px 0 28px;max-width:65ch}
+.photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none}
+.photos a{display:block;font-size:14px;line-height:1.35;text-decoration:none}.photos a:hover i{text-decoration:underline}
+.photos img{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:var(--radius);background:var(--pale);margin-bottom:7px}
+.photo-note{font-size:14px;color:var(--slate);margin:10px 0 28px}
 .tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
-.task{display:flex;flex-direction:column}
-a.card{flex:1;display:block;text-decoration:none;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;min-height:150px}
-a.card:hover{border-color:var(--green);background:var(--pale)}
-a.card:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-a.card b{display:block;font-size:20px;font-weight:650;color:var(--green);margin-bottom:8px}
-a.card span{display:block;font-size:14px;max-width:52ch;color:var(--ink)}
-a.card small{display:block;font-size:12px;color:var(--slate);margin-top:14px}
-.more{margin-top:8px;font-size:14px;display:flex;flex-wrap:wrap;gap:0 20px}.more a{display:inline-block;padding:10px 0}
-/* The rule spans the column like the cards above it; the text keeps a readable line. The two closing notes share one rule. */
+.task{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.task h2{font-size:20px;font-weight:650;line-height:1.3;padding:20px 24px 0}.task>p{font-size:14px;color:var(--slate);padding:4px 24px 16px}
+.task ul{list-style:none}.task li{border-top:1px solid var(--line)}
+.task li a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 16px;padding:12px 24px;color:var(--ink);text-decoration:none}
+.task li a:hover{background:var(--pale)}.task li a:focus-visible{outline-offset:-3px}
+.task b{font-size:16px;font-weight:650;color:var(--green)}.task a:hover b{text-decoration:underline;text-underline-offset:3px}
+.task small{font-size:14px;color:var(--slate);font-variant-numeric:tabular-nums}.task span{flex-basis:100%;font-size:14px}
+/* The rule spans the column like the panels above it; the text keeps a readable line. */
 .scope{font-size:13px;color:var(--slate);margin:26px 0 0;padding:18px max(0px,calc(100% - 86ch)) 0 0;border-top:1px solid var(--line)}
-.scope+.scope{margin-top:8px;padding-top:0;border-top:0}
 .about h2{font-size:20px;margin:28px 0 8px}.about h3{font-size:15px;font-weight:650;color:var(--slate);margin:16px 0 4px}.about ul,.about dl{max-width:75ch}.about li,.about dd{margin:6px 0 6px 18px}.about dt{font-weight:650;margin-top:10px}.about p{max-width:75ch;margin:8px 0}
 /* Wide screens: the glossary sits beside the text it explains instead of leaving the right half empty. */
 @media(min-width:1100px){main.about{display:grid;grid-template-columns:minmax(0,75ch) minmax(0,1fr);column-gap:64px;align-content:start}main.about>*{grid-column:1}main.about>.glossary{grid-column:2;grid-row:2/span 40}main.about>.glossary h2{margin-top:28px}}
-@media(max-width:640px){main{padding:24px 14px 36px}h1{font-size:27px}.tasks{grid-template-columns:1fr;gap:20px}a.card{padding:18px;min-height:0}a.card b{font-size:18px}}
+@media(max-width:640px){main{padding:24px 14px 36px}h1{font-size:27px}.intro{margin:10px 0 20px}.photos{gap:8px}.photos a{font-size:12px}.photos img{aspect-ratio:1}.photo-note{margin-bottom:24px}.tasks{grid-template-columns:1fr}.task h2{padding:16px 18px 0}.task>p{padding:4px 18px 14px}.task li a{padding:12px 18px}}
 """
 
 # The landing page's two-sentence intro, in full.
@@ -114,6 +124,34 @@ def build_figure(text: str) -> str:
     """The one figure a page puts on its hero for the index tile, or ''."""
     found = re.search(r'<div class="hero[^"]*" data-tile="([^"]*)"', text)
     return html.unescape(found.group(1)).strip() if found else ""
+
+
+def crown_count(build_dir: str) -> str:
+    """The crowns on the tree map, off the page on how it is built, or '' without that page."""
+    found = re.search(r'<b id="layer">[^<]*</b><strong>([\d,]+)</strong>', _text(build_dir, "input-data.html"))
+    return f"{found.group(1)} crowns" if found else ""
+
+
+def photo_strip(build_dir: str) -> str:
+    """The home photos that carry a species label in the photo page's data, each linked to itself there."""
+    data = re.search(r'<script id="atlas-data" type="application/json">(.*?)</script>', _text(build_dir, "embedding-atlas.html"), re.DOTALL)
+    labels = {p["key"]: p.get("label") or "" for p in json.loads(data.group(1))["points"]} if data else {}
+    items = "".join(
+        f'<li><a href="embedding-atlas.html#{urlencode({"frame": key, "view": "photos"})}">'
+        f'<img src="thumbs/480/{thumb_name(key)}" width="480" height="360" alt="{html.escape(shows)}">'
+        f'<i>{html.escape(labels[key])}</i></a></li>'
+        for key, shows in PHOTOS if " " in labels.get(key, ""))
+    return (f'<ul class="photos">{items}</ul><p class="photo-note">Close-up photos from the drone, with the species botanists gave them. '
+            'Select one to see the photos most like it.</p>') if items else ""
+
+
+def _text(build_dir: str, name: str) -> str:
+    """A built page's text, or '' when this build does not hold it."""
+    try:
+        with open(os.path.join(build_dir, name), encoding="utf-8") as fh:
+            return fh.read()
+    except FileNotFoundError:
+        return ""
 
 
 def _rows(build_dir: str, name: str) -> list[dict]:
@@ -316,49 +354,44 @@ def scope_byline(build_dir: str, present) -> str:
 
 def available_names(build_dir: str) -> set:
     """Pages the index may link: registry files present, plus index, About, the crown and tree maps and the page on how the map is built, which live in docs/ and are never built."""
-    names = {page[0] for page in [*PAGES, *OPTIONAL_PAGES]}
+    names = {page[0] for page in [*MAP_PAGES, *PHOTO_PAGES]}
     return {n for n in names if os.path.isfile(os.path.join(build_dir, n))} | {"index.html", "about.html", "crown-map.html", "tree-map.html", "input-data.html", "tree-map-workflow.html"}
 
 
 def build(build_dir: str) -> str:
     """The landing page off the pages in build_dir."""
     present = available_names(build_dir)
-    tiles, stamps, recorded = [], [], []
-    for name, title, purpose, fragment in PAGES:
-        # The tree map is published from docs/, not built, so it may be absent here and carries no figure.
-        path = os.path.join(build_dir, name)
-        text = "" if name == "tree-map.html" and not os.path.isfile(path) else open(path, encoding="utf-8").read()
-        tiles.append((name, title, purpose, fragment, build_figure(text)))
-        stamps.append(build_stamp(text))
-        recorded.append(recorded_stamp(text))
+    # The queue is the one page home cannot do without: a build that lacks it stops here.
+    with open(os.path.join(build_dir, "label_queue_dashboard.html"), encoding="utf-8") as fh:
+        queue = fh.read()
+    figures = {"Tree map": crown_count(build_dir), "Labelling queue": build_figure(queue)}
 
-    def card(name, title, purpose, fragment, figure):
-        small = f'<small>{html.escape(figure)}</small>' if figure else ""
-        return (f'<a class="card" href="{name}{fragment}">'
-                f'<b>{html.escape(title)}</b><span>{html.escape(purpose)}</span>{small}</a>')
+    def panel(title, note, pages):
+        rows = "".join(
+            f'<li><a href="{name}{fragment}"><b>{html.escape(label)}</b>'
+            + (f"<small>{html.escape(figures[label])}</small>" if figures.get(label) else "")
+            + f"<span>{html.escape(purpose)}</span></a></li>"
+            for name, label, purpose, fragment in pages if name in present and name not in SUB_PAGES)
+        return f'<section class="task"><h2>{title}</h2><p>{note}</p><ul>{rows}</ul></section>'
 
     from page import mark_first_use  # page imports GLOSSARY from here, so not at the top
 
-    def links_for(is_map):
-        row = "".join(
-            f'<a href="{name}{fragment}">{html.escape(title)}</a>'
-            for name, title, _, fragment in OPTIONAL_PAGES
-            if name in present and name not in SUB_PAGES and (name in MAP_PAGES) == is_map
-        )
-        return f'<p class="more">{row}</p>' if row else ""
-
-    columns = "".join(
-        f'<div class="task">{card(*tile)}{links_for(tile[0] in MAP_PAGES)}</div>'
-        for tile in tiles
-    )
-    head = _head("Panama canopy photos and labelling",
-                 "Tree crowns of Barro Colorado Island and the species people gave them: open the tree map, or choose the next labelling batch.", "index.html", present, min(filter(None, recorded), default=""))
+    merged = recorded_stamp(queue)
+    # The line under the menu already states the merge date.
+    stamp = ". ".join(part for part in build_stamp(queue).split(". ") if part not in merged)
+    head = _head("Panama canopy: tree map and close-up photos",
+                 "The tree crowns of Barro Colorado Island, outlined from drone photos, with the species people gave them and the species a model predicts.",
+                 "index.html", present, merged)
     main = ('<main id="main-content" tabindex="-1"><h1>Panama canopy</h1>'
-            + '<p class="intro">The tree crowns of Barro Colorado Island, seen from a drone, and the labelling that gives them a species. '
-              'Botanists label in Labelbox, where the predictions are hidden. '
-              '<a href="about.html#audience">About</a></p>'
-            + '<div class="tasks">' + columns + '</div>'
-            + "".join(f'<p class="scope">{html.escape(stamp)}</p>' for stamp in stamps if stamp)
+            '<p class="intro">The tree crowns of Barro Colorado Island, outlined from drone photos. '
+            'People named the species of some, in the field and from close-up photos. '
+            'A model trained on those names predicts the species of most others. '
+            '<a href="about.html#audience">About this site</a></p>'
+            + photo_strip(build_dir) + '<div class="tasks">'
+            + panel("Map of the island", "Needs a sign-in, where you can ask for access. How it is built is public.", MAP_PAGES)
+            + panel("Close-up photos", "Public. Botanists label in Labelbox, where the predictions are hidden.", PHOTO_PAGES)
+            + "</div>"
+            + (f'<p class="scope">{html.escape(stamp)}</p>' if stamp else "")
             + "</main></body></html>\n")
     return head + mark_first_use(main)
 
@@ -375,19 +408,11 @@ def _scope_html(breakdown: str, present) -> str:
 
 def build_about(available, scope: str = "") -> str:
     """What each page is for, the caveats, and a glossary. Carries no data, so states no data date."""
-    def page_list(is_map):
-        items = "".join(
-            f'<li><a href="{name}{fragment}">{html.escape(title)}</a>. {html.escape(purpose)}</li>'
-            for name, title, purpose, fragment in [*PAGES, *OPTIONAL_PAGES]
-            if name in available and (name in MAP_PAGES) == is_map
-        )
-        return f"<ul>{items}</ul>" if items else ""
-
     sections = ""
-    if map_pages := page_list(True):
-        sections += "<h3>Tree map</h3>" + map_pages
-    if photo_pages := page_list(False):
-        sections += "<h3>Close-up photos</h3>" + photo_pages
+    for title, pages in (("Tree map", MAP_PAGES), ("Close-up photos", PHOTO_PAGES)):
+        if items := "".join(f'<li><a href="{name}{fragment}">{html.escape(label)}</a>. {html.escape(purpose)}</li>'
+                            for name, label, purpose, fragment in pages if name in available):
+            sections += f"<h3>{title}</h3><ul>{items}</ul>"
     return (_head("About Panama canopy", "What each page of the Panama canopy site is for, how to read its numbers, and a glossary.", "about.html", available, "")
             + '<main id="main-content" tabindex="-1" class="about"><h1>About</h1>'
             + '<h2 id="audience">What this is</h2>' + AUDIENCE
