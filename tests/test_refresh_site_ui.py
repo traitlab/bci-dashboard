@@ -69,6 +69,14 @@ def test_every_refreshed_page_links_the_tree_map_when_the_site_holds_it(tmp_path
         assert 'href="tree-map.html"' in (output / name).read_text(), name
 
 
+def test_refreshed_home_keeps_the_crown_count(tmp_path):
+    source, output = tmp_path / "recorded", tmp_path / "preview"
+    recorded_site(source)
+    (source / "input-data.html").write_bytes((ROOT / "docs" / "input-data.html").read_bytes())
+    assert refresh(source, output).returncode == 0
+    assert re.search(r"<small>[\d,]+ crowns</small>", (output / "index.html").read_text())
+
+
 def test_invalid_payload_stops_before_any_output_is_overwritten(tmp_path):
     source, output = tmp_path / "recorded", tmp_path / "preview"
     recorded_site(source)

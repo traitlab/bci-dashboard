@@ -4,6 +4,7 @@ The reviewer asked for one bookmarkable address rather than a file someone has t
 sent each time. A bookmark that lands on a directory listing is not that, and a
 bookmark whose dates were typed by hand goes stale without anyone noticing.
 """
+import json
 import re
 
 import pytest
@@ -26,6 +27,11 @@ def fake_build(tmp_path, subtitle="built 2026-09-04 &middot; snapshot 2026-08-27
 _PAGES = ["model_health_dashboard.html", "label_queue_dashboard.html"]
 
 
+def rows(out):
+    """The pages home lists, in order."""
+    return re.findall(r'<li><a href="([^"]+)"><b>', out[out.index("<main"):])
+
+
 def test_it_links_every_dashboard(build_index, tmp_path):
     out = build_index.build(fake_build(tmp_path))
     for name in _PAGES:
@@ -33,13 +39,13 @@ def test_it_links_every_dashboard(build_index, tmp_path):
 
 
 def test_tree_map_leads_and_there_is_no_team_card(build_index, tmp_path):
-    """The tree map first, then the queue, one audience. The labelling team's commands are a closed
-    block on the queue page, so the old team copy gets no card of its own: its
+    """The map pages first, then the photo pages. The labelling team's commands are a closed
+    block on the queue page, so the old team copy gets no row of its own: its
     address only redirects to that block."""
     out = build_index.build(fake_build(tmp_path))
-    assert out.count('class="card"') == 2
-    assert out.index('class="card" href="tree-map.html"') < out.index('class="card" href="label_queue_dashboard.html"')
-    assert out.index('class="card" href="label_queue_dashboard.html"') < out.rindex('<a href="model_health_dashboard.html">Model health')
+    assert out.count('<section class="task">') == 2
+    assert rows(out) == ["tree-map.html", "tree-map.html#explore", "tree-map.html#quality", "input-data.html",
+                         "label_queue_dashboard.html", "model_health_dashboard.html"]
     assert "label_queue_team.html" not in out
     assert "<em>" not in out
 
@@ -47,8 +53,10 @@ def test_tree_map_leads_and_there_is_no_team_card(build_index, tmp_path):
 def test_it_names_every_page_it_ships(build_index):
     """A page added to the build without a card or link here is a page nobody can reach
     from the address that was bookmarked."""
-    assert [card[0] for card in build_index.PAGES] == ["tree-map.html", "label_queue_dashboard.html"]
-    assert {*_PAGES, "input-data.html", "tree-map-workflow.html"} <= {page[0] for page in [*build_index.PAGES, *build_index.OPTIONAL_PAGES]}
+    listed = {page[0] + page[3] for page in [*build_index.MAP_PAGES, *build_index.PHOTO_PAGES]}
+    from site_navigation import LINKS
+    assert {destination for destination, _ in LINKS} - {"index.html", "about.html"} <= listed, "every menu page is on home"
+    assert {*_PAGES, "input-data.html", "tree-map-workflow.html"} <= listed
 
 
 def test_the_date_is_read_off_the_pages_not_typed(build_index, tmp_path):
@@ -121,9 +129,7 @@ def test_tree_map_is_first_and_retired_pages_are_not_linked(build_index, tmp_pat
     (tmp_path / "embedding-atlas.html").write_text("<html>Research</html>")
     out = build_index.build(str(tmp_path))
     assert "explorer.html" not in out and "crownfirst" not in out
-    assert out.index('class="card" href="tree-map.html"') < out.index('class="card" href="label_queue_dashboard.html"')
-    row = out[out.index('<p class="more">'):]
-    assert row.index('href="model_health_dashboard.html"') < row.index('href="embedding-atlas.html#view=photos"')
+    assert rows(out)[0] == "tree-map.html"
     assert "<details" not in out[out.index("<main"):], "tasks must be visible without opening a disclosure"
 
 
@@ -152,7 +158,6 @@ def test_home_exposes_camera_locations_and_landmarks(build_index, tmp_path):
     assert 'href="#main-content">Skip to content</a>' in out
     assert '<main id="main-content" tabindex="-1">' in out
     assert 'href="explorer.html"' not in out
-    assert 'class="card" href="embedding-atlas.html' not in out, "the map is a plain link, not a tile"
 
 
 def test_refreshed_measurement_keeps_the_older_label_date(build_index, tmp_path):
@@ -163,14 +168,33 @@ def test_refreshed_measurement_keeps_the_older_label_date(build_index, tmp_path)
     assert "2,554 frames" not in out
 
 
-def test_plantnet_map_and_similar_photos_are_plain_links_after_the_tiles(build_index, tmp_path):
+def test_similar_photos_and_photo_locations_close_the_photo_list(build_index, tmp_path):
     fake_build(tmp_path)
     (tmp_path / "embedding-atlas.html").write_text("<html>Recorded atlas</html>")
     out = build_index.build(str(tmp_path))
-    row = out[out.index('<p class="more">'):out.index('<p class="scope">')]
-    assert 'href="embedding-atlas.html#view=locations">Photo locations' in row
-    assert 'href="embedding-atlas.html#view=photos">Similar photos' in row
-    assert out.index('class="tasks"') < out.index('<p class="more">')
+    assert rows(out)[-2:] == ["embedding-atlas.html#view=photos", "embedding-atlas.html#view=locations"]
+    assert 'class="photos"' not in out, "a photo page without data gives home no photos"
+
+
+def test_home_photos_take_their_species_from_the_photo_page(build_index, tmp_path):
+    """A corrected label reaches home with the next build. A photo with no species name stays off."""
+    fake_build(tmp_path)
+    (first, _), (second, _), (third, _), _ = build_index.PHOTOS  # the fourth is not in the data
+    points = [{"key": first, "label": "Attalea butyracea"}, {"key": second, "label": None}, {"key": third, "label": "Moraceae"}]
+    (tmp_path / "embedding-atlas.html").write_text(
+        f'<script id="atlas-data" type="application/json">{json.dumps({"points": points})}</script>')
+    strip = build_index.build(str(tmp_path)).split('<ul class="photos">')[1].split("</ul>")[0]
+    assert re.findall("<i>(.*?)</i>", strip) == ["Attalea butyracea"]
+    assert f'href="embedding-atlas.html#frame={first}&view=photos"' in strip
+    assert f'src="thumbs/480/{first}.webp"' in strip
+
+
+def test_crown_count_is_read_off_the_page_on_how_the_map_is_built(build_index, tmp_path):
+    fake_build(tmp_path)
+    assert "<small>" not in build_index.build(str(tmp_path))
+    from conftest import REPO
+    (tmp_path / "input-data.html").write_bytes((REPO / "docs" / "input-data.html").read_bytes())
+    assert re.search(r'<b>Tree map</b><small>\d{3},\d{3} crowns</small>', build_index.build(str(tmp_path)))
 
 
 def queue_build(tmp_path, tile='3,875 unlabelled photos'):
@@ -183,10 +207,10 @@ def queue_build(tmp_path, tile='3,875 unlabelled photos'):
 def test_queue_figure_is_read_off_the_page_and_sits_on_its_card(build_index, tmp_path):
     queue_build(tmp_path)
     out = build_index.build(str(tmp_path))
-    queue_tile = out[out.index('<a class="card" href="label_queue_dashboard.html"'):].split("</a>")[0]
-    assert "3,875 unlabelled photos" in queue_tile
-    assert '<p class="scope">Labelbox labels merged 2026-10-15</p>' in out
-    assert out.count("unlabelled photos") == 1, "only the queue tile carries a figure"
+    assert '<b>Labelling queue</b><small>3,875 unlabelled photos</small>' in out
+    assert out.count("unlabelled photos") == 1, "only the queue row carries this figure"
+    assert out.count("2026-10-15") == 1, "the line under the menu already states the merge date"
+    assert '<p class="scope">' not in out
 
 
 def test_queue_hero_names_its_figure_for_the_index():
@@ -412,9 +436,9 @@ def test_intro_says_what_the_site_holds_without_naming_an_audience(build_index, 
     out = build_index.build(fake_build(tmp_path))
     intro = out[out.index('<p class="intro">'):out.index("</p>", out.index('<p class="intro">'))]
     assert "project leads" not in intro
-    assert "labelling" in intro and "Barro Colorado Island" in intro
-    assert "Botanists label in Labelbox, where the predictions are hidden" in intro
-    assert intro.count(". ") <= 2 and 'href="about.html#audience"' in intro
+    assert "Barro Colorado Island" in intro and "predicts the species" in intro
+    assert "Botanists label in Labelbox, where the predictions are hidden" in out
+    assert re.sub(r"<[^>]+>", "", intro).count(". ") <= 3 and 'href="about.html#audience"' in intro
     # The longer account sits on About, under the anchor the intro links.
     about = build_index.build_about({"about.html"})
     audience = about[about.index('<h2 id="audience">'):about.index("<h2>What each page")]
