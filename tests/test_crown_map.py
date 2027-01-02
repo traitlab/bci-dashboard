@@ -277,6 +277,19 @@ def test_approving_a_request_adds_the_member_and_closes_the_request_in_one_commi
     assert decline == [{"delete": approve[1]["delete"]}]
 
 
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_a_refused_sign_in_says_whether_the_page_is_a_copy_or_the_service_was_not_reached():
+    def said(origin, status):
+        return signin("(globalThis.document={createElement:()=>({})},"
+                      f"globalThis.location={{origin:'{origin}',pathname:'/tree-map.html',hash:'#quality'}},globalThis.box={{replaceChildren(...c){{this.parts=c}}}},"
+                      f"refused(box,{status},'Try later.'),box)")
+    words, link = said("http://127.0.0.1:8799", 403)["parts"]
+    assert "only on the live site" in words and link["href"] == "https://bci.kanopia.org/tree-map.html#quality"
+    assert said("https://bci.kanopia.org", 403) == {"textContent": "Try later."}
+    assert said("http://127.0.0.1:8799", 500) == {"textContent": "Try later."}
+    assert "could not reach the Google sign-in service" in said("https://bci.kanopia.org", "new TypeError('Failed to fetch')")["textContent"]
+
+
 @pytestmark_node
 def test_signing_out_drops_the_kept_session_and_keeps_the_typed_address():
     assert signin("(globalThis.localStorage={signin:'k',signinEmail:'a@x.test'},leave(),localStorage)") == {"signinEmail": "a@x.test"}

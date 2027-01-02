@@ -44,7 +44,7 @@ def test_the_frame_is_titled_follows_the_hash_and_hears_only_the_origin_of_the_m
 def test_the_page_holds_no_link_to_the_map_only_the_sign_in_services(tree_page):
     for private in ("object-arbutus", "Signature", "X-Amz", ".s3."):
         assert private not in tree_page
-    assert set(re.findall(r"https?://([a-z0-9.]+)", tree_page)) == {"www.w3.org", "firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"}
+    assert set(re.findall(r"https?://([a-z0-9.]+)", tree_page)) == {"www.w3.org", "bci.kanopia.org", "firestore.googleapis.com", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"}
 
 
 def test_the_nav_puts_the_tree_map_after_home_and_states_no_date():
