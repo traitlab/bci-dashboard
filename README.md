@@ -115,7 +115,7 @@ bin/refresh.sh path/to/export.ndjson                  # a named export instead o
 
 ## The weekly refresh
 
-`.github/workflows/weekly-refresh.yml` runs `bin/refresh_snapshot.py` every day, on the newest export. It downloads the export from the Arbutus bucket (variables `ARBUTUS_S3_ENDPOINT`, `BCI_LABELBOX_EXPORTS`, `BCI_LABELBOX_PROJECTS`; secrets `ARBUTUS_S3_ACCESS_KEY`, `ARBUTUS_S3_SECRET_KEY`) and runs these steps:
+`.github/workflows/weekly-refresh.yml` runs `bin/refresh_snapshot.py` every day, on the newest export. It downloads the export from the Arbutus bucket (variable `BCI_LABELBOX_PROJECTS`; secrets `ARBUTUS_S3_ENDPOINT`, `BCI_LABELBOX_EXPORTS`, `ARBUTUS_S3_ACCESS_KEY`, `ARBUTUS_S3_SECRET_KEY`) and runs these steps:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="diagrams/weekly-refresh-dark.svg">
