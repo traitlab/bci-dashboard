@@ -30,7 +30,10 @@ const session=async(code,email,kept,back,sid)=>{if(back){const r=await post(ID+'
  if(code){const r=await post(ID+'signInWithEmailLink?key='+KEY,{oobCode:code,email});return[r.idToken,r.refreshToken];}
  const r=await call('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:kept})});return[r.id_token,r.refresh_token];};
 // the key answers only on the live site: a copy of this page elsewhere says so and links there, where the words for a service that is down would mislead
-const SITE='https://bci.kanopia.org',refused=(said,e,words)=>{if(e!==403||location.origin===SITE){said.textContent=words;return;}
+const SITE='https://bci.kanopia.org',refused=(said,e,words)=>{
+ // fetch throws a TypeError when no answer came at all: both buttons need the same service, so neither may send the reader to the other
+ if(e instanceof TypeError){said.textContent='This browser could not reach the Google sign-in service, which both buttons need. Check the connection. If other sites open, an ad blocker or your network may be stopping it.';return;}
+ if(e!==403||location.origin===SITE){said.textContent=words;return;}
  const a=document.createElement('a');a.href=SITE+location.pathname+location.hash;a.textContent='Open the live page';said.replaceChildren('This is a copy of the page, and sign-in works only on the live site. ',a);};
 const who=t=>JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;
 const DB='projects/bci-dashboard-48345/databases/(default)/documents';

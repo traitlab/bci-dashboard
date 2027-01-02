@@ -278,7 +278,7 @@ def test_approving_a_request_adds_the_member_and_closes_the_request_in_one_commi
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
-def test_a_copy_of_the_page_links_to_the_live_site_when_the_sign_in_is_refused():
+def test_a_refused_sign_in_says_whether_the_page_is_a_copy_or_the_service_was_not_reached():
     def said(origin, status):
         return signin("(globalThis.document={createElement:()=>({})},"
                       f"globalThis.location={{origin:'{origin}',pathname:'/tree-map.html',hash:'#quality'}},globalThis.box={{replaceChildren(...c){{this.parts=c}}}},"
@@ -287,6 +287,7 @@ def test_a_copy_of_the_page_links_to_the_live_site_when_the_sign_in_is_refused()
     assert "only on the live site" in words and link["href"] == "https://bci.kanopia.org/tree-map.html#quality"
     assert said("https://bci.kanopia.org", 403) == {"textContent": "Try later."}
     assert said("http://127.0.0.1:8799", 500) == {"textContent": "Try later."}
+    assert "could not reach the Google sign-in service" in said("https://bci.kanopia.org", "new TypeError('Failed to fetch')")["textContent"]
 
 
 @pytestmark_node
