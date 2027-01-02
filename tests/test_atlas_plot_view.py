@@ -14,7 +14,7 @@ def test_view_plot_round_trips_through_reload_links_and_history():
     run_atlas(plot_photos(), r"""
 assert.equal(atlasView,'plot');assert.equal($('plotView').hidden,false);assert.equal($('locationsView').hidden,false);assert.equal(document.activeElement,$('plotView'));assert.equal(location.hash,'#frame=query&view=plot');
 assert.equal($('showPlotView').getAttribute('aria-pressed'),'true');assert.equal(frameHash('query','plot'),'#frame=query&view=plot');
-for(const link of navLinks.filter(link=>link.getAttribute('data-site-task')))assert.equal(link.getAttribute('aria-current'),null);
+for(const link of navLinks.filter(link=>link.getAttribute('data-site-task')))assert.equal(link.getAttribute('aria-current'),'true');
 const back=location.hash;navLinks[4].onclick({button:0,preventDefault(){}});assert.equal(atlasView,'locations');assert.equal($('plotView').hidden,true);assert.equal(historyEntries.at(-1),'#frame=query');
 location.hash=back;listeners.popstate();assert.equal(atlasView,'plot');assert.equal($('plotView').hidden,false);
 select(3);assert.equal(location.hash,'#frame=p3&view=plot');
