@@ -107,6 +107,9 @@ const away=async(p,email)=>{const r=await post(ID+'createAuthUri?key='+KEY,{prov
 const session=async(code,email,kept,back,sid)=>{if(back){const r=await post(ID+'signInWithIdp?key='+KEY,{requestUri:back,sessionId:sid,returnSecureToken:true});return[r.idToken,r.refreshToken];}
  if(code){const r=await post(ID+'signInWithEmailLink?key='+KEY,{oobCode:code,email});return[r.idToken,r.refreshToken];}
  const r=await call('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:kept})});return[r.id_token,r.refresh_token];};
+// the key answers only on the live site: a copy of this page elsewhere says so and links there, where the words for a service that is down would mislead
+const SITE='https://bci.kanopia.org',refused=(said,e,words)=>{if(e!==403||location.origin===SITE){said.textContent=words;return;}
+ const a=document.createElement('a');a.href=SITE+location.pathname+location.hash;a.textContent='Open the live page';said.replaceChildren('This is a copy of the page, and sign-in works only on the live site. ',a);};
 const who=t=>JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email;
 const DB='projects/bci-dashboard-48345/databases/(default)/documents';
 const commit=(t,writes)=>fetch('https://firestore.googleapis.com/v1/'+DB+':commit',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({writes})});
@@ -141,11 +144,11 @@ function ask(R,h,intro,denied,alt){try{if(location.hash&&!/(^|[#&])state=/.test(
  // an emailed link opened where the address was not kept: the same field finishes the sign-in, then the page loads again signed in
  if(R.code){$('empty').querySelector('p').textContent='Type your email address again to finish signing in.';$('idp').hidden=$('who').hidden=true;b.textContent='Finish signing in';}
  f.onsubmit=e=>{e.preventDefault();if(R.code)return b.click();const a=m.validity.valid?addr():'';if(a)keep(a);
-  away('google.com',a).catch(()=>{said.textContent='That sign-in is not available right now. Use the email link'+alt+'.';});};
+  away('google.com',a).catch(e=>refused(said,e,'That sign-in is not available right now. Use the email link'+alt+'.'));};
  b.onclick=()=>{if(!f.reportValidity())return;const a=addr();keep(a);b.disabled=true;
   if(R.code)return session(R.code,a).then(([,k])=>{localStorage.signin=k;location.reload();}).catch(()=>{b.disabled=false;said.textContent='That sign-in has expired, or the address is not the one the link was sent to. Ask for a new link.';R.code=null;b.textContent='Email me a sign-in link';$('idp').hidden=false;});
   said.textContent='Sending';
-  mail(a,location.origin+location.pathname).then(()=>{b.disabled=false;b.textContent='Send again';said.textContent='Check the inbox of '+a+', and its junk folder, for a sign-in message. Open its link in this browser.';},()=>{b.disabled=false;said.textContent='The email could not be sent. Try again later'+alt+'.';});};}
+  mail(a,location.origin+location.pathname).then(()=>{b.disabled=false;b.textContent='Send again';said.textContent='Check the inbox of '+a+', and its junk folder, for a sign-in message. Open its link in this browser.';},e=>{b.disabled=false;refused(said,e,'The email could not be sent. Try again later'+alt+'.');});};}
 const $=id=>document.getElementById(id),say=t=>{$('notice').textContent=t;$('notice').hidden=!t;},GONE='The tree map is not available right now. Ask the team.';
 // the link is the one field of the document; without it the page says so, as it does for a link that is not https
 const links=async t=>{const f=(await call(DOC,{headers:{Authorization:'Bearer '+t}})).fields;seen(t);return{url:f.url?f.url.stringValue:'',t};};
